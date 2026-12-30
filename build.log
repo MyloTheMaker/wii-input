@@ -1,0 +1,134 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.13.6
+
+> Task :compileJava FROM-CACHE
+> Task :processResources
+> Task :classes
+> Task :compileClientJava FROM-CACHE
+> Task :processClientResources
+> Task :jar
+> Task :processIncludeJars
+> Task :clientClasses
+> Task :compileTestJava FROM-CACHE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+
+> Task :padTests
+ok    Wii sideways: up is left, 2 jumps
+ok    Wii layout
+ok    Wii battery
+ok    Wii shake
+ok    Nunchuk: Z and A
+ok    Nunchuk layout
+ok    Nunchuk stick
+ok    Joy-Con is asked for everything
+ok    Joy-Con (L) sideways: left button jumps
+ok    Joy-Con (L) stick up is left
+ok    Joy-Con (R) sideways: A jumps, plus pauses
+ok    Joy-Con (R) stick up is right
+ok    Switch Pro
+ok    Switch Pro stick
+ok    Switch battery
+
+> Task :remapJar
+
+> Task :padTests
+ok    GameCube adapter is woken up
+ok    GameCube ports
+ok    GameCube: A, right, Z
+ok    GameCube stick reaches the edge
+ok    Bongos: both at once
+ok    Bongos layout
+ok    PS3 is woken up
+ok    PS3: cross, right
+ok    Steam: A, start
+ok    Steam stick
+ok    Nobody seated: anything plays
+ok    prompt
+ok    Taking a button away from another
+ok    Settings come back
+ok    Second player
+
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :test SKIPPED
+
+> Task :toyTests
+336 toys tried, 0 broken
+
+> Task :validateAccessWidener NO-SOURCE
+
+> Task :wiiTests
+  ok  packing and unpacking
+   pipe 41.0,6.0 {color=copper, dir=up, id=e1x1, len=2, to=e1x2}
+   stump 30.5,4.0 {}
+   medal 21.0,10.4 {n=2}
+   start 3.5,4.0 {}
+   pipe 6.0,6.0 {color=copper, dir=up, id=e1x2, len=2, to=e1x1}
+   goal 30.5,4.0 {exit=normal}
+  ok  rooms
+  ok  room size
+  ok  the ground's top
+  ok  its inside
+  ok  air above
+  ok  slope
+  ok  ledge
+  ok  ice
+  ok  prize block from the tileset
+  ok  prize block as a thing
+  ok  start
+  ok  enemy
+  ok  medal
+  ok  goal on the ground
+  ok  time
+  ok  pipes
+  ok  they lead to each other
+  ok  on top of the pipe
+  ok  water
+   [Left out, because there's nothing like it here: sprite 999]
+  ok  the level can be finished
+  ok  a folder
+  ok  it can be saved
+   [02-01: that isn't a level or tileset archive, Some tilesets were missing, so those levels look like Padventure's own. The game's Stage/Texture folder has them]
+  ok  one level out of it
+  ok  music
+  ok  a mod's levels
+  ok  pictures for its squares
+   song BGM_CHIJOU
+  ok  the picture
+  ok  its music
+  ok  how Mario moves
+  ok  kept as numbers
+  ok  nothing to be found
+  ok  how enemies go
+  ok  no enemies
+  ok  the whole game
+  ok  in its order
+   [Some tilesets were missing, so those levels look like Padventure's own. The game's Stage/Texture folder has them, Most of the game's models weren't there, so many of the enemies are Padventure's own. The game's Object folder has them] 0 1
+  ok  a turning hill takes one along
+  ok  a pipe in a hill
+  ok  two ways the same way
+  ok  one of them alone
+  ok  the map says so itself
+  ok  borrowed blocks
+  ok  their pattern goes on
+  ok  who stands in for whom
+  ok  damaged files
+
+> Task :check
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798671482599.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/wii-input/wii-input/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 41s
+11 actionable tasks: 8 executed, 3 from cache

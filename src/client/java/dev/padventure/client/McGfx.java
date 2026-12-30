@@ -32,7 +32,7 @@ import org.lwjgl.opengl.GL11;
 /** Draws the game with Minecraft's own tools. */
 final class McGfx implements Gfx {
     private static final ResourceLocation SHEET_AT = Padventure.id("textures/sheet.png");
-    private static final ResourceLocation[] TEX = {SHEET_AT, null, Padventure.id("textures/pip.png"), Padventure.id("textures/moss.png"), Padventure.id("textures/cinder.png"), Padventure.id("textures/juno.png"), Padventure.id("textures/gizmo.png"), Padventure.id("textures/volta.png"), TextureAtlas.LOCATION_BLOCKS};
+    private static final ResourceLocation[] TEX = {SHEET_AT, null, Padventure.id("textures/people.png"), TextureAtlas.LOCATION_BLOCKS};
     private final Minecraft mc = Minecraft.getInstance(); private final Font font = mc.font;
     private final Map<String, float[]> blocks = new HashMap<>();
     GuiGraphics g; private float s = 1; private PlayerSkin skin; private boolean clipped;

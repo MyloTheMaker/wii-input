@@ -31,8 +31,9 @@ public final class Make {
             if (bad) System.exit(1);
             return;
         }
-        for (Pen p : Demo.LEVELS) if (a.length < 2 || a[1].equals("all") || p.level.id.equals(a[1])) {
-            int w = a.length > 2 ? Integer.parseInt(a[2]) : 40;
+        boolean part = a[0].equals("part");
+        for (Pen p : Demo.LEVELS) if (part ? Demo.LEVELS.indexOf(p) % Integer.parseInt(a[2]) == Integer.parseInt(a[1]) : a.length < 2 || a[1].equals("all") || p.level.id.equals(a[1])) {
+            int w = part ? Integer.parseInt(a[3]) : a.length > 2 ? Integer.parseInt(a[2]) : 40;
             System.out.println(p.level.id);
             int t = Solve.run(p, w, p.level.id.equals("outlet") ? 2200 : 1100, true);
             System.out.println(p.level.id + (t < 0 ? ": NOT FINISHED" : ": finished in " + t / 60 + " s"));

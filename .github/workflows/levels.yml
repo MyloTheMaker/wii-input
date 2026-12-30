@@ -1,0 +1,28 @@
+# An automatic player finishes every level of the story. Only when something changed that could matter to it.
+name: levels
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/main/java/dev/padventure/game/**", "src/test/java/dev/padventure/tools/**", ".github/workflows/levels.yml"]
+concurrency: { group: levels, cancel-in-progress: true }
+permissions:
+  contents: write
+jobs:
+  levels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          set -o pipefail; mkdir out; javac -d out $(find src/main/java/dev/padventure/{game,view,pad} src/test/java/dev/padventure/tools -name '*.java')
+          java -cp out:src/main/resources dev.padventure.tools.Make part ${{ matrix.part }} 4 40 2>&1 | tee levels.log
+      - if: always()
+        run: |
+          mkdir l; cp levels.log l/; echo "${{ job.status }} $GITHUB_SHA" > l/status.txt; cd l && git init -q -b ci-levels-${{ matrix.part }} && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Levels"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD

@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 /** A pile of textured quads, with a place to stand while adding them. Right is x, up is y, towards you is z. */
 public final class Mesh {
-    public static final int TEX = 9;
+    public static final int TEX = 4;
     /** five numbers a corner: x y z u v; and one colour */
     public static final class Pile { public float[] v = new float[4096]; public int[] c = new int[1024]; public int n; void need() { if (n * 5 + 20 > v.length) v = Arrays.copyOf(v, v.length * 2); if (n + 4 > c.length) c = Arrays.copyOf(c, c.length * 2); } }
     public final Pile[] solid = new Pile[TEX], glass = new Pile[TEX];

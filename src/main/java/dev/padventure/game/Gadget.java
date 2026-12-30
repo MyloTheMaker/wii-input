@@ -2,7 +2,7 @@ package dev.padventure.game;
 
 /** Pipes, doors, springs, platforms, hills and everything else that isn't out to get you. */
 public final class Gadget extends Ent {
-    public int wait;
+    public int wait, got;
     public float open, turn;
     public boolean used, going;
     private int seg; private boolean back; private float part, homeX, homeY;
@@ -69,6 +69,7 @@ public final class Gadget extends Ent {
                 }
             }
             case "cannon" -> { turn += .02f; }
+            case "ring" -> { age++; if (used && got < 8 && wait == 0) used = false; }
             case "goal", "check", "pipe", "door", "sign", "npc", "hop", "zone" -> { age++; open = Math.max(0, open - .05f); }
             default -> age++;
         }
@@ -85,6 +86,7 @@ public final class Gadget extends Ent {
                 wait = 14; s.fx("spring", x, y + .4f, layer);
             }
             case "check" -> { if (!used) { for (Ent e : s.ents()) if (e instanceof Gadget g && g.type.equals("check")) g.used = false; used = true; s.check(this); s.fx("check", x, y + 1.4f, layer); if (p.power == Power.SMALL) p.take(s, "heart"); } }
+            case "ring" -> { if (!used) { used = true; wait = 560; got = 0; s.fx("ring", x, y + 1, layer); float[] q = from.points(); for (int i = 0; i < 8; i++) { int k = Math.min(q.length / 2 - 1, i); Item c = new Item("red", null); c.still = true; c.ring = this; float cx = x + q[k * 2] + (i - k) * 1.6f, cy = y + q[k * 2 + 1]; for (int u = 0; u < 8 && (s.solid(layer, (int) Math.floor(cx), (int) Math.floor(cy + .3f)) || s.tile(layer, (int) Math.floor(cx), (int) Math.floor(cy + .3f)).slope); u++) cy++; c.at(cx, cy, layer); s.add(c); } } }
             case "goal" -> { if (s.done == null && p.mode != Player.Mode.DEAD && Math.abs(p.x - x) < .55f) { int high = Math.max(0, Math.min(8, (int) (p.y - y))); s.finish(from.get("exit").equals("secret") ? "secret" : "normal", high); p.x = x; } }
             case "door" -> { if (p.in.hit(Ctl.UP) && p.grounded && Math.abs(p.x - x) < .55f) { if (from.is("lock") && !used) { if (s.keys <= 0) { s.fx("locked", x, y + 1, layer); return; } s.keys--; used = true; s.fx("unlock", x, y + 1, layer); } open = 1.6f; s.warp(p, this); } }
             case "hop" -> { if (p.grounded && Math.abs(p.x - x) < 1 || p.vy < 0) s.hop(p, this); }

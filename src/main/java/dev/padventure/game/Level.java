@@ -9,6 +9,9 @@ import java.util.Map;
 public final class Level implements Serializable {
     public String id = "level", name = "New level";
     public int time = 400;
+    /** a coin rush: when the time is up it's simply over, and this many coins win the prize */
+    public int rush;
+    public int medals() { int n = 0; for (Area a : areas) for (Spawn s : a.things) if (s.type.equals("medal")) n |= 1 << Math.max(0, Math.min(2, s.whole("n") - 1)); return Integer.bitCount(n); }
     /** names of the Minecraft blocks used in it */
     public List<String> blocks = new ArrayList<>();
     public List<Area> areas = new ArrayList<>();
@@ -27,7 +30,7 @@ public final class Level implements Serializable {
     public String block(int t) { int i = t - Tile.BLOCKS; return i >= 0 && i < blocks.size() ? blocks.get(i) : "minecraft:stone"; }
     public Map<String, Object> json() {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("name", name); m.put("time", time); m.put("blocks", new ArrayList<Object>(blocks));
+        m.put("name", name); m.put("time", time); if (rush > 0) m.put("rush", rush); m.put("blocks", new ArrayList<Object>(blocks));
         List<Object> l = new ArrayList<>();
         for (Area a : areas) l.add(a.json(blocks));
         m.put("areas", l);
@@ -36,7 +39,7 @@ public final class Level implements Serializable {
     public static Level from(String id, Object o) {
         Map<String, Object> m = J.map(o);
         Level l = new Level();
-        l.id = id; l.name = J.str(m.get("name"), "Level"); l.time = J.whole(m.get("time"), 400);
+        l.id = id; l.name = J.str(m.get("name"), "Level"); l.time = J.whole(m.get("time"), 400); l.rush = J.whole(m.get("rush"), 0);
         for (Object b : J.list(m.get("blocks"))) l.blocks.add(J.str(b, "minecraft:stone"));
         for (Object a : J.list(m.get("areas"))) l.areas.add(Area.from(a, l.blocks));
         if (l.areas.isEmpty()) l.areas.addAll(fresh(id, "").areas);

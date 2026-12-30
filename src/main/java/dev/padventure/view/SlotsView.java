@@ -22,9 +22,9 @@ public final class SlotsView extends View {
             g.text(String.valueOf(i + 1), x + 13, y + 22, Ui.INK, 1.6f, false);
             if (q == null) { g.mid("New game", x + w / 2, y + 88, Ui.CREAM); g.mid(adv.name, x + w / 2, y + 101, Ui.SOFT); }
             else {
-                h.push().move(x + w / 2 + 8, -(y + 74), 0).scale(26).ry(.35 + Math.sin(t * .03f + i) * .2); Models.person(h, Gfx.YOU + (q.who.isEmpty() ? 0 : q.who.get(0)), g.slim(), Models.stand(t + i * 40), -1, dev.padventure.game.Power.SMALL, t); h.pop(); h.tex(0);
+                h.push().move(x + w / 2 + 8, -(y + 74), 0).scale(26).ry(.35 + Math.sin(t * .03f + i) * .2); Models.person(h, Gfx.YOU + (q.who.isEmpty() ? 0 : q.who.get(0)), g.slim(), Models.stand(t + i * 40), -1, dev.padventure.game.Power.SMALL, t, q.hat.isEmpty() ? 0 : q.hat.get(0)); h.pop(); h.tex(0);
                 Adventure o = q.adventure.equals(adv.id) ? adv : null; String where = o == null ? q.adventure : q.finished ? "Finished!" : o.worlds.get(Math.min(o.worlds.size() - 1, q.world)).name;
-                g.mid(u.fit(where, w - 8), x + w / 2, y + 82, Ui.CREAM); g.mid(q.medals() + " medals", x + w / 2, y + 94, Ui.SUN); g.mid(q.lives + " lives   " + q.coins + " coins", x + w / 2, y + 106, Ui.SOFT);
+                g.mid(u.fit(where, w - 8), x + w / 2, y + 82, Ui.CREAM); g.mid((o == null ? "" : q.percent(o) + "%   ") + q.medals() + " medals", x + w / 2, y + 94, Ui.SUN); g.mid(q.lives + " lives   " + q.coins + " coins", x + w / 2, y + 106, Ui.SOFT);
             }
             if (hit == 2) { Save v = q != null && q.adventure.equals(adv.id) ? q : null; if (q != null && v == null) { app.toast("This save is from another adventure. Clear it first"); } else { if (v == null) v = new Save(); app.sound("ok"); app.to(new RosterView(new Session(app, adv, v, i))); } }
             if (q != null && u.button("d" + i, x + 20, 52 + ht + 10, w - 40, 17, wipe == i ? "Really?" : "Clear", Ui.SOFT)) { if (wipe == i) { app.save(i, null); wipe = -1; shown(); } else wipe = i; }

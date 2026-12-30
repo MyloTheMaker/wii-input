@@ -161,9 +161,9 @@ final class Lands {
     }
     static Pen clock() {
         Pen p = pen("clock", "Quarter Past Never", 420).cave("Tower", "castle", 60, 80, 3, 77, 2).thing("start", 4.5, 3).foes("stump", 3, 14).thing("platform", 24, 6, "w", 3, "move", "circle", "points", "0,0;3,0", "speed", ".04").row(27, 6, "==").row(30, 9, "======").row(38, 12, "=====").thing("wheel", 48.5, 14, "arms", 1, "size", 3).put(48, 14, HARD).row(44, 15, "====").row(38, 18, "====").medal(1, 53, 17).row(52, 15, "==");
-        p.box(20, 21, 17, 2, GROUND).foes("roly", 23, 26).row(27, 26, "bpb").in(28, 26, "heart").thing("check", 34.5, 23).move(16, 23, 3, "0,0;0,11", .05).row(8, 25, "===").medal(2, 6, 28).row(5, 26, "==").row(19, 34, "=====").row(27, 36, "ooo").row(32, 38, "BBB").row(37, 40, "AAA").box(42, 41, 14, 2, GROUND).foes("tosser", 43, 52).foes("bat", 53, 48);
+        p.box(20, 21, 17, 2, GROUND).foes("roly", 23, 26).row(27, 26, "bpb").in(28, 26, "heart").thing("check", 34.5, 23).move(16, 23, 3, "0,0;0,11", .05).row(8, 25, "===").medal(2, 6, 28).row(5, 26, "==").row(19, 34, "=====").row(25, 36, "oooo").row(31, 38, "oooo").row(37, 40, "oooo").box(42, 41, 14, 2, GROUND).foes("tosser", 43, 52).foes("bat", 53, 48);
         p.move(38, 44, 3, "0,0;-8,5", .05).box(12, 50, 16, 2, GROUND).foes("spiker", 52, 18).thing("check", 25.5, 52).box(9, 52, 1, 9, HARD).row(10, 54, "...").box(13, 55, 1, 9, HARD).medal(3, 11.5, 66).row(15, 61, "====").row(22, 60, "====").box(26, 63, 20, 2, GROUND).foes("pounder", 70, 35).thing("door", 42.5, 65, "id", "z", "to", "1:z").back(5, 12, "gear"); for (int y = 14; y < 70; y += 12) p.layer(1).thing("gear", 14, y).thing("gear", 44, y + 6); p.layer(0);
-        p.to(18, 3).to(24, 7).to(28, 7).to(32, 10).to(40, 13).to(45, 16).to(39, 19).to(35, 23).to(21, 23).to(16, 30).to(21, 35).to(28, 37).to(33, 39).to(38, 41).to(44, 43).to(38, 46).to(27, 52).to(14.5, 52).to(11.5, 58).to(16, 62).to(23, 61).to(28, 65).enter(0, 42.5, 65);
+        p.to(18, 3).to(24, 7).to(28, 7).to(32, 10).to(40, 13).to(45, 16).to(39, 19).to(35, 23).to(21, 23).to(16, 30).to(21, 35).to(27, 37).to(33, 39).to(39, 41).to(44, 43).to(38, 46).to(27, 52).to(14.5, 52).to(11.5, 58).to(16, 62).to(23, 61).to(28, 65).enter(0, 42.5, 65);
         p.area("Balcony", "night", 36, 20, 1).ground(0, 36, 4).thing("door", 4.5, 4, "id", "z").thing("goal", 24.5, 4).deco(6, 36, 7, FENCE, BUSH).to(24.5, 5);
         return p;
     }
@@ -246,7 +246,7 @@ final class Lands {
     }
     static Pen attic2() {
         Pen p = pen("attic2", "The Ups and Downs", 300).cave("Chimney", "volcano", 40, 90, 3, 87, 1).thing("start", 4.5, 3); int y = 6; for (int k = 0; k < 11; k++) { int x = k % 2 == 0 ? 12 + k % 3 : 18 + k % 3; p.row(x, y, k % 4 == 3 ? "AAAA" : k % 4 == 1 ? "====" : k % 4 == 2 ? "oooo" : "===="); if (k % 4 == 0 && k > 0) p.foes("bat", y + 9, x + 2); if (k == 3) p.medal(1, 33, y + 3).row(32, y + 1, "=="); if (k == 6) p.medal(2, 6, y + 2).row(5, y, "=="); p.to(x + 2, y + 1); if (k < 10) y += 3; }
-        p.box(8, y + 3, 24, 1, GROUND).box(18, y + 3, 4, 1, PLANK).thing("check", 14.5, y + 4).to(20, y + 4); y += 4; p.thing("spring", 28.5, y, "power", ".62").row(23, y + 9, "====").to(28.5, y).to(25, y + 10); y += 10; for (int k = 0; k < 8; k++) { int x = k % 2 == 0 ? 15 : 21; p.row(x, y + 2, k % 2 == 0 ? "BBBB" : "AAAA"); p.to(x + 2, y + 3); y += 3; if (k == 4) p.medal(3, 34, y + 1).row(33, y - 1, "=="); }
+        p.box(8, y + 3, 24, 1, GROUND).box(18, y + 3, 4, 1, PLANK).thing("check", 14.5, y + 4).to(20, y + 4); y += 4; p.thing("spring", 28.5, y, "power", ".62").row(20, y + 9, "=======").to(28.5, y).to(22, y + 10); y += 10; for (int k = 0; k < 8; k++) { int x = k % 2 == 0 ? 15 : 21; p.row(x, y + 2, k % 2 == 0 ? "oooo" : k == 3 ? "AAAA" : "===="); p.to(x + 2, y + 3); y += 3; if (k == 4) p.medal(3, 34, y + 1).row(33, y - 1, "=="); }
         p.box(8, y + 3, 24, 1, GROUND).box(12, y + 3, 5, 1, PLANK).to(14.5, y + 4).thing("goal", 26.5, y + 4).to(26.5, y + 5);
         return p;
     }

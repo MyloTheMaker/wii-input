@@ -210,48 +210,12 @@ final class Demo {
 
     static Adventure all() {
         Adventure a = new Adventure();
-        a.id = "unplugged"; a.name = "Unplugged"; a.author = "Padventure";
         LEVELS.clear();
         for (Pen p : List.of(press(), copper(), hills(), scenes(), fuse(), bonus(), frost(), deep(), odd(), cloud(), outlet(), Lands.treetop(), Lands.quarry(), Lands.dunes(), Lands.tomb(), Lands.dustfort(), Lands.reef(), Lands.docks(), Lands.wreck(), Lands.drain(), Lands.avalanche(), Lands.icicles(), Lands.lifts(), Lands.icefort(), Lands.crystal(), Lands.carts(), Lands.boom(), Lands.dark(), Lands.gearfort(), Lands.lanterns(), Lands.clock(), Lands.mirror(), Lands.manor(), Lands.updraft(), Lands.storm(), Lands.cannons(), Lands.windfort(), Lands.melt(), Lands.circuit(), Lands.memory(), Lands.gauntlet(), Lands.attic1(), Lands.attic2(), Lands.attic3())) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
         for (Pen p : Lands.trials()) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
-        a.intro = "intro"; a.ending = "ending";
-        a.scenes.put("intro", List.of("@meadow", "dot: Psst! You, holding the controller! Finally somebody picked up.", "dot: I'm Dot. I used to be the light that says this machine is on.", "unplug: HA HA! Not any more!", "unplug: I am LORD UNPLUG! All day long I sit behind the shelf in the dust. Everybody plays, and nobody EVER asks the plug!", "unplug: So I'm pulling out every cord on these islands. Good night!", "dot: ...He took the power with him. Half the islands are frozen on the pause screen already.", "dot: You've got buttons. I've got no hands. Shall we?"));
-        a.scenes.put("copper", List.of("@cave", "gizmo: Mind your head! And your feet. The floor comes and goes since the power went.", "gizmo: Name's Gizmo. I keep the pipes running. If you find a key down there, it's for my shortcut."));
-        a.scenes.put("fuse", List.of("@castle", "dot: That's the fuse box. If we get it back, this whole island lights up again.", "surge: Bzzt. Nobody gets in. Orders from upstairs. Bzzt.", "dot: He always runs straight at people. I wonder what he does about walls."));
-        a.scenes.put("fused", List.of("@meadow", "surge: Bzz... ow. Fine. Take the fuse.", "surge: Honestly, he never even says thank you.", "dot: The meadow's back on! Next stop, the Static Peaks. Bring a scarf."));
-        a.scenes.put("frost", List.of("@snow", "volta: Oh good, a visitor who isn't frozen to the spot. I'm Volta.", "volta: The cords up here are iced over. You'll slide. Everybody slides. Try to look like you meant to."));
-        a.scenes.put("odd", List.of("@night", "dot: The clock in this garden stopped at an odd hour. Things grow here that shouldn't.", "dot: If you see a seed glowing in every colour... well, I can't tell you what to do. But touch it."));
-        a.scenes.put("outlet", List.of("@castle", "dot: There it is. The Big Outlet. Everything on these islands is plugged in there. Was.", "volta: When he slams down, his prongs get stuck. That's when you jump on him.", "gizmo: How do you know that?", "volta: How do you think the hole in my roof got there?"));
-        a.scenes.put("ending", List.of("@meadow", "unplug: Ow. OW. All right! I'm plugged in, I'm plugged in!", "unplug: ...Huh. It's warm in here.", "dot: You were the one keeping everything on. The whole time. Nobody told you?", "unplug: NOBODY TOLD ME!", "dot: Well. Thank you.", "unplug: ...You're welcome. Is there a second controller?", "@night", "dot: The islands are back on. All of them. Even the pause screen's moving again.", "dot: And there's an editor in the main menu, if you'd like some islands of your own."));
-
-        World m = new World(34, 20); m.name = "Button Meadow"; m.theme = "meadow";
-        land(m, 5, "..**", 17, 10, 14, 8);
-        for (int x = 25; x < 31; x++) for (int y = 11; y < 16; y++) m.land[y * m.w + x] = '#'; for (int x = 26; x < 30; x++) for (int y = 11; y < 14; y++) m.land[y * m.w + x] = '.';
-        place(m, "start", "dot", "", 5, 6, "", "", ""); place(m, "n1", "level", "press", 9, 6, "", "", ""); place(m, "n2", "level", "copper", 14, 6, "copper", "", ""); place(m, "n3", "level", "hills", 14, 11, "", "", "");
-        place(m, "hut", "hut", "", 9, 11, "", "", "Prize hut"); place(m, "n4", "level", "scenes", 20, 11, "", "", ""); place(m, "fort", "fort", "fuse", 27, 12, "fuse", "fused", "");
-        place(m, "bonus", "level", "bonus", 20, 4, "", "", ""); place(m, "warp", "pipe", "", 26, 4, "", "", "To Static Peaks"); m.node("warp").to = "1:warp"; m.node("bonus").medals = 0; place(m, "out", "pipe", "", 27, 8, "", "", "To Static Peaks"); m.node("out").to = "1:start";
-        path(m, "start", "n1", "free"); path(m, "n1", "n2", "normal"); path(m, "n2", "n3", "normal"); path(m, "n2", "bonus", "secret"); path(m, "bonus", "warp", "normal"); path(m, "n3", "hut", "normal"); path(m, "n3", "n4", "normal"); path(m, "n4", "fort", "normal"); path(m, "fort", "out", "normal");
-        a.worlds.add(m);
-        World s = new World(34, 20); s.name = "Static Peaks"; s.theme = "snow";
-        land(s, 9, "oo*^", 17, 10, 14, 8);
-        for (int x = 13; x < 18; x++) for (int y = 9; y < 14; y++) s.land[y * s.w + x] = '~'; 
-        place(s, "start", "pipe", "", 5, 5, "", "", "To Button Meadow"); s.node("start").to = "0:out"; place(s, "n1", "level", "frost", 10, 5, "frost", "", ""); place(s, "n2", "level", "deep", 10, 11, "", "", ""); place(s, "n3", "level", "odd", 20, 14, "odd", "", ""); place(s, "n4", "level", "cloud", 24, 9, "", "", ""); place(s, "fort", "fort", "outlet", 24, 4, "outlet", "ending", "");
-        place(s, "hut", "hut", "", 28, 14, "", "", "Prize hut"); s.node("hut").medals = 12; place(s, "warp", "pipe", "", 16, 3, "", "", "To Button Meadow"); s.node("warp").to = "0:warp";
-        path(s, "start", "n1", "free"); path(s, "n1", "n2", "normal"); path(s, "n2", "n3", "normal"); path(s, "n3", "n4", "normal"); path(s, "n4", "fort", "normal"); path(s, "n3", "hut", "normal"); path(s, "n1", "warp", "free");
-        s.paths.get(1).way.add(new int[]{10, 8});
-        for (World.Path q : s.paths) { List<int[]> k = s.points(q); for (int i = 0; i + 1 < k.size(); i++) { int[] c = k.get(i).clone(), d = k.get(i + 1); while (c[0] != d[0] || c[1] != d[1]) { flat(s, c); c[0] += Integer.signum(d[0] - c[0]); c[1] += Integer.signum(d[1] - c[1]); } flat(s, d); } }
-        for (World.Path q : m.paths) { List<int[]> k = m.points(q); for (int i = 0; i + 1 < k.size(); i++) { int[] c = k.get(i).clone(), d = k.get(i + 1); while (c[0] != d[0] || c[1] != d[1]) { flat(m, c); c[0] += Integer.signum(d[0] - c[0]); c[1] += Integer.signum(d[1] - c[1]); } flat(m, d); } }
-        a.worlds.add(s);
+        for (Pen p : Story.rushes()) a.levels.put(p.level.id, p.level);
+        Story.toys(LEVELS); Story.build(a);
+        for (var w : a.worlds) for (var n : w.nodes) { if (!n.level.isEmpty() && !a.levels.containsKey(n.level)) throw new IllegalStateException("No level " + n.level); if (!n.prize.isEmpty() && dev.padventure.game.Unlock.of(n.prize) == null) throw new IllegalStateException("No prize " + n.prize); if (!n.to.isEmpty()) { String[] c = n.to.split(":"); if (a.worlds.get(Integer.parseInt(c[0])).node(c[1]) == null) throw new IllegalStateException("No place " + n.to); } }
         return a;
     }
-    private static void flat(World w, int[] c) { char n = w.theme.equals("snow") ? 'o' : '.'; w.land[c[1] * w.w + c[0]] = w.at(c[0], c[1]) == '~' ? ',' : n; }
-    private static void land(World w, int seed, String mix, int cx, int cy, int rx, int ry) {
-        java.util.Random r = new java.util.Random(seed);
-        for (int y = 0; y < w.h; y++) for (int x = 0; x < w.w; x++) {
-            double d = Math.pow((x - cx + .5) / rx, 2) + Math.pow((y - cy + .5) / ry, 2) + Math.sin(x * .9 + seed) * .07 + Math.cos(y * 1.1 + seed) * .07;
-            w.land[y * w.w + x] = d > 1.08 ? '~' : d > .92 ? ',' : mix.charAt(r.nextInt(3) == 0 ? r.nextInt(mix.length()) : 0);
-        }
-    }
-    private static void place(World w, String id, String kind, String level, int x, int y, String before, String after, String name) { World.Node n = new World.Node(); n.id = id; n.kind = kind; n.level = level; n.x = x; n.y = y; n.before = before; n.after = after; n.name = name; w.nodes.add(n); }
-    private static void path(World w, String a, String b, String by) { World.Path p = new World.Path(); p.a = a; p.b = b; p.by = by; w.paths.add(p); }
 }

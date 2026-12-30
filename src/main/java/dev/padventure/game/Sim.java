@@ -130,19 +130,21 @@ public final class Sim implements Serializable {
     public boolean effect(String e) { return e.equals(odd) && oddT > 0; }
 
     // ---------------------------------------------------------------- things players cause
-    public void coin(Player p, float x, float y) { coins++; coinsGot++; score += 100; fx("coin", x, y, p.layer); if (coins >= 100) { coins -= 100; lives++; fx("life", x, y + 1, p.layer); } }
+    public void coin(Player p, float x, float y) { int n = p.who == 10 ? 2 : 1; coins += n; coinsGot += n; score += 100; fx("coin", x, y, p.layer); if (coins >= 100) { coins -= 100; lives++; fx("life", x, y + 1, p.layer); } }
     private void bumped(int l, int x, int y) { Bump b = new Bump(); b.layer = l; b.x = x; b.y = y; b.tile = at(l, x, y); bumps.add(b); }
     void nudge(Player p) { bumped(p.layer, (int) Math.floor(p.x), (int) Math.floor(p.y - .5f)); }
     /** somebody's head hits a block */
     void bump(Body b, int x, int y) { if (b instanceof Player p) hit(p.layer, x, y, p, false); }
     /** a rolling ball hits a block from the side */
-    void side(Foe f, int wall) { int x = (int) Math.floor(f.x + wall * (f.hw + .2f)), y = (int) Math.floor(f.y + .3f); Tile t = tile(f.layer, x, y); if (t == Tile.BRICK || t == Tile.PRIZE || t == Tile.SWITCH) hit(f.layer, x, y, null, false); }
+    void side(Foe f, int wall) { int x = (int) Math.floor(f.x + wall * (f.hw + .2f)), y = (int) Math.floor(f.y + .3f); Tile t = tile(f.layer, x, y); if (t == Tile.BRICK || t == Tile.PRIZE || t == Tile.SWITCH || t == Tile.BOOM || t == Tile.FLIP) hit(f.layer, x, y, null, false); }
+    /** a player in a shell does too */
+    void side(Player p, int wall) { int x = (int) Math.floor(p.x + wall * (p.hw + .2f)), y = (int) Math.floor(p.y + .3f); for (int r = y; r <= y + 1; r++) { Tile t = tile(p.layer, x, r); if (t == Tile.BRICK || t == Tile.PRIZE || t == Tile.SWITCH || t == Tile.BOOM || t == Tile.FLIP || t == Tile.CRACKED) hit(p.layer, x, r, null, false); } }
     void pound(Player p, int x, int y) { hit(p.layer, x, y, p, true); }
     private String within(int l, int x, int y) { return here().inside.get(l).get(y * here().w + x); }
 
     private void hit(int l, int x, int y, Player p, boolean down) {
         Tile t = tile(l, x, y);
-        boolean strong = p == null || !p.small() || p.giant();
+        boolean strong = p == null || !p.small() || p.giant() || p.who == 9;
         String in = within(l, x, y);
         // whoever stands on it feels it
         for (Ent e : ents()) if (!down && e.layer == l && Math.abs(e.x - x - .5f) < .5f + e.hw && Math.abs(e.y - y - 1) < .25f && !e.gone) { if (e instanceof Foe f && !f.boss() && !f.stand()) { score += 100; f.die(this, f.x < x + .5f ? -1 : 1); } else if (e instanceof Item i && !i.still) i.vy = .2f; }
@@ -150,11 +152,30 @@ public final class Sim implements Serializable {
         switch (t) {
             case PRIZE, HIDDEN -> { bumped(l, x, y); pop(l, x, y, in == null ? "coin" : in, p, down); }
             case BRICK -> { if (in != null) { bumped(l, x, y); pop(l, x, y, in, p, down); } else if (strong) shatter(l, x, y); else { bumped(l, x, y); fx("bump", x + .5f, y, l); } }
-            case CRACKED -> { if (p == null || p.giant() || down && (!p.small())) shatter(l, x, y); else { bumped(l, x, y); fx("bump", x + .5f, y, l); } }
+            case CRACKED -> { if (p == null || p.giant() || down && (!p.small() || p.who == 9)) shatter(l, x, y); else { bumped(l, x, y); fx("bump", x + .5f, y, l); } }
+            case BOOM -> { set(l, x, y, 0); boom(x + .5f, y + .5f, l); }
+            case FLIP -> { bumped(l, x, y); set(l, x, y, Tile.USED.ordinal()); if (flip == 0) swap(); flip = 660; fx("switch", x + .5f, y + .5f, l); }
             case SWITCH -> { bumped(l, x, y); on = !on; fx("switch", x + .5f, y + .5f, l); }
             case NOTE -> { bumped(l, x, y); fx("note", x + .5f, y, l); }
             default -> { if (p != null && !down) fx("bump", x + .5f, y, l); }
         }
+    }
+    /** how long bricks are coins, and coins are bricks */
+    public int flip;
+    private void swap() {
+        Area a = here();
+        for (int l = 0; l < a.layers; l++) for (int y = 0; y < a.h; y++) for (int x = 0; x < a.w; x++) {
+            Tile t = tile(l, x, y);
+            if (t == Tile.BRICK && within(l, x, y) == null) set(l, x, y, Tile.COIN.ordinal());
+            else if (t == Tile.COIN) { boolean free = true; for (Player p : players) if (p.layer == l && x + 1 > p.x - p.hw && x < p.x + p.hw && y + 1 > p.y && y < p.y + p.h) free = false; if (free) set(l, x, y, Tile.BRICK.ordinal()); }
+        }
+    }
+    /** a boom block: everything on the ground you can see tumbles, and the coins come down to you */
+    void boom(float x, float y, int l) {
+        fx("blast", x, y, l); shake = 26;
+        for (Ent e : ents()) if (e instanceof Foe f && f.layer == l && f.dying == 0 && Math.abs(f.x - camX) < WIDE + 1 && Math.abs(f.y - camY) < HIGH + 2 && f.held == null) { if (f.boss()) { if (!f.away) f.vy = .2f; } else if (!f.type.matches("wheel|saw|blaster|pounder")) { score += 200; f.die(this, f.x < x ? -1 : 1); } }
+        Player p = leader();
+        if (p != null) for (int c = (int) (camX - WIDE); c <= camX + WIDE; c++) for (int r = (int) (camY - HIGH); r <= camY + HIGH; r++) if (tile(l, c, r) == Tile.COIN) { set(l, c, r, 0); Item i = new Item("rain", null); i.at(c + .5f, r, l); add(i); }
     }
     public void shatter(int l, int x, int y) { set(l, x, y, 0); score += 50; fx("shatter", x + .5f, y + .5f, l); }
     void crush(int l, int x, int y) { String in = within(l, x, y); Tile t = tile(l, x, y); if (t == Tile.PRIZE || t == Tile.BRICK && in != null) { Player p = leader(); if (p != null) coin(p, x + .5f, y + 1); } shatter(l, x, y); }
@@ -183,7 +204,7 @@ public final class Sim implements Serializable {
     void quake(Player p) { for (Ent e : ents()) if (e instanceof Foe f && f.layer == p.layer && f.grounded && Math.abs(f.x - p.x) < (p.giant() ? 9 : 2.1f) && Math.abs(f.y - p.y) < 1 && !f.boss() && f.held == null) { if (p.giant()) f.die(this, f.x < p.x ? -1 : 1); else f.vy = .16f; } }
     public void blast(float x, float y, int l, boolean ours) {
         fx("blast", x, y, l); shake = 14;
-        for (int c = (int) Math.floor(x - 1.8f); c <= (int) Math.floor(x + 1.8f); c++) for (int r = (int) Math.floor(y - 1.8f); r <= (int) Math.floor(y + 1.8f); r++) if (Math.hypot(c + .5f - x, r + .5f - y) < 2.2) { Tile t = tile(l, c, r); if (t == Tile.CRACKED || t == Tile.BRICK) shatter(l, c, r); }
+        for (int c = (int) Math.floor(x - 1.8f); c <= (int) Math.floor(x + 1.8f); c++) for (int r = (int) Math.floor(y - 1.8f); r <= (int) Math.floor(y + 1.8f); r++) if (Math.hypot(c + .5f - x, r + .5f - y) < 2.2) { Tile t = tile(l, c, r); if (t == Tile.CRACKED || t == Tile.BRICK) shatter(l, c, r); else if (t == Tile.BOOM) { set(l, c, r, 0); boom(c + .5f, r + .5f, l); } }
         for (Ent e : ents()) if (e instanceof Foe f && f.layer == l && Math.hypot(f.x - x, f.y + f.h / 2 - y) < 2.1 + f.hw && f.dying == 0) { if (f.boss()) { if (f.type.equals("gearhead") || !f.away && f.stunned) f.harm(this, null); } else if (f.type.equals("fizz") && !f.lit) { f.lit = true; f.wait = 12; } else if (!f.type.matches("wheel|saw|blaster")) { score += 200; f.die(this, f.x < x ? -1 : 1); } }
         for (Player p : players) if (p.layer == l && p.live() && Math.hypot(p.x - x, p.y + p.h / 2 - y) < 1.9) p.hurt(this);
     }
@@ -240,7 +261,7 @@ public final class Sim implements Serializable {
                 if (side) p.left = d[0] > 0;
             } else if (warpT > 44 && exit.type.equals("pipe")) { p.x -= d[0] * .06f; p.y -= d[1] * .065f; }
         }
-        if (warpT == 40) { area = exitArea; hills = floors = null; bumps.clear(); boss = null; look(true); fx(exit.type.equals("pipe") ? "pipe" : "door", exit.x, exit.y, exit.layer); }
+        if (warpT == 40) { if (flip > 0) { flip = 0; swap(); } area = exitArea; hills = floors = null; bumps.clear(); boss = null; look(true); fx(exit.type.equals("pipe") ? "pipe" : "door", exit.x, exit.y, exit.layer); }
         if (warpT >= 74) { warpT = 0; for (Player p : players) if (p.mode == Player.Mode.WARP) { p.mode = Player.Mode.PLAY; p.safe = Math.max(p.safe, 40); if (exit.type.equals("pipe")) { if (exit.get("dir").equals("up")) p.y = exit.y + .02f; else if (exit.get("dir").equals("down")) p.y = exit.y - p.h - .05f; else p.x = exit.x + (exit.get("dir").equals("left") ? -.45f : .45f); } p.keep(); p.vy = 0; } }
         look(false);
     }
@@ -274,7 +295,8 @@ public final class Sim implements Serializable {
         if (warpT > 0) { for (Ent e : ents()) e.keep(); warping(); return; }
         floors = null;
         if (done != null) doneT++;
-        else if (level.time > 0) { clock -= 1 / 40f; if (clock <= 0) { clock = 0; for (Player p : players) p.die(this); } }
+        else if (level.time > 0) { clock -= 1 / 40f; if (clock <= 0) { clock = 0; if (level.rush > 0) finish("normal", -1); else for (Player p : players) p.die(this); } }
+        if (flip > 0) { if (--flip == 0) { swap(); fx("switch", camX, camY, 0); } else if (flip < 200 && flip % 20 == 0 || flip % 40 == 0) fx("tick", camX, camY, 0); }
         if (oddT > 0) { oddT--; oddities(); if (oddT == 0) fx("oddend", camX, camY, 0); }
         List<Ent> es = ents();
         for (Ent e : es) e.keep();

@@ -141,7 +141,7 @@ public class PlayView extends View {
             if (p.power.item.length() > 0 && p.power != Power.BIG) m.thick(p.power.item, x + 47, -(y + 19.5f), 30, 11, 2, -1);
             // the charge
             for (int k = 0; k < 9; k++) { boolean on = p.dash >= (k + 1) * 7; g.fill(x + k * 6, y + 28, 5, 3, on ? p.dash > 60 ? (int) (t / 3) % 2 == 0 ? 0xFFFFFFFF : Ui.SUN : Ui.SKY : 0xB0141A33); }
-            int big = Math.max(p.star, p.giant); if (big > 0) g.fill(x, y + 33, 54 * Math.min(1, big / 600f), 2, Models.rainbow(t * .02f));
+            int big = Math.max(Math.max(p.star, p.giant), p.blimp); if (big > 0) g.fill(x, y + 33, 54 * Math.min(1, big / 600f), 2, Models.rainbow(t * .02f));
             if (p.rev > 0) g.fill(x, y + 33, 54 * p.rev / 5f, 2, Ui.CORAL);
         }
         float x = 12 + n * 62;
@@ -158,6 +158,9 @@ public class PlayView extends View {
         if (level.time > 0) { int left = (int) Math.ceil(sim.clock); boolean low = left < 60; g.icon("ui_clock", cx + (low ? (float) Math.sin(t) * .6f : 0), 29.5f, 8, 8, low ? Ui.CORAL : -1); String s = String.valueOf(left); g.text(s, cx + 54 - g.width(s), 30, low && (int) (t / 10) % 2 == 0 ? Ui.CORAL : Ui.CREAM, 1, false); }
         if (sim.keys > 0) for (int i = 0; i < sim.keys; i++) m.thick("key", cx - 14 - i * 10, -14, 20, 12, 2, -1);
         if (sim.solo && lead.badge != Badge.NONE) { g.fill(8, 42, g.width(lead.badge.title) + 8, 11, 0xB0141A33); g.text(lead.badge.title, 12, 44, Ui.SOFT, 1, false); }
+        if (level.rush > 0) { boolean ok = sim.coinsGot >= level.rush; float w = 150, bx = W / 2 - w / 2; g.fill(bx - 2, 27, w + 4, 15, 0xF0141A33); g.fill(bx, 29, w * Math.min(1, sim.coinsGot / (float) level.rush), 11, ok ? Ui.MINT : Ui.SUN); g.mid(sim.coinsGot + " / " + level.rush + " coins", W / 2, 31, ok ? Ui.INK : Ui.CREAM, 1, false); }
+        // the compass: towards the nearest medal nobody has found yet
+        if (lead.badge == Badge.SEEKER) { Ent best = null; double d = 1e9; for (Ent e : sim.ents()) if (e.type.equals("medal") && !e.gone && ((sim.medals | hadMedals) >> e.from.whole("n") - 1 & 1) == 0) { double q = Math.hypot(e.x - lead.x, e.y - lead.y) + Math.abs(e.layer - lead.layer) * 8; if (q < d) { d = q; best = e; } } float qx = W / 2, qy = 36; g.fill(qx - 9, qy - 9, 18, 18, 0xF0141A33); if (best == null) g.mid("-", qx, qy - 4, Ui.SOFT); else { double an = Math.atan2(best.y - lead.y, best.x - lead.x); m.push().move(qx, -qy, 20).rz(an); m.box(-6, -1.2f, 0, 3, 1.2f, 1, "medal_dir", -1); for (int i = 0; i < 4; i++) m.box(2 + i, -4 + i, 0, 3 + i, 4 - i, 1, "medal_dir", -1); m.pop(); if (best.layer != lead.layer) g.mid(best.layer > lead.layer ? "behind" : "in front", qx, qy + 11, Ui.SOFT, .8f); } }
         if (sim.oddT > 0) { float w = 150, k = sim.oddT / (22f * 60); g.fill(W / 2 - w / 2 - 2, g.h() - 16, w + 4, 8, 0xF0141A33); for (int i = 0; i < 30 * k; i++) g.fill(W / 2 - w / 2 + i * 5, g.h() - 14, 4, 4, Models.rainbow(t * .01f + i * .03f)); }
         if (sim.boss != null && sim.boss.dying == 0) { Foe b = sim.boss; int most = b.most; float w = most * 18 + 8, bx = W / 2 - w / 2, y = g.h() - 26; g.fill(bx, y, w, 16, 0xF0141A33); g.mid(sim.bossName, W / 2, y - 10, Ui.CREAM); for (int i = 0; i < most; i++) { boolean on = i < b.hp; g.fill(bx + 5 + i * 18, y + 3, 16, 10, on ? b.flash > 0 && b.flash / 4 % 2 == 0 ? 0xFFFFFFFF : Ui.CORAL : 0xFF2A3566); g.fill(bx + 9 + i * 18, y + 6, 2, 4, 0xFF141A33); g.fill(bx + 15 + i * 18, y + 6, 2, 4, 0xFF141A33); } }
         g.mesh(m, flat(g).matrix());
@@ -165,7 +168,7 @@ public class PlayView extends View {
     }
     private static void head(Mesh m, Player p, float t) {
         int c = !p.live() ? 0xFF6A6A7A : p.star > 0 ? Mesh.mix(-1, Models.rainbow(t * .02f), .5f) : -1;
-        m.push().tex(Gfx.YOU + p.who).move(0, 1.35f, 0).scale(2.6f); Heads.draw(m, c); m.pop();
+        m.push().move(0, 1.35f, 0).scale(2.6f); Heads.draw(m, Gfx.YOU + p.who, p.power, c); m.pop();
     }
     /** digits that roll */
     private static void wheel(Gfx g, float x, float y, float v, int digits) {
@@ -179,14 +182,14 @@ public class PlayView extends View {
     }
     private void done(Gfx g, float a) {
         float t = sim.doneT + a; if (t < 40) return;
-        big(g, sim.height < 0 ? "PLUGGED IN!" : "ALL CLEAR!", g.h() * .24f - Math.max(0, 60 - (t - 40) * 4), 3, t, new int[]{Ui.CORAL, Ui.SUN, Ui.MINT, Ui.SKY, Ui.GRAPE});
+        big(g, level.rush > 0 ? sim.coinsGot >= level.rush ? "RICH!" : "TIME'S UP!" : sim.height < 0 ? "PLUGGED IN!" : "ALL CLEAR!", g.h() * .24f - Math.max(0, 60 - (t - 40) * 4), 3, t, new int[]{Ui.CORAL, Ui.SUN, Ui.MINT, Ui.SKY, Ui.GRAPE});
         if (t < 80) return;
         float w = 190, x = g.w() / 2f - w / 2, y = g.h() * .42f; app.ui.panel(x, y, w, 78, sim.done.equals("secret") ? Ui.CORAL : Ui.MINT);
         g.text(sim.done.equals("secret") ? "Secret way out!" : level.name, x + 10, y + 9, sim.done.equals("secret") ? Ui.CORAL : Ui.CREAM, 1, false);
         Mesh m = app.hud.clear();
         for (int i = 0; i < 3; i++) if (t > 90 + i * 14) { boolean got = ((sim.medals | hadMedals) >> i & 1) != 0; float k = Math.min(1, (t - 90 - i * 14) / 10); m.push().move(x + w - 58 + i * 20, -(y + 13), 0).ry((1 - k) * 6); m.thick("medal", 0, 0, 0, 17 * (2 - k), 2.4f, got ? -1 : 0xFF2A3566); m.pop(); }
         g.mesh(m, flat(g).matrix());
-        String[] n = {sim.height >= 0 ? "Beacon height" : "Boss beaten", "Coins found", "Knocked over", "Score"}, v = {sim.height >= 8 ? "Top! +1 life" : sim.height >= 0 ? String.valueOf(500 * (sim.height + 1)) : "Yes!", String.valueOf(sim.coinsGot), String.valueOf(sim.beaten), String.valueOf(sim.score)};
+        String[] n = {level.rush > 0 ? "Coins for the prize" : sim.height >= 0 ? "Beacon height" : "Boss beaten", "Coins found", "Knocked over", "Score"}, v = {sim.height >= 8 ? "Top! +1 life" : sim.height >= 0 ? String.valueOf(500 * (sim.height + 1)) : level.rush > 0 ? String.valueOf(level.rush) : "Yes!", String.valueOf(sim.coinsGot), String.valueOf(sim.beaten), String.valueOf(sim.score)};
         for (int i = 0; i < n.length; i++) if (t > 96 + i * 10) { g.text(n[i], x + 10, y + 26 + i * 12, Ui.SOFT, 1, false); g.text(v[i], x + w - 10 - g.width(v[i]), y + 26 + i * 12, Ui.CREAM, 1, false); }
         if (t > 170 && (int) (t / 20) % 2 == 0) g.mid(app.pads.prompt(9), g.w() / 2f, y + 84, Ui.SUN);
     }

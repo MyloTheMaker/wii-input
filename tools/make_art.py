@@ -210,11 +210,84 @@ art('pad_guitar', ['..........www.', '.........wkw..', '........wkw...', '......
 art('pad_drum', ['..............', '..wwww..wwww..', '.wkkkkwwkkkkw.', '.wwwwwwwwwwww.', '.wwwwwwwwwwww.', '..wwww..wwww..', '....wwwwww....', '...wkkkkkkw...', '...wwwwwwww...', '....wwwwww....'], W)
 art('ui_clock', ['....wwwwww....', '..wwkkkkkkww..', '.wkkkkwkkkkkw.', '.wkkkkwkkkkkw.', 'wkkkkkwkkkkkkw', 'wkkkkkwkkkkkkw', 'wkkkkkwwwwkkkw', 'wkkkkkkkkkkkkw', '.wkkkkkkkkkkw.', '.wkkkkkkkkkkw.', '..wwkkkkkkww..', '....wwwwww....'], W)
 art('ui_plug', ['...kk....kk...', '...kk....kk...', '..wwwwwwwwww..', '..wwwwwwwwww..', '..wwwwwwwwww..', '...wwwwwwww...', '....wwwwww....', '......ww......', '......ww......', '.......ww.....', '........www...'], {**W, 'k': 0xFFD23F})
+# ------------------------------------------------------------------ the newer things to pick up
+art('rotor', ['.kkkkkkkkkkkk.', 'kccccckkcccCCk', '.kkkkkkkkkkkk.', '......kk......', '......ss......', '....kkkkkk....', '...krwrrrrk...', '..krwrrrrrrk..', '..krrryyrrrk..', '.krrryyyyrrRk.', '.krrrryyrrrRk.', '.kRRRRRRRRRRk.', '..kkkkkkkkkk..'], {**G, 'R': 0xB8283A})
+art('seal', ['....kkkkkk....', '...kBBBBBBk...', '..kBwkBBkwBk..', '..kBkkBBkkBk..', '..kBBkooBkBk..'.replace('kooBk', 'BooBB'), '.kBBwwwwwwBBk.', 'kBBwwwwwwwwBBk', 'kBkwwwwwwwwkBk', '.k.kwwwwwwk.k.', '...kBwwwwBk...', '..kookBBkook..', '...kk.kk.kk...'], {**G, 'B': 0x3A5AC0})
+art('shell', ['.....kkkk.....', '...kkggggkk...', '..kgglggGGGk..', '.kggGkkkkGGGk.', '.kgkllggkGGk..', 'kggkllgggkGGGk', 'kgkllggggGkGGk', 'kgkgggggGGkGGk', 'kggkgggGGkGGGk', '.kwwkkkkkkwwk.', '.kwwwwwwwwwwk.', '..kkkkkkkkkk..'], G)
+art('hammer', ['..kkkkkkk.....', '.kwsssssSk....', '.kssssssSkk...', '.kssssssSSk...', '.kSSSSSSSSk...', '..kkkkkkkk....', '....kook......', '....kookk.....', '.....kook.....', '.....kook.....', '......kook....', '......kook....', '.......kk.....'], G)
+art('balloon', ['....kkkkkk....', '..kkmmmmmmkk..', '.kmwwmmmmmmpk.', '.kmwmmmmmmmpk.', 'kmmmmmmmmmmppk', 'kmmmmmmmmmmppk', 'kmmmmmmmmmpppk', '.kmmmmmmmpppk.', '.kpmmmmmppppk.', '..kkppppppkk..', '....kkkkkk....', '.....kppk.....', '....kppppk....', '.....kkkk.....'], G)
+art('clock', ['.....kkkk.....', '.....kyyk.....', '......kk..kk..', '...kkkkkkkkyk.', '..kwwwwwwwwkk.', '.kwwwwkwwwwwk.', 'kwwwwwkwwwwwwk', 'kwwwwwkwwwwwwk', 'kwwwwwkkkkwwwk', 'kwwwwwwwwwwwwk', '.kwwwwwwwwwwk.', '..kswwwwwwsk..', '...kkkkkkkk...'], G)
+art('coins', ['....kkkkkk....', '..kkyywwyykk..', '..kyywwyyyok..', '..kkoooooykk..'.replace('oyk', 'okk'), '..kyykkkkyok..', '..kyyyyyyyok..', '.kkkooooookkk.', 'kyyykkkkkkyyyk', 'kywyyyyyyyyyok', 'kkyyyyyyyyyokk', 'kyykkkkkkkkyok', 'kyyyyyyyyyyyok', '.kkoooooooookk'[:14], '...kkkkkkkk...'], G)
+art('redcoin', ['....kkkkkk....', '..kkrrrrrrkk..', '.krrwwrrrrrrk.', '.krwrrkkrrrRk.', 'krrrrkrrkrrRRk'.replace('krrk', 'kook'), 'krrrrkookrrRRk', 'krrrrkookrrRRk', 'krrrrkookrrRRk', 'krrrrkookrrRRk', '.krrrrkkrrrRk.', '.krrrrrrrrRRk.', '..kkRRRRRRkk..', '....kkkkkk....'], {**G, 'R': 0xB8283A})
+art('blimp', ['....mmmmmm....', '..mm......mm..', '.m..ww......m.', '.m.ww.......m.', 'm..w.........m', 'm............m', 'm............m', 'm............m', '.m..........m.', '.m..........m.', '..mm......mm..', '....mmmmmm....', '......mm......'], {**G, 'm': 0xFF8AD0})
+bm = edge(noise(rgb(0x3A62D8), 120, .03), 1.2, .6, 2); d = ImageDraw.Draw(bm); d.polygon([(8, 2), (10, 6), (14, 5), (11, 8), (13, 12), (8, 10), (3, 13), (5, 8), (2, 5), (6, 6)], fill=rgb(0xFFFFFF)); d.rectangle((6, 6, 9, 9), fill=rgb(0xFFC93C)); put('boom', bm)
+fl = edge(noise(rgb(0x43B5FF), 121, .03), 1.22, .62, 2); d = ImageDraw.Draw(fl); d.polygon([(4, 7), (4, 5), (10, 5), (10, 3), (13, 6), (10, 9), (10, 7)], fill=rgb(0xFFFFFF)); d.polygon([(12, 10), (12, 12), (6, 12), (6, 13), (3, 11), (6, 8), (6, 10)], fill=rgb(0xFFE066)); put('flip', fl)
+# pictures for the editor
+art('i_zone', ['c.cc.cc.cc.c.c', '..............', 'c............c', 'c..wwwwwwww..c', '......ww......', 'c.....ww.....c', 'c....ww......c', '....ww........', 'c...ww.......c', 'c..wwwwwwww..c', '..............', 'c.c.cc.cc.cc.c'], G)
+art('i_goal', ['......cc......', '.....cwwc.....', '.....cwwc.....', '.....cwwc.....', '.....cwwc.....', '.....cwwc.....', '.....cwwc.....', '.....cwwc.....', '....ccwwcc....', '...kkkkkkkk...', '..kssssssSSk..', '..kkkkkkkkkk..'], G)
+art('i_start', ['..kk..........', '..ksggggg.....', '..ksgggggggg..', '..ksggggggggg.', '..ksggggggGG..', '..ksgggGG.....', '..ks..........', '..ks..........', '..ks..........', '..ks..........', '.kssk.........', 'kkkkkk........'], G)
+art('i_spring', ['.krrrrrrrrrrk.', '.kkkkkkkkkkkk.', '...ss....ss...', '....ss..ss....', '......ss......', '....ss..ss....', '...ss....ss...', '.kkkkkkkkkkkk.', '.kssssssssSSk.', '.kkkkkkkkkkkk.'], G)
+# ------------------------------------------------------------------ badges: a round pin with a picture on it
+def badge(n, c, rows, pal=None):
+    im = new(); d = ImageDraw.Draw(im); d.ellipse((0, 0, 15, 15), fill=rgb(c), outline=rgb(0xFFD23F)); d.ellipse((1, 1, 14, 14), outline=rgb(0xB57B12)); d.point([(4, 2), (3, 3), (2, 4)], fill=rgb(0xFFFFFF)); ox, oy = (16 - len(rows[0])) // 2, (16 - len(rows)) // 2
+    for y, l in enumerate(rows):
+        for x, q in enumerate(l):
+            if q != '.': im.putpixel((x + ox, y + oy), rgb({**G, **(pal or {})}[q]))
+    put('badge_' + n, im)
+badge('none', 0x55608A, ['........', '........', '........', 'ssssssss', 'ssssssss', '........', '........', '........'])
+badge('float', 0x43B5FF, ['...rr...', '.rrwwrr.', 'rrwwwwrr', 'rrwwwwrr', '...k....', '...k....', '...k....', '...kkk..']); badge('climb', 0x8E6A4C, ['ss......', 'ssg.....', 'ss.g....', 'ssggg...', 'ssrrgg..', 'ssr..g..', 'ss......', 'ssssssss'])
+badge('magnet', 0x6A5BE8, ['rr....rr', 'ww....ww', 'rr....rr', 'rr....rr', 'rr....rr', 'rrr..rrr', '.rrrrrr.', '..rrrr..']); badge('leap', 0x3DBB6A, ['...ww...', '..wwww..', '.wwwwww.', '...ww...', '...ww...', '...yy...', '..yyyy..', '.yyyyyy.'])
+badge('dash', 0xFF6B5E, ['.....yy.', '....yy..', '...yy...', '..yyyyy.', '....yy..', '...yy...', '..yy....', '.yy.....']); badge('puff', 0x8FD8F8, ['..www...', '.wwwww..', 'wwwwwwww', 'wwwwwwww', '........', '..ww.ww.', '...ww...', '........'], {'w': 0xFFFFFF}); badge('guard', 0x3A4A9A, ['...gg...', '...gg...', '..gggg..', '........', 'rrrrrrrr', 's..ss..s', '.ss..ss.', 's......s'])
+badge('twin', 0xE8942A, ['rr......', 'rwr.....', '.rr.....', '........', '.....rr.', '.....rwr', '......rr', '........']); badge('battery', 0x2E8B5A, ['...ss...', '.wwwwww.', '.w....w.', '.wgg..w.', '.wggg.w.', '.wggggw.', '.wggggw.', '.wwwwww.']); badge('seeker', 0x9B7BFF, ['...rr...', '...rr...', '..rrrr..', '..rrrr..', '..wwww..', '..wwww..', '...ww...', '...ww...'])
+# ------------------------------------------------------------------ hats, trails, houses
+def plain(n, c, seed, fn=None):
+    im = noise(rgb(c), seed, .04)
+    if fn: fn(ImageDraw.Draw(im), im)
+    put(n, im)
+plain('hat_party', 0xFF6B9E, 130, lambda d, i: [d.line((x, 0, x - 8, 15), fill=rgb(0xFFE066), width=2) for x in (4, 12, 20)]); plain('hat_pom', 0xFFFFFF, 131); plain('hat_bucket', 0x9AA4B8, 132, lambda d, i: (d.line((0, 3, 15, 3), fill=rgb(0x6A748A)), d.line((0, 12, 15, 12), fill=rgb(0x6A748A))))
+plain('hat_cone', 0xFF7A2E, 133); plain('hat_cone_w', 0xF8F8F8, 134); plain('hat_cone_b', 0xD85A1A, 135); plain('hat_band', 0x3A3F55, 136); plain('hat_ear', 0x53F2FF, 137, lambda d, i: d.ellipse((4, 4, 11, 11), fill=rgb(0x1F2540)))
+plain('hat_chef', 0xFAFAF5, 138, lambda d, i: [d.line((x, 0, x, 15), fill=rgb(0xDCDCE8)) for x in (3, 8, 13)]); plain('hat_wizard', 0x5A3FB8, 139, lambda d, i: [d.rectangle((x, y, x + 1, y + 1), fill=rgb(0xFFE066)) for x, y in ((2, 3), (9, 1), (12, 8), (5, 10), (10, 13))]); plain('hat_ant', 0x55607A, 140); plain('hat_light', 0xFF4A4A, 141); plain('hat_halo', 0xFFF4A0, 142)
+plain('hat_crown', 0xFFC93C, 143, lambda d, i: d.line((0, 13, 15, 13), fill=rgb(0xC8881A))); plain('hat_gem', 0xE83A5A, 144)
+art('spark_y', ['......yy......', '......yy......', '.....yyyy.....', 'yyyyyywwyyyyyy', 'yyyyyywwyyyyyy', '.....yyyy.....', '......yy......', '......yy......'], G); art('bubble', ['....cccccc....', '..cc......cc..', '.c..ww......c.', '.c.ww.......c.', 'c..w.........c', 'c............c', 'c............c', '.c..........c.', '.c........w.c.', '..cc....ww.c..'.replace('c..', 'c..')[:14], '....cccccc....'], G)
+art('love', ['..rrr....rrr..', '.rwwrr..rrrrr.', 'rrwrrrrrrrrrrr', 'rrrrrrrrrrrrrr', 'rrrrrrrrrrrrrr', '.rrrrrrrrrrrr.', '..rrrrrrrrrr..', '...rrrrrrrr...', '....rrrrrr....', '.....rrrr.....', '......rr......'], {'r': 0xFF5C8A, 'w': 0xFFFFFF}); art('tune', ['.....bbbbbbbb.', '.....bbbbbbbb.', '.....b......b.', '.....b......b.', '.....b......b.', '..bbbb...bbbb.', '.bbbbb..bbbbb.', '.bbbb...bbbb..'], {'b': 0x6FE8FF})
+for q, c in (('a', 0x3DDC97), ('b', 0xFF6B5E), ('c', 0x43B5FF), ('w', 0xFFFFFF)): im = new(); ImageDraw.Draw(im).rectangle((3, 3, 12, 12), fill=rgb(c)); put('pixel_' + q, im)
+plain('house_hut', 0xD8A468, 150, lambda d, i: [d.line((x, 0, x, 15), fill=rgb(0xA87038)) for x in (3, 7, 11, 15)]); plain('roof_hut', 0xE84A4A, 151); plain('house_badge', 0x6FA8E8, 152, lambda d, i: [d.rectangle((x, 4, x + 2, 7), fill=rgb(0xFFF2A0)) for x in (2, 11)]); plain('roof_badge', 0x3A56A8, 153); plain('house_rush', 0xC8881A, 154, lambda d, i: d.rectangle((2, 5, 13, 10), outline=rgb(0xFFE066))); plain('house_shop', 0x8A62C8, 155, lambda d, i: d.rectangle((3, 5, 12, 11), fill=rgb(0xD8C8F8), outline=rgb(0x5A3A98))); plain('roof_shop', 0x9B7BFF, 156)
+plain('map_spot', 0xA8B0C4, 157, lambda d, i: d.ellipse((2, 2, 13, 13), outline=rgb(0x7C849A))); plain('map_path', 0xF2D898, 158); plain('map_bridge', 0xA8713C, 159, lambda d, i: [d.line((0, y, 15, y), fill=rgb(0x6E4520)) for y in (3, 7, 11, 15)])
+# ------------------------------------------------------------------ gadgets and odds and ends
+plain('rubble', 0xC08A60, 160, lambda d, i: d.line((2, 3, 13, 11), fill=rgb(0x7A5030))); plain('loop_road', 0x3A4670, 161, lambda d, i: [d.line((x, 7, x + 3, 7), fill=rgb(0xFFE34D), width=2) for x in (1, 9)]); plain('hop_pad', 0xB08CF0, 162, lambda d, i: d.polygon([(8, 2), (13, 8), (10, 8), (10, 13), (5, 13), (5, 8), (2, 8)], fill=rgb(0xFFFFFF))); plain('blue_platform', 0x3FA0E8, 163, lambda d, i: d.line((0, 8, 15, 8), fill=rgb(0xBFE8FF))); plain('redring', 0xF04A5A, 164, lambda d, i: d.rectangle((5, 5, 10, 10), fill=rgb(0xFFB0B0))); plain('hammer_grip', 0x9A6232, 165); plain('hammer_head', 0x7C8499, 166, lambda d, i: d.rectangle((0, 0, 3, 15), fill=rgb(0xB8C0D4)))
+plain('wing_a', 0xFFFFFF, 167, lambda d, i: [d.line((0, y, 15, y + 2), fill=rgb(0xBCD4F4)) for y in (3, 7, 11)]); plain('wing_b', 0xFFF0C8, 168, lambda d, i: [d.line((x, 6, x, 15), fill=rgb(0xE0B870)) for x in (4, 8, 12)])
+# everything that's made of the same stuff still gets its own: another colour and another pattern for each
+TINT = {'check': 0x5FC890, 'door': 0x7A4428, 'fizz': 0xC9A070, 'pine': 0x5C4636, 'rail': 0x4F7FA8, 'sign': 0xB07A40, 'tree': 0x8A5A30, 'driller': 0xE0A030, 'gearhead': 0x9A5A34, 'plug': 0x4A5068, 'surge': 0x5A5230, 'tosser': 0x6A5A8A, 'tv': 0x6E4A34, 'clog': 0xB8745A, 'gear': 0xC88A3A, 'lamp': 0x3E4660, 'unplug': 0x2E2A44, 'bigcrystal': 0x8F7BFF, 'blaster': 0x2A2E44, 'goal': 0x9FE8F8, 'frostbyte': 0xB0E4FF, 'icicle': 0xD0F2FF, 'start': 0x5FC860, 'stump': 0x7CC84A, 'cannon': 0x8A3A34, 'gust': 0x7A9AC0, 'hop': 0x7A6AA8, 'platform': 0xC4CCDC, 'spring': 0xE8B030, 'wheel': 0x584A5C, 'arrow': 0xFF8A3A, 'eel': 0x9AE070, 'loop': 0xF0605C, 'spiker': 0xF6E8D0, 'rock': 0x9A8E80, 'pounder': 0x5A6072, 'bolt': 0xE8C050}
+def pattern(im, k, c):
+    d = ImageDraw.Draw(im); a, b = dark(c, 1.28), dark(c, .66)
+    if k == 0: [d.rectangle((x, y, x + 1, y + 1), fill=a) for x in (1, 12) for y in (1, 12)]; d.rectangle((0, 0, 15, 15), outline=b)
+    if k == 1: [d.line((0, y, 15, y), fill=b) for y in (4, 9, 14)]; [d.line((0, y + 1, 15, y + 1), fill=a) for y in (4, 9)]
+    if k == 2: [d.line((x, 0, x, 15), fill=b) for x in (3, 8, 13)]; [d.line((x + 1, 0, x + 1, 15), fill=a) for x in (3, 8)]
+    if k == 3: [d.line((x, 0, x + 15, 15), fill=b, width=2) for x in (-12, -4, 4, 12)]
+    if k == 4: d.rectangle((3, 3, 12, 12), outline=b); d.rectangle((4, 4, 11, 11), outline=a)
+    if k == 5: d.line((0, 0, 15, 15), fill=b); d.line((15, 0, 0, 15), fill=b); d.rectangle((6, 6, 9, 9), fill=a)
+    if k == 6: [d.point((x, y), fill=b) for x in range(1, 16, 3) for y in range(1, 16, 3)]
+    if k == 7: [d.line((x, 0, x - 3, 4), fill=a) or d.line((x, 8, x - 3, 12), fill=b) for x in range(3, 20, 5)]
+    if k == 8: d.ellipse((3, 3, 12, 12), outline=b); d.ellipse((6, 6, 9, 9), fill=a)
+STUFF = {'metal': 0x9AA2B6, 'prong': 0xF0CC58, 'red': 0xE84848, 'bark': 0x7A4F2C}
+for i, l in enumerate(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'own.txt')).read().split('\n')):
+    if not l.strip(): continue
+    s, w = l.split(); c = rgb(TINT.get(w, 0x9AA2B6)); c = mix(c, rgb(STUFF[s]), .5) if s in STUFF else c; c = rgb(0x4FB845) if l == 'leaf tree' else c
+    im = noise(c, 200 + i, .05)
+    if s == 'glass': im = new((c[0], c[1], c[2], 90)); ImageDraw.Draw(im).rectangle((0, 0, 15, 15), outline=c); ImageDraw.Draw(im).line((3, 9, 9, 3), fill=rgb(0xFFFFFF))
+    elif s == 'saw': im = new(); d = ImageDraw.Draw(im); [d.pieslice((0, 0, 15, 15), a, a + 24, fill=rgb(0xD8904A)) for a in range(0, 360, 45)]; d.ellipse((2, 2, 13, 13), fill=rgb(0xB86A3A), outline=rgb(0x7A3E1C)); d.ellipse((6, 6, 9, 9), fill=rgb(0x4A2410))
+    elif s == 'screen': d = ImageDraw.Draw(im); d.rectangle((1, 1, 14, 13), fill=rgb(0x101830)); [d.line((2, y, 13, y), fill=rgb(k)) for y, k in ((3, 0x3DDC97), (6, 0xFFC93C), (9, 0xFF6B5E), (11, 0x43B5FF))]
+    elif s == 'lock': d = ImageDraw.Draw(im); im.paste(rgb(0xE8C050), (0, 0, 16, 16)); d.rectangle((0, 0, 15, 15), outline=rgb(0x8A6A1A)); d.ellipse((5, 3, 10, 8), fill=rgb(0x4A2A12)); d.rectangle((7, 7, 8, 12), fill=rgb(0x4A2A12))
+    elif s == 'leaf': r = random.Random(i); [im.putpixel((r.randrange(16), r.randrange(16)), dark(c, r.choice([.75, 1.25]))) for _ in range(60)]
+    elif s == 'spike': pattern(im, 7, c)
+    else: pattern(im, i % 9, c)
+    put(s + '_' + w, im)
 os.makedirs(OUT, exist_ok=True); sheet.save(OUT + '/sheet.png', optimize=True)
 open(OUT + '/sheet.txt', 'w').write('\n'.join('%s %d' % q for q in names.items()) + '\n')
 print(len(names), 'pictures')
 
-# ------------------------------------------------------------------ people: ordinary 64x64 skins
+# ------------------------------------------------------------------ people: ordinary 64x64 skins, all on one long picture. The first half is people, the second half is what each power-up looks like when it's worn over them
+PEOPLE = Image.new('RGBA', (32 * 64, 64))
 def skin(name, skinc, hair, shirt, legs, shoes, eyes, style):
     im = Image.new('RGBA', (64, 64)); d = ImageDraw.Draw(im); r = random.Random(name)
     def box(x, y, w, h, dp, c, fn=None):
@@ -237,13 +310,70 @@ def skin(name, skinc, hair, shirt, legs, shoes, eyes, style):
     if style == 'band': d.rectangle((32, 9, 63, 10), fill=rgb(0xFFE066)); 
     if style == 'goggles': d.rectangle((32, 10, 63, 10), fill=rgb(0x2A2640)); d.rectangle((40, 9, 42, 11), fill=rgb(0x5FE8FF)); d.rectangle((45, 9, 47, 11), fill=rgb(0x5FE8FF))
     d.rectangle((20, 24, 27, 25), fill=dark(rgb(shirt), 1.25)); d.rectangle((23, 20, 24, 31), fill=dark(rgb(shirt), .8))
-    im.save(OUT + '/' + name + '.png', optimize=True)
-skin('pip', 0xF2C49B, 0xF0E08A, 0x3FC4F0, 0x34406E, 0xF2F2F2, 0x2B5FA8, 'cap'); skin('moss', 0x9A6A48, 0x2F5E34, 0x5AA84A, 0x6B4A2C, 0x3A2A1C, 0x2E8B3D, 'hood'); skin('cinder', 0xE0A47C, 0xC43A2A, 0xF0642E, 0x2E2A3A, 0xFFE066, 0x8A2E1C, 'band'); skin('juno', 0x6E4632, 0x221C2E, 0xB46BF0, 0xE8E4F2, 0x5FE8FF, 0x5B2E8A, 'goggles')
-skin('gizmo', 0xD9A27A, 0x8A8FA0, 0xD9824A, 0x4A4E5C, 0x2A2640, 0x3A3A3A, 'goggles'); skin('volta', 0xF2D2B8, 0x5FD8F5, 0x3F6FD8, 0xF4FAFF, 0x2A2640, 0x2FA8D8, 'hood')
-# ------------------------------------------------------------------ the arcade machine in the world, and the mod's icon
-B = OUT + '/block'; os.makedirs(B, exist_ok=True)
-f = noise(rgb(0x2B3668), 90, .04); d = ImageDraw.Draw(f); d.rectangle((0, 0, 15, 2), fill=rgb(0xFF6B5E)); d.rectangle((2, 4, 13, 10), fill=rgb(0x0E1430)); d.rectangle((3, 8, 12, 9), fill=rgb(0x63C74D)); d.rectangle((5, 6, 6, 7), fill=rgb(0x43B5FF)); d.point([(9, 5), (11, 5)], fill=rgb(0xFFC93C)); d.rectangle((0, 12, 15, 12), fill=rgb(0x141A33)); d.point([(3, 13), (3, 14), (2, 14), (4, 14)], fill=rgb(0xFFFFFF)); d.point([(9, 14)], fill=rgb(0xFF6B5E)); d.point([(11, 13)], fill=rgb(0xFFC93C)); d.point([(13, 14)], fill=rgb(0x3DDC97)); f.save(B + '/arcade_front.png')
-s = noise(rgb(0x2B3668), 91, .04); d = ImageDraw.Draw(s); d.polygon([(0, 12), (15, 3), (15, 6), (0, 15)], fill=rgb(0xFF6B5E)); d.polygon([(0, 8), (15, -1), (15, 2), (0, 11)], fill=rgb(0xFFC93C)); s.save(B + '/arcade_side.png')
-edge(noise(rgb(0x222A4C), 92, .04), 1.2, .7).save(B + '/arcade_top.png')
+    if style == 'clock': d.rectangle((40, 0, 47, 7), fill=H); d.ellipse((21, 22, 26, 27), fill=rgb(0xFFF6E0), outline=rgb(0xE8C050)); d.line((24, 24, 24, 23), fill=rgb(0x2A2640)); d.rectangle((32, 8, 63, 9), fill=rgb(0xE8C050))
+    if style == 'puffy': [d.rectangle((x, 8, x + 2, 9 + (x // 3) % 3), fill=rgb(0xFFFFFF)) for x in range(32, 64, 3) if not 41 <= x <= 46]; d.rectangle((40, 0, 47, 7), fill=rgb(0xF4FAFF)); d.rectangle((40, 8, 47, 9), fill=rgb(0xFFFFFF))
+    if style == 'socket': d.rectangle((21, 22, 26, 27), fill=rgb(0xFFFFFF), outline=rgb(0xB0B4C4)); d.line((22, 23, 22, 25), fill=rgb(0x2A2640)); d.line((25, 23, 25, 25), fill=rgb(0x2A2640)); d.rectangle((32, 8, 63, 8), fill=rgb(0xF0605C))
+    if style == 'crown': [d.rectangle((x, 7, x + 1, 9), fill=rgb(0xFFF2B0)) for x in range(32, 64, 4)]; d.rectangle((32, 9, 63, 9), fill=rgb(0xFFF2B0))
+    if style == 'glitch':
+        for _ in range(46): x, y = r.randrange(16, 56), r.randrange(20, 32); im.putpixel((x, y), rgb(r.choice([0x53F2FF, 0xFF5CC8, 0xFFE34D]))) if im.getpixel((x, y))[3] else None
+        d.rectangle((40, 11, 47, 11), fill=rgb(0x53F2FF, 160)); d.rectangle((44, 13, 51, 13), fill=rgb(0xFF5CC8, 160))
+    return im
+WHO = [('pip', 0xF2C49B, 0xF0E08A, 0x3FC4F0, 0x34406E, 0xF2F2F2, 0x2B5FA8, 'cap'), ('moss', 0x9A6A48, 0x2F5E34, 0x5AA84A, 0x6B4A2C, 0x3A2A1C, 0x2E8B3D, 'hood'), ('cinder', 0xE0A47C, 0xC43A2A, 0xF0642E, 0x2E2A3A, 0xFFE066, 0x8A2E1C, 'band'), ('juno', 0x6E4632, 0x221C2E, 0xB46BF0, 0xE8E4F2, 0x5FE8FF, 0x5B2E8A, 'goggles'), ('volta', 0xF2D2B8, 0x5FD8F5, 0x3F6FD8, 0xF4FAFF, 0x2A2640, 0x2FA8D8, 'hood'), ('gizmo', 0xD9A27A, 0x8A8FA0, 0xD9824A, 0x4A4E5C, 0x2A2640, 0x3A3A3A, 'goggles'), ('tock', 0xC08A62, 0x4A2E5C, 0x6A4A8A, 0x2E2A44, 0xE8C050, 0x5A3A1A, 'clock'), ('nimbus', 0xEAF2FF, 0xFFFFFF, 0x9CC8F8, 0xDCE8F8, 0xFFFFFF, 0x3F6FB8, 'puffy'), ('socket', 0x8A5A3E, 0x3A2A22, 0xE8E4DC, 0x5A6478, 0xF0605C, 0x2A2640, 'socket'), ('goldie', 0xF8D078, 0xFFE680, 0xE8B030, 0xB57B12, 0xFFF2B0, 0x7A4A08, 'crown'), ('glitch', 0x6FE8D8, 0xFF5CC8, 0x201C40, 0x201C40, 0x53F2FF, 0xFF2E7A, 'glitch')]
+for i, w in enumerate(WHO): PEOPLE.paste(skin(*w), (i * 64, 0))
+# ------------------------------------------------------------------ suits: what's see-through shows who's underneath
+def suit(i, top, bottom, hands, head, seed, extra=None, face=(2, 2, 5, 6)):
+    im = Image.new('RGBA', (64, 64)); r = random.Random(seed); px = im.load()
+    def part(x, y, w, h, dp, c, y0=0, y1=99):
+        for (ax, ay, aw, ah, k, side) in ((x + dp, y, w, dp, 1.1, 0), (x + dp + w, y, w, dp, .75, 0), (x, y + dp, dp, h, .9, 1), (x + dp, y + dp, w, h, 1, 1), (x + dp + w, y + dp, dp, h, .9, 1), (x + 2 * dp + w, y + dp, w, h, .94, 1)):
+            for q in range(ax, ax + aw):
+                for p in range(ay, ay + ah):
+                    if side and not y0 <= p - ay < y1: continue
+                    px[q, p] = dark(rgb(c), k * r.choice([.97, 1, 1, 1.03]))
+    part(16, 16, 8, 12, 4, top); part(40, 16, 4, 12, 4, top, 0, 9); part(32, 48, 4, 12, 4, top, 0, 9); part(0, 16, 4, 12, 4, bottom, 0, 9); part(16, 48, 4, 12, 4, bottom, 0, 9)
+    part(40, 16, 4, 12, 4, hands, 9, 12); part(32, 48, 4, 12, 4, hands, 9, 12); part(0, 16, 4, 12, 4, hands, 9, 12); part(16, 48, 4, 12, 4, hands, 9, 12)
+    # sleeves have a top from the second call too: put the sleeve colour back
+    for x, y in ((44, 16), (36, 48), (4, 16), (20, 48)):
+        for q in range(x, x + 4):
+            for p in range(y, y + 4): px[q, p] = dark(rgb(top if x in (44, 36) else bottom), 1.1)
+    if head is not None:
+        part(0, 0, 8, 8, 8, head)
+        for q in range(8 + face[0] - 1, 8 + face[2] + 2):
+            for p in range(8 + face[1], 8 + face[3] + 2): px[q, p] = (0, 0, 0, 0)
+    d = ImageDraw.Draw(im)
+    if extra: extra(d, px, r)
+    PEOPLE.paste(im, (i * 64, 0))
+def R(d, x0, y0, x1, y1, c): d.rectangle((x0, y0, x1, y1), fill=rgb(c))
+def fire(d, px, r):
+    for x in range(16, 40): h = 3 + (x * 7) % 4; [px.__setitem__((x, 31 - k), rgb(0xFFE066 if k < h - 2 else 0xFFA83C)) for k in range(h)]
+    for ax, ay in ((40, 16), (32, 48)): [px.__setitem__((ax + x, ay + 12 - k), rgb(0xFFE066 if k < 1 else 0xFFA83C)) for x in range(16) for k in range(1 + x * 5 % 3)]
+    for x in range(32): [px.__setitem__((x, 8 + k), rgb(0xFFE066 if k < 1 else 0xFFA83C)) for k in range(1 + x * 5 % 3) if not (9 <= x <= 14 and k > 1)]
+    R(d, 23, 22, 24, 25, 0xFFF6C0)
+def ice(d, px, r):
+    for x, y in ((21, 22), (25, 27), (34, 21), (38, 27), (18, 24), (42, 23), (50, 22), (35, 55), (43, 54), (3, 10), (20, 11), (26, 13), (12, 3), (9, 5), (5, 24), (21, 56)): px[x, y] = rgb(0xFFFFFF); px[x - 1, y] = px[x + 1, y] = px[x, y + 1] = rgb(0xE4FAFF)
+    for x in range(16, 40): [px.__setitem__((x, 20 + k), rgb(0xFFFFFF)) for k in range(1 + x * 5 % 3)]
+def wing(d, px, r): R(d, 16, 28, 39, 29, 0xFFC93C); R(d, 23, 28, 24, 29, 0xFF6B5E); [d.line((20 + k, 20, 24, 24 + k), fill=rgb(0xBCD4F4)) for k in range(0, 4, 2)]; R(d, 0, 9, 31, 10, 0x5A6A9A); R(d, 9, 9, 11, 10, 0x6FE8FF); R(d, 13, 9, 15, 10, 0x6FE8FF)
+def drill(d, px, r):
+    for x in range(16, 40): [px.__setitem__((x, y), rgb(0xFFD23F if (x + y) // 2 % 2 else 0x2A2A34)) for y in (25, 26, 27)]
+    for x in range(8, 16):
+        for y in range(8): m = max(abs(x - 11.5), abs(y - 3.5)); px[x, y] = rgb(0xF4F6FC if m < 1 else 0xC4CAD8 if int(m) % 2 == 0 else 0x8890A6)
+    R(d, 0, 10, 31, 10, 0xFFA84A); R(d, 11, 8, 12, 9, 0xFFF6A0)
+def mimic(d, px, r): R(d, 0, 8, 31, 9, 0xFF7AC8); R(d, 9, 9, 10, 9, 0x2A2640); R(d, 13, 9, 14, 9, 0x2A2640); R(d, 20, 22, 27, 28, 0x9A2A4A); [px.__setitem__((x, 22), rgb(0xFFFFFF)) for x in range(20, 28, 2)]; [px.__setitem__((x, 28), rgb(0xFFFFFF)) for x in range(21, 28, 2)]
+def bomb(d, px, r): d.line((20, 20, 27, 31), fill=rgb(0xE8A03C), width=2); d.line((36, 20, 32, 31), fill=rgb(0xE8A03C), width=2); d.ellipse((22, 23, 26, 27), fill=rgb(0x1A1A24)); px[26, 22] = rgb(0xFFE066); px[23, 24] = rgb(0xFFFFFF); R(d, 0, 8, 31, 9, 0xE8A03C)
+def mini(d, px, r): [d.line((x, 20, x, 31), fill=rgb(0x2FA8D8)) for x in range(17, 40, 3)]; R(d, 21, 23, 26, 27, 0x1F2540); R(d, 23, 24, 24, 26, 0x6FFFD8); [d.line((x, 8, x, 9), fill=rgb(0x2FA8D8)) for x in range(1, 32, 3)]
+def rotor(d, px, r):
+    R(d, 23, 20, 24, 31, 0xFFE066); R(d, 16, 29, 39, 29, 0x3A3F55); R(d, 8, 3, 15, 4, 0x8FE8FF); R(d, 11, 0, 12, 7, 0x8FE8FF); R(d, 11, 3, 12, 4, 0xFFFFFF); R(d, 0, 9, 31, 9, 0xFFFFFF); [d.line((x, 21, x, 24), fill=rgb(0xFFFFFF)) for x in (41, 45, 49)]
+def seal(d, px, r): d.ellipse((20, 20, 27, 32), fill=rgb(0xF4F8FF)); R(d, 9, 9, 9, 9, 0x101018); R(d, 14, 9, 14, 9, 0x101018); R(d, 11, 9, 12, 9, 0xFFA83C); R(d, 32, 20, 39, 31, 0x2A4498); [px.__setitem__((x, 14), rgb(0xF4F8FF)) for x in range(8, 16) if px[x, 14][3]]
+def shell(d, px, r):
+    R(d, 20, 20, 27, 31, 0xF0DCA0); [d.line((20, y, 27, y), fill=rgb(0xD0B470)) for y in (23, 27)]
+    for x in range(32, 40):
+        for y in range(20, 32): e = x in (32, 39) or y in (20, 31); px[x, y] = rgb(0xF8F4E4 if e else 0x1F6A48 if (x + y) % 5 == 0 or (x - y) % 5 == 0 else 0x3FBF7A)
+    for x in range(8, 16):
+        for y in range(8): px[x, y] = rgb(0x1F6A48 if (x + y) % 4 == 0 or (x - y) % 4 == 0 else 0x3FBF7A)
+def ham(d, px, r): R(d, 0, 10, 31, 10, 0xFFC93C); R(d, 16, 27, 39, 28, 0xFFC93C); R(d, 21, 21, 26, 23, 0xB8C0D4); R(d, 23, 24, 24, 26, 0x9A6232); R(d, 11, 0, 12, 7, 0x5A6278)
+S = 16
+suit(S + 2, 0xF0502A, 0xC8341C, 0xFFF0D0, 0xF0502A, 1, fire, (1, 3, 6, 6)); suit(S + 3, 0x6FC8F0, 0x3F8FD0, 0xF0FBFF, 0x8FE0FF, 2, ice, (1, 2, 6, 6)); suit(S + 4, 0xF6F8FF, 0x8FA8D8, 0xFFC93C, 0xF6F8FF, 3, wing, (1, 3, 6, 6)); suit(S + 5, 0xE88A2E, 0x6A5038, 0x3A3F4E, 0x9AA2B6, 4, drill, (1, 3, 6, 6)); suit(S + 6, 0xFF7AC8, 0xE05AA8, 0xFFB8E4, 0xFF7AC8, 5, mimic, (1, 3, 6, 6)); suit(S + 7, 0x5A4BB8, 0x3A2F80, 0x1F1A34, 0x4A3CA0, 6, bomb, (1, 2, 6, 6)); suit(S + 8, 0xB8F2FF, 0x7FD8F0, 0xFFFFFF, 0x9FE8FF, 7, mini, (1, 2, 6, 6))
+suit(S + 9, 0xE8384E, 0xB02238, 0xFFF0D0, 0xE8384E, 8, rotor, (1, 3, 6, 6)); suit(S + 10, 0x3A5AC0, 0x2A4498, 0xFFA83C, 0x3A5AC0, 9, seal, (1, 2, 6, 5)); suit(S + 11, 0x3FBF7A, 0xF0DCA0, 0xF0DCA0, 0x3FBF7A, 10, shell, (1, 2, 6, 6)); suit(S + 12, 0x3A3F55, 0x2A2D3E, 0xFFC93C, 0x2A2D3E, 11, ham, (1, 3, 6, 6))
+PEOPLE.save(OUT + '/people.png', optimize=True)
+# ------------------------------------------------------------------ the mod's icon
 ic = Image.new('RGBA', (32, 32), rgb(0x43B5FF)); d = ImageDraw.Draw(ic); d.rectangle((0, 24, 31, 31), fill=rgb(0x8E5B3A)); d.rectangle((0, 23, 31, 25), fill=rgb(0x63C74D)); d.rectangle((4, 9, 27, 20), fill=rgb(0x141A33)); d.rectangle((5, 10, 26, 19), fill=rgb(0xFFF6E0)); d.rectangle((8, 14, 12, 15), fill=rgb(0x141A33)); d.rectangle((9, 13, 11, 16), fill=rgb(0x141A33)); d.rectangle((15, 15, 17, 15), fill=rgb(0xA9B4DE)); d.rectangle((20, 15, 21, 16), fill=rgb(0xFF6B5E)); d.rectangle((23, 13, 24, 14), fill=rgb(0x3DDC97)); d.rectangle((4, 21, 7, 23), fill=rgb(0x141A33)); d.rectangle((24, 21, 27, 23), fill=rgb(0x141A33)); ic.alpha_composite(sheet.crop((names['medal'] % N * 16, names['medal'] // N * 16, names['medal'] % N * 16 + 16, names['medal'] // N * 16 + 16)).resize((8, 8), Image.NEAREST), (12, 0))
 ic.resize((256, 256), Image.NEAREST).save(OUT + '/../icon.png', optimize=True)

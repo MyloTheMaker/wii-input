@@ -18,8 +18,8 @@ public final class Paint implements Gfx {
     final Graphics2D g;
     Paint(int w, int h, int k) throws Exception {
         this.w = w; this.h = h; this.k = k; im = new BufferedImage(w * k, h * k, BufferedImage.TYPE_INT_ARGB); px = ((java.awt.image.DataBufferInt) im.getRaster().getDataBuffer()).getData(); zb = new float[px.length];
-        String[] n = {"sheet", "pip", "pip", "moss", "cinder", "juno", "gizmo", "volta"};
-        for (int i = 0; i < n.length; i++) { BufferedImage a = ImageIO.read(new File("src/main/resources/assets/padventure/textures/" + n[i] + ".png")), b = new BufferedImage(a.getWidth(), a.getHeight(), BufferedImage.TYPE_INT_ARGB); b.getGraphics().drawImage(a, 0, 0, null); tex[i] = b; tp[i] = b.getRGB(0, 0, b.getWidth(), b.getHeight(), null, 0, b.getWidth()); }
+        String[] n = {"sheet", "people", "people"};
+        for (int i = 0; i < n.length; i++) { BufferedImage a = ImageIO.read(new File("src/main/resources/assets/padventure/textures/" + n[i] + ".png")), b = new BufferedImage(a.getWidth(), a.getHeight(), BufferedImage.TYPE_INT_ARGB); b.getGraphics().drawImage(a, 0, 0, null); if (i == 1) b = b.getSubimage(6 * 64, 0, 64, 64); tex[i] = b; tp[i] = b.getRGB(0, 0, b.getWidth(), b.getHeight(), null, 0, b.getWidth()); }
         g = im.createGraphics(); g.scale(k, k); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(new Font("DejaVu Sans Mono", Font.BOLD, 1).deriveFont(8.6f));
     }

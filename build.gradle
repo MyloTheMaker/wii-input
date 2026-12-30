@@ -30,7 +30,8 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.
 // the game and the controllers know nothing about Minecraft, so they can be checked without it
 tasks.register('padTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.PadTests' }
 tasks.register('levelTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.Make'; args 'solve', 'all', '40' }
-check.dependsOn 'padTests'
+tasks.register('wiiTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.WiiTests' }
+check.dependsOn 'padTests', 'wiiTests'
 test.enabled = false
 
 // the jar people install, in the real game

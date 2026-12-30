@@ -1,0 +1,41 @@
+package dev.padventure.view;
+
+import dev.padventure.game.Wii;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Bringing in levels from New Super Mario Bros. Wii: drop files on the window, or say where they are. */
+public final class ImportView extends View {
+    private String where = ""; private volatile String doing; private volatile Wii.Pile done; private volatile String wrong; private Wii.Pile shown; private List<String> notes = List.of();
+    @Override protected String music() { return "edit"; }
+    @Override protected boolean menus() { return doing == null; }
+    @Override public void back() { if (doing == null) app.back(); }
+    private Path folder() { return app.host.dir().resolve("import"); }
+    void read(List<Path> l) {
+        if (doing != null || l.isEmpty()) return; doing = "Looking..."; wrong = null; shown = null;
+        Thread t = new Thread(() -> { try { done = Wii.pile(l, s -> doing = s); } catch (IOException e) { wrong = e.getMessage(); } catch (RuntimeException | OutOfMemoryError e) { app.host.log("Import: " + e); wrong = "Something in there can't be read"; } }, "Padventure import"); t.setDaemon(true); t.start();
+    }
+    @Override public void tick() {
+        if (wrong != null && doing != null) { doing = null; app.sound("bump"); }
+        if (done != null) { Wii.Pile p = done; done = null; doing = null; p.adventure.id = app.fresh(p.adventure.name); p.adventure.author = ""; if (app.store(p.adventure)) { shown = p; notes = new ArrayList<>(p.notes); app.sound("medal"); } else wrong = "It couldn't be saved"; }
+    }
+    @Override public void draw(Gfx g, float a) {
+        Ui u = app.ui; float t = time + a, W = g.w(), H = g.h(); Mesh m = app.mesh.clear(); Stage.backdrop(m, g, "sky", 0, 6, t, 0); Cam k = new Cam(); k.wide = W / H; k.y = 8; k.z = 22; g.mesh(m, k.matrix()); u.title("Import Wii levels", Ui.MINT);
+        float w = Math.min(420, W - 24), x = W / 2 - w / 2, y = 34; u.panel(x, y, w, 88, Ui.MINT); float ty = y + 9;
+        for (String p : new String[]{"Drop levels from New Super Mario Bros. Wii on this window: single .arc files, or the whole folder they're in.", "They come from your own copy: Dolphin can take the files out of it (the game's properties, Filesystem, Extract). The levels are in the folder \"Stage\", and the Texture folder in there holds the shape of the ground, so bring both.", "Levels from fans work too. Everything in them turns into what's most like it here."}) { for (String l : u.wrap(p, w - 16)) { g.text(l, x + 8, ty, Ui.CREAM, 1, false); ty += 9.5f; } ty += 3; }
+        y = 130; where = u.field("where", x, y, w - 74, where, "...or type where the folder is", 300); if (u.button("read", x + w - 70, y - 1, 70, 18, "Read it", Ui.SUN, doing == null, null)) { try { Path p = Path.of(where.trim().replaceAll("^\"|\"$", "")); if (where.isBlank() || !Files.exists(p)) wrong = "There's nothing there"; else read(List.of(p)); } catch (InvalidPathException e) { wrong = "That isn't a place on this computer"; } }
+        y += 22; if (u.button("dir", x, y, w / 2 - 3, 18, "Open the import folder", Ui.SKY)) { try { Files.createDirectories(folder()); } catch (IOException e) { wrong = e.getMessage(); } app.host.folder(folder()); } if (u.button("indir", x + w / 2 + 3, y, w / 2 - 3, 18, "Read what's in it", Ui.SKY, doing == null, null)) { if (Files.isDirectory(folder())) read(List.of(folder())); else wrong = "It's still empty"; }
+        y += 26; float h = H - y - 22; u.panel(x, y, w, h, wrong != null ? Ui.CORAL : Ui.SUN);
+        if (doing != null) { g.mid(doing, W / 2, y + h / 2 - 8, Ui.CREAM, 1.2f); for (int i = 0; i < 5; i++) g.fill(W / 2 - 24 + i * 10, y + h / 2 + 8 - (float) Math.abs(Math.sin(t * .12 + i * .7)) * 6, 6, 6, i % 2 == 0 ? Ui.CORAL : Ui.SUN); }
+        else if (wrong != null) { int n = 0; for (String l : u.wrap(wrong, w - 20)) g.mid(l, W / 2, y + 14 + n++ * 10, Ui.CREAM); }
+        else if (shown != null) {
+            g.text(shown.good + (shown.good == 1 ? " level" : " levels") + " in \"" + shown.adventure.name + "\"", x + 8, y + 8, Ui.MINT, 1.2f, false); float ny = y + 22; for (String s : notes) { for (String l : u.wrap("- " + s, w - 16)) { if (ny > y + h - 26) break; g.text(l, x + 8, ny, Ui.SOFT, .9f, false); ny += 9; } }
+            if (u.button("play", x + w - 156, y + 5, 72, 16, "Play", Ui.CORAL)) app.to(new RosterView(new Session(app, shown.adventure, new dev.padventure.game.Save(), -1))); if (u.button("edit", x + w - 80, y + 5, 72, 16, "Change it", Ui.SUN)) app.to(new ProjectView(shown.adventure));
+        } else g.mid("Nothing read yet", W / 2, y + h / 2 - 4, Ui.SOFT);
+        u.help(9, "Pick", 10, "Back");
+    }
+}

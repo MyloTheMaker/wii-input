@@ -96,6 +96,8 @@ public final class Stage {
                 if (editing) m.quad(1, 0, -1, 0, 0, -1, 0, 1, -1, 1, 1, -1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.BACK));
             }
             case SLOPE_R, SLOPE_L, GENTLE_R1, GENTLE_R2, GENTLE_L1, GENTLE_L2 -> slab(0, 0, 1, k.top(0), k.top(1), c, true);
+            case LONG_R1, LONG_R2, LONG_R3, LONG_R4, LONG_L1, LONG_L2, LONG_L3, LONG_L4 -> slab(0, 0, 1, k.top(0), k.top(1), c, true);
+            case STEEP_R1, STEEP_R2, STEEP_L1, STEEP_L2 -> { slab(0, 0, .5f, k.top(0), k.top(.5f), c, true); slab(.5f, 0, 1, k.top(.5f), k.top(1), c, true); }
             case PRIZE -> { String f = "prize" + new int[]{0, 0, 0, 1, 2, 3, 2, 1}[(int) (t / 8) % 8]; m.box(0, 0, -.5f, 1, 1, .5f, f, c); }
             case BELT_L, BELT_R -> { int f = (int) (t / 4) % 4; m.push(); if (k == Tile.BELT_L) m.move(1, 0, 0).scale(-1, 1, 1); m.box(0, 0, -.5f, 1, 1, .5f, "belt" + f, "blaster_s", "belt" + f, c); m.pop(); }
             case CLOUD -> { m.box(.02f, .3f, -.62f, .98f, 1, .62f, "cloud", c); m.box(.15f, .12f, -.4f, .85f, .3f, .4f, "cloud", Mesh.shade(c, .93f)); }

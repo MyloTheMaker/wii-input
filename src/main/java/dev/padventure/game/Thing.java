@@ -13,8 +13,8 @@ public final class Thing {
     public final TreeMap<String, String> defaults = new TreeMap<>();
     public static final Map<String, Thing> ALL = new LinkedHashMap<>();
     /** what a setting can be, when it isn't free text or a number */
-    public static final Map<String, String[]> CHOICES = Map.ofEntries(Map.entry("dir", new String[]{"up", "down", "left", "right"}), Map.entry("face", new String[]{"left", "right"}), Map.entry("exit", new String[]{"normal", "secret"}), Map.entry("effect", new String[]{"moon", "flip", "waves", "shadow", "stampede", "giant", "rain"}), Map.entry("wings", new String[]{"0", "1"}), Map.entry("big", new String[]{"0", "1"}), Map.entry("lock", new String[]{"0", "1"}), Map.entry("move", new String[]{"path", "circle", "fall", "ride"}), Map.entry("kind", new String[]{"wind", "camera", "scroll", "dark", "moon", "talk", "spawn"}), Map.entry("who", new String[]{"dot", "gizmo", "volta", "unplug", "surge", "driller", "clog", "frostbyte", "gearhead", "blackout", "gust"}), Map.entry("color", new String[]{"copper", "blue", "red", "gold", "violet"}));
-    public static final String[] ITEMS = {"coin", "coins", "heart", "fire", "ice", "wing", "drill", "mimic", "bomb", "mini", "giant", "star", "life", "seed", "vine", "key", "spring"};
+    public static final Map<String, String[]> CHOICES = Map.ofEntries(Map.entry("dir", new String[]{"up", "down", "left", "right"}), Map.entry("face", new String[]{"left", "right"}), Map.entry("exit", new String[]{"normal", "secret"}), Map.entry("effect", new String[]{"moon", "flip", "waves", "shadow", "stampede", "giant", "rain"}), Map.entry("gives", new String[]{"heart", "fire", "ice", "wing", "drill", "mimic", "bomb", "rotor", "seal", "shell", "hammer", "star", "life"}), Map.entry("wings", new String[]{"0", "1"}), Map.entry("big", new String[]{"0", "1"}), Map.entry("lock", new String[]{"0", "1"}), Map.entry("move", new String[]{"path", "circle", "fall", "ride"}), Map.entry("kind", new String[]{"wind", "camera", "scroll", "dark", "moon", "talk", "spawn"}), Map.entry("who", new String[]{"dot", "gizmo", "volta", "unplug", "surge", "driller", "clog", "frostbyte", "gearhead", "blackout", "gust"}), Map.entry("color", new String[]{"copper", "blue", "red", "gold", "violet"}));
+    public static final String[] ITEMS = {"coin", "coins", "heart", "fire", "ice", "wing", "drill", "mimic", "bomb", "mini", "giant", "star", "life", "seed", "vine", "key", "spring", "rotor", "seal", "shell", "hammer", "balloon", "clock"};
 
     private Thing(String id, String title, String tab, float w, float h, String about, String... d) { this.id = id; this.title = title; this.tab = tab; this.w = w; this.h = h; this.about = about; for (int i = 0; i + 1 < d.length; i += 2) defaults.put(d[i], d[i + 1]); }
     private static void add(String id, String title, String tab, double w, double h, String about, String... d) { ALL.put(id, new Thing(id, title, tab, (float) w, (float) h, about, d)); }
@@ -36,6 +36,12 @@ public final class Thing {
         add("drill", "Drill cap", "Items", .8, .8, "Pound through breakable blocks and spiky things");
         add("mimic", "Mimic mask", "Items", .8, .8, "Swallow somebody and take what they can do");
         add("bomb", "Bomb bag", "Items", .8, .8, "Throw bombs that break walls");
+        add("rotor", "Rotor cap", "Items", .8, .8, "Spin to shoot up into the air, hold jump to drift down");
+        add("seal", "Seal suit", "Items", .8, .8, "Swims like a fish, never slips, slides on its belly and throws frost");
+        add("shell", "Shell suit", "Items", .8, .8, "Run fast enough and you become a rolling shell. Crouch and nothing gets through");
+        add("hammer", "Hammer bag", "Items", .8, .8, "Hammers fly high and hurt what nothing else does");
+        add("balloon", "Blimp gum", "Items", .8, .8, "Float wherever you like, for a while");
+        add("clock", "Stopwatch", "Items", .8, .8, "100 more on the clock");
         add("mini", "Mini chip", "Items", .8, .8, "Tiny, light, and runs on water");
         add("giant", "Mega chip", "Items", 1, 1, "Huge for a while: walks through everything");
         add("star", "Prism", "Items", .8, .8, "Nothing hurts you for a while");
@@ -72,6 +78,7 @@ public final class Thing {
         add("rail", "Grind rail", "Gadgets", 1, 1, "Land on it to grind", "points", "0,0;5,-1;10,-1;15,1");
         add("loop", "Loop", "Gadgets", 1, 1, "Run in fast enough and go all the way round", "size", "3");
         add("cannon", "Barrel cannon", "Gadgets", 1.6, 1.6, "Get in, then jump to fire", "aim", "45", "turn", "0", "power", "0.6");
+        add("ring", "Red ring", "Gadgets", 1.8, 2, "Go through and grab all eight red coins before they're gone", "gives", "fire", "points", "3,1;5,2;7,3;9,3;11,3;13,3;15,2;17,1");
         add("sign", "Sign", "Gadgets", 1, 1, "Shows its text when you stand there", "text", "Hello!");
         add("npc", "Somebody to talk to", "Gadgets", .8, 1.8, "Press up to talk", "who", "dot", "text", "Hi there!");
         add("zone", "Zone", "Gadgets", 1, 1, "Wind, camera, auto-scroll, darkness, low gravity, talk", "kind", "wind", "w", "6", "h", "6", "push", "0.006", "text", "");

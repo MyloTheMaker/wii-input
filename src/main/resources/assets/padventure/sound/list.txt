@@ -79,3 +79,17 @@ start
 join
 lost
 over
+prize
+rotor
+clang
+blink
+allred
+ring
+clock
+red1
+red2
+red3
+red4
+red5
+red6
+red7

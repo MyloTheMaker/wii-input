@@ -10,6 +10,13 @@ public interface Host {
     void volume(float music, float sounds);
     Path dir();
     void quit();
+    /** is Encore Edition here too? Then this opens it */
+    default boolean encore() { return false; }
+    default void openEncore() {}
+    /** the picture and window settings of the machine underneath */
+    default void system() {}
+    default boolean fullscreen() { return false; }
+    default void fullscreen(boolean on) {}
     /** shows a folder in the computer's own window */
     void folder(Path p);
     String clipboard(String set);

@@ -1,1 +1,0 @@
-{ "parent": "minecraft:block/orientable", "textures": { "front": "padventure:block/arcade_front", "side": "padventure:block/arcade_side", "top": "padventure:block/arcade_top" } }

@@ -18,6 +18,19 @@ public final class Save {
     public List<String> power = new ArrayList<>(), reserve = new ArrayList<>(), badge = new ArrayList<>();
     public List<Integer> who = new ArrayList<>();
     public boolean finished;
+    /** what was bought with medals, what those cost, and the most coins from each coin rush */
+    public TreeSet<String> bought = new TreeSet<>();
+    public int spent;
+    public TreeMap<String, Integer> best = new TreeMap<>();
+    public List<Integer> hat = new ArrayList<>(), trail = new ArrayList<>();
+    /** medals that can still be spent */
+    public int purse() { return Math.max(0, medals() - spent); }
+    /** how much of an adventure is done, 0 to 100 */
+    public int percent(Adventure a) {
+        int all = 0, got = 0;
+        for (World w : a.worlds) for (World.Node n : w.nodes) if (!n.level.isEmpty() && a.levels.containsKey(n.level)) { int b = bits(n.level); all++; if ((b & 3) != 0) got++; if (n.kind.equals("level") || n.kind.equals("fort")) { all += a.levels.get(n.level).medals(); got += Integer.bitCount(b >> 2 & 7); } }
+        return all == 0 ? 0 : Math.min(100, got * 100 / all);
+    }
 
     public int medals() { int n = 0; for (int b : did.values()) n += Integer.bitCount(b >> 2 & 7); return n; }
     public int bits(String level) { return did.getOrDefault(level, 0); }
@@ -40,7 +53,7 @@ public final class Save {
     public Map<String, Object> json() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("adventure", adventure); m.put("worlds", version); m.put("world", world); m.put("place", place); m.put("lives", lives); m.put("coins", coins); m.put("score", score); m.put("finished", finished);
-        m.put("did", new LinkedHashMap<>(did)); m.put("open", new ArrayList<>(open)); m.put("seen", new ArrayList<>(seen)); m.put("power", power); m.put("reserve", reserve); m.put("badge", badge); m.put("who", who);
+        m.put("did", new LinkedHashMap<>(did)); m.put("open", new ArrayList<>(open)); m.put("seen", new ArrayList<>(seen)); m.put("power", power); m.put("reserve", reserve); m.put("badge", badge); m.put("who", who); m.put("hat", hat); m.put("trail", trail); m.put("bought", new ArrayList<>(bought)); m.put("spent", spent); m.put("best", new LinkedHashMap<>(best));
         return m;
     }
     public static Save from(Object o) {
@@ -49,6 +62,7 @@ public final class Save {
         for (var e : J.map(m.get("did")).entrySet()) s.did.put(e.getKey(), J.whole(e.getValue(), 0));
         for (Object q : J.list(m.get("open"))) s.open.add(J.str(q, "")); for (Object q : J.list(m.get("seen"))) s.seen.add(J.str(q, ""));
         for (Object q : J.list(m.get("power"))) s.power.add(J.str(q, "SMALL")); for (Object q : J.list(m.get("reserve"))) s.reserve.add(J.str(q, "")); for (Object q : J.list(m.get("badge"))) s.badge.add(J.str(q, "NONE")); for (Object q : J.list(m.get("who"))) s.who.add(J.whole(q, 0));
+        for (Object q : J.list(m.get("hat"))) s.hat.add(J.whole(q, 0)); for (Object q : J.list(m.get("trail"))) s.trail.add(J.whole(q, 0)); for (Object q : J.list(m.get("bought"))) s.bought.add(J.str(q, "")); s.spent = J.whole(m.get("spent"), 0); for (var e : J.map(m.get("best")).entrySet()) s.best.put(e.getKey(), J.whole(e.getValue(), 0));
         return s;
     }
 }

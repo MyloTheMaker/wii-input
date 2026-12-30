@@ -14,6 +14,7 @@ public final class Shot extends Ent {
                 if (wall != 0 || age > 150 || y < -2) { gone = true; s.fx(type.equals("ember") ? "puffsmoke" : "chips", x, y + .2f, layer); return; }
                 for (Ent e : s.ents()) if (e instanceof Foe f && !f.gone && f.hits(this) && f.held == null) { if (f.type.equals("peeker")) continue; gone = true; if (type.equals("ember")) f.burn(s, this); else f.freeze(s); return; }
             }
+            case "hammer" -> { vy = Math.max(-.4f, vy - .013f); x += vx; y += vy; if (y < -3 || age > 240) gone = true; for (Ent e : s.ents()) if (e instanceof Foe f && !f.gone && f.dying == 0 && f.held == null && f.hits(this)) { gone = true; if (f.boss()) f.burn(s, this); else if (f.type.matches("wheel|saw|blaster")) s.fx("chips", x, y, layer); else { s.score += 200; f.die(s, Math.signum(vx)); } return; } }
             case "bomb" -> {
                 vy = Math.max(-.3f, vy - .014f); step(s);
                 if (grounded) vx *= .93f;

@@ -1,1 +1,0 @@
-{ "variants": { "facing=north": { "model": "padventure:block/arcade" }, "facing=east": { "model": "padventure:block/arcade", "y": 90 }, "facing=south": { "model": "padventure:block/arcade", "y": 180 }, "facing=west": { "model": "padventure:block/arcade", "y": 270 } } }

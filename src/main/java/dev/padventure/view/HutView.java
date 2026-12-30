@@ -9,7 +9,7 @@ import java.util.List;
 /** The prize hut: remember where things were before the blocks turned over. */
 public final class HutView extends View {
     private final Session s; private final List<String> in = new ArrayList<>(List.of("heart", "fire", "ice", "wing", "life", "coins", "drill", "bomb")); private int at, picks = 2; private final boolean[] open = new boolean[8]; private int t0 = 0;
-    public HutView(Session s) { this.s = s; Collections.shuffle(in); }
+    public HutView(Session s) { this.s = s; for (int i = 1; i < 8; i++) { List<String> all = List.of("fire", "ice", "wing", "life", "coins", "drill", "bomb", "rotor", "seal", "shell", "hammer", "mimic"); String p; do p = all.get((int) (Math.random() * all.size())); while (in.indexOf(p) >= 0 && in.indexOf(p) < i); in.set(i, p); } Collections.shuffle(in); }
     @Override protected boolean menus() { return false; }
     @Override protected String music() { return "map"; }
     private boolean showing() { return t0 < 150; }

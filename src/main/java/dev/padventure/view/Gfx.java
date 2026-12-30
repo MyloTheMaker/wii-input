@@ -2,7 +2,10 @@ package dev.padventure.view;
 
 /** What the game needs from whatever shows it: Minecraft, or the little painter used for testing. Sizes are in the game's own points. */
 public interface Gfx {
-    int SHEET = 0, YOU = 1, PIP = 2, MOSS = 3, CINDER = 4, JUNO = 5, GIZMO = 6, VOLTA = 7, BLOCKS = 8;
+    /** pictures a mesh can use: the sheet, the skin of who's playing, everybody else's skins side by side, and Minecraft's blocks */
+    int SHEET = 0, YOU = 1, PEOPLE = 2, BLOCKS = 3;
+    /** people are YOU and up, in the order of Player.WHO */
+    int VOLTA = YOU + 5, GIZMO = YOU + 6;
     int w();
     int h();
     /** Shows a mesh from a camera, over everything drawn so far. */

@@ -32,5 +32,13 @@ public final class Look {
         app.pop(); app.open(new BrowseView()); step(20); draw("browse"); app.pop(); app.open(new ProjectView(v)); step(20); draw("project"); app.pop(); WorldView w = new WorldView(v, v.worlds.get(1)); app.open(w); step(20); draw("world2d"); w.key(258, 0); step(30); draw("world3d");
         app.pop(); app.open(new OptionsView()); step(20); draw("options"); app.pop(); Session s = new Session(app, app.demo(), new Save(), -1); app.open(new CreditsView(s)); step(140); draw("credits");
         app.pop(); s.players = 1; s.save.power.add("FIRE"); app.open(new PlayView(app.demo().levels.get("outlet"), "2-F", s, 1, new Sim.Back(1, 14, 4, 0), (x, y) -> {})); step(400); draw("talk"); for (int i = 0; i < 12; i++) press(Btn.SOUTH); step(120); draw("boss");
+        while (app.top() != null && !(app.top() instanceof TitleView)) app.pop();
+        for (Unlock u : Unlock.ALL) if (u.number % 3 != 2) app.won().add(u.id);
+        app.open(new CollectionView()); step(20); draw("collection"); app.pop(); app.open(new ImportView()); step(20); draw("import"); app.pop();
+        Session q = new Session(app, app.demo(), new Save(), -1); q.save.did.put("press", 29); q.save.coins = 60; q.save.hat.add(6); q.save.trail.add(6); app.open(new ShopView(q)); step(20); draw("shop"); app.pop();
+        app.open(new PrizeView(List.of(Unlock.of("who:8")))); step(40); draw("prize"); app.pop(); app.open(new PrizeView(List.of(Unlock.of("hat:9")))); step(40); draw("prize2"); app.pop();
+        for (World.Path p : app.demo().worlds.get(0).paths) q.save.open.add(Save.key(0, p));
+        for (int k = 0; k < 9; k++) { int n = k; app.demo().worlds.get(k).paths.forEach(p -> q.save.open.add(Save.key(n, p))); q.save.seen.addAll(app.demo().scenes.keySet()); q.save.world = k; q.save.place = "n3"; MapView v2 = new MapView(q); app.open(v2); step(30); draw("w" + (k + 1)); app.pop(); }
+        q.save.power.add("ROTOR"); PlayView pv = new PlayView(app.demo().levels.get("rush1"), "Rush", q, 0, new Sim.Back(0, 20, 4, 0), (x, y) -> {}); app.open(pv); one.set(new TreeSet<>(List.of(Btn.RIGHT, Btn.WEST, Btn.NORTH)), 0, 0, 0, 0); step(230); draw("rush"); one.set(new TreeSet<>(), 0, 0, 0, 0); app.pop();
     }
 }

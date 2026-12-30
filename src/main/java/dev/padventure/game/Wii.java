@@ -98,7 +98,7 @@ public final class Wii {
     /** how the room looks, besides its squares: what's far behind it, how close the camera is, and what plays */
     private static void skin(Area a, byte[] b, int[] at, int[] n, int p, String[] ts) {
         Area.Skin s = a.skin = new Area.Skin(a.w * a.h); for (int i = 0; i < 4; i++) s.sets[i] = ts[i]; if (n[9] < 24) return; int mode = CAM[u8(b, p + 14) & 7], zoom = u8(b, p + 15); a.high = TALL[mode][Math.min(zoom, TALL[mode].length - 1)]; s.song = String.valueOf(u8(b, p + 22)); a.dark = (u8(b, p + 17) & 0x30) == 0x20;
-        for (int k = 0; k < 2; k++) for (int q = 0; q + 23 < n[4 + k]; q += 24) { int e = at[4 + k] + q; if (u8(b, e + 1) != u8(b, p + 18 + k)) continue; int id = u16(b, e + 10); s.back[k] = id < 16 ? "" : String.format("bg%c_%04X", k == 0 ? 'A' : 'B', id); s.roll[k] = new float[]{RATE[Math.max(0, Math.min(13, (short) u16(b, e + 2)))], RATE[Math.max(0, Math.min(13, (short) u16(b, e + 4)))], (short) u16(b, e + 8) / 16f, (short) u16(b, e + 6) / 16f, new float[]{1, 1.25f, 1.5f, 2}[u8(b, e + 19) & 3]}; }
+        for (int k = 0; k < 2; k++) for (int q = 0; q + 23 < n[4 + k]; q += 24) { int e = at[4 + k] + q; if (u8(b, e + 1) != u8(b, p + 18 + k)) continue; int id = u16(b, e + 10); for (int o = 12; o < 16 && id < 16; o += 2) if (u16(b, e + o) >= 16) id = u16(b, e + o); s.back[k] = id < 16 ? "" : String.format("bg%c_%04X", k == 0 ? 'A' : 'B', id); s.roll[k] = new float[]{RATE[Math.max(0, Math.min(13, (short) u16(b, e + 2)))], RATE[Math.max(0, Math.min(13, (short) u16(b, e + 4)))], (short) u16(b, e + 8) / 16f, (short) u16(b, e + 6) / 16f, new float[]{1, 1.25f, 1.5f, 2}[u8(b, e + 19) & 3]}; }
     }
     /** red coins belong to the ring with the same number */
     private static void rings(Area a, int[] z, byte[] b, int at, int n) {
@@ -137,6 +137,8 @@ public final class Wii {
                 if (w > Area.WIDEST || h > Area.TALLEST) notes.add("A room was too big, so its far end is missing"); w = Math.max(16, Math.min(Area.WIDEST, w)); h = Math.max(10, Math.min(Area.TALLEST, h));
                 Area a = new Area(w, h, 2); a.name = "Area " + c + (zones > 1 ? ", room " + (z + 1) : ""); a.theme = theme(ts[1] + ts[0]); a.group = c - 1; a.signals = (long) u32(b, at[1] + 4) & 0xFFFFFFFFL | (long) u32(b, at[1]) << 32; if (drawn) skin(a, b, at, n, p, ts); l.areas.add(a); where.add(new int[]{c, x, y, w, h});
             }
+            // nothing behind any of its rooms: then it's written down in a way that isn't known here, and any background it mentions is better than none
+            if (drawn && l.areas.size() > was && l.areas.subList(was, l.areas.size()).stream().allMatch(a -> a.skin == null || a.skin.back[0].isEmpty() && a.skin.back[1].isEmpty())) for (int k = 0; k < 2; k++) { int found = 0; for (int q = 0; q + 23 < n[4 + k] && found == 0; q += 24) for (int o = 6; o < 24 && found == 0; o += 2) { int v = u16(b, at[4 + k] + q + o); if ((v & 255) >= 2 && (v & 255) <= 5 && v >> 8 > 0 && v >> 8 < 0x60) found = v; } if (found != 0) for (Area a : l.areas.subList(was, l.areas.size())) if (a.skin != null) a.skin.back[k] = String.format("bg%c_%04X", k == 0 ? 'A' : 'B', found); }
             for (int q = 2; q >= (drawn ? 0 : 1); q--) { byte[] o = in.get("course" + c + "_bgdatL" + q + ".bin"); if (o != null) for (int i = 0; i + 9 < o.length && u16(o, i) != 0xFFFF; i += 10) put(l, where, was, q - 1, u16(o, i) >> 12, u16(o, i) & 0xFFF, u16(o, i + 2), u16(o, i + 4), Math.min(1024, u16(o, i + 6)), Math.min(512, u16(o, i + 8))); }
             WiiCast cast = new WiiCast(l, where, was, b, at, n, drawn, says); cast.cast = this;
             for (int i = 0; i + 15 < n[7]; i += 16) { int p = at[7] + i; if (u32(b, p) == -1) break; String s = cast.put(p); if (s != null) lost.merge(s, 1, Integer::sum); }
@@ -185,12 +187,15 @@ public final class Wii {
             for (int r = 0; r < h; r++) for (int c = 0; c < w; c++) {
                 int t = m[r][c], ax = x + c - z[1], ay = z[4] - 1 - (y + r - z[2]); if (t == 0 || !a.in(0, ax, ay)) continue; int n = ay * a.w + ax;
                 Made q = slot == 0 && o >= 17 && o <= 48 ? standard(o, c, r, w, h) : square(t); a.skin.pic[layer + 1][n] = q.t == Tile.HIDDEN ? 0 : t;
+                if (outline(t)) { a.skin.pic[layer + 1][n] = 0; if (layer == 0 && a.things.stream().noneMatch(s -> s.type.equals("coin") && s.x == ax + .5f && s.y == ay)) a.things.add(new Spawn("coin", ax + .5f, ay, 0).with("blue", 1).with("wii", 237)); continue; }
                 if (layer != 0) continue;
                 if (q == NONE) for (int u = r - 1; u >= 0; u--) { Tile k = m[u][c] == 0 ? Tile.AIR : square(m[u][c]).t; if (k == Tile.GROUND || k.slope || k == Tile.ICE) { q = new Made(Tile.GROUND, null); break; } if (m[u][c] == 0) break; } // the inside of the ground has no walls of its own
                 a.set(0, ax, ay, q.t.ordinal()); if (q.in != null) a.inside.get(0).put(n, q.in);
             }
         }
     }
+    /** the dotted places where blue coins are while a P switch runs: nobody sees them before that */
+    private boolean outline(int t) { int i = (t & 255) * 8; Set s = sets[t >> 8 & 3]; if (s == null || i + 7 >= s.chk.length || (s.chk[i + 7] & 255) != 0x28) return false; for (int k = 0; k < 7; k++) if (s.chk[i + k] != 0) return false; return true; }
     /** are the pictures there too? */
     private boolean drawn;
     /** top is the row line above it */
@@ -246,6 +251,7 @@ public final class Wii {
         try (dev.padventure.wii.Find f = new dev.padventure.wii.Find(from)) {
             var K = dev.padventure.wii.Find.Kind.LEVEL; Map<String, Path> all = new TreeMap<>(f.all(K)); if (main.size() < from.size()) { List<Path> roots = main.stream().map(Path::toAbsolutePath).toList(); Map<String, Path> own = new TreeMap<>(); all.forEach((n, p) -> { if (p.getFileSystem() != java.nio.file.FileSystems.getDefault() || roots.stream().anyMatch(r -> p.toAbsolutePath().startsWith(r))) own.put(n, p); }); if (!own.isEmpty()) all = own; } if (all.isEmpty()) throw new IOException("No levels in there. They're files that end in .arc");
             Pile o = new Pile(); o.game = f.game; Adventure a = o.adventure = new Adventure(); var pack = o.pack = new dev.padventure.wii.Find.Packer(f); a.name = !f.name.isEmpty() ? f.name : all.size() == 1 ? "Wii level" : "Wii levels"; TreeMap<Integer, List<String>> worlds = new TreeMap<>(); int i = 0; boolean numbered = all.keySet().stream().filter(n -> n.matches("\\d\\d-\\d\\d")).count() > all.size() / 2;
+            java.util.Set<String> far = new java.util.TreeSet<>();
             var T = dev.padventure.wii.Find.Kind.TILES; Map<Integer, String[]> says = says(f.get(dev.padventure.wii.Find.Kind.DATA, "Messages.bin")); Map<String, String[]> names = names(f.get(dev.padventure.wii.Find.Kind.DATA, "LevelInfo.bin")); Map<String, Boolean> drawable = new HashMap<>(); boolean plain = false; java.util.Set<Integer> cast = new java.util.TreeSet<>(); boolean mapped = !f.all(dev.padventure.wii.Find.Kind.MAP).isEmpty();
             for (var p : all.entrySet()) {
                 String n0 = p.getKey(); tell.accept(n0 + "  (" + ++i + " of " + all.size() + ")"); int w = 1, n = 0; String name = n0;
@@ -254,11 +260,12 @@ public final class Wii {
                     byte[] b = Files.readAllBytes(p.getValue()); Map<String, byte[]> in = open(b); if (all.size() > 3 && in.keySet().stream().noneMatch(k -> k.endsWith("course1.bin"))) continue;
                     boolean pics = false; byte[] c1 = in.entrySet().stream().filter(e -> e.getKey().endsWith("course1.bin")).map(Map.Entry::getValue).findFirst().orElse(null); if (c1 != null) for (int s = 0; s < 4; s++) { StringBuilder t = new StringBuilder(); for (int q = u32(c1, 0) + s * 32; u8(c1, q) != 0 && t.length() < 32; q++) t.append((char) u8(c1, q)); String key = t.toString(); if (!key.isEmpty() && s > 0) pics |= drawable.computeIfAbsent(key, q -> { byte[] d = f.get(T, q); if (d == null) return false; try { return open(d).keySet().stream().anyMatch(e -> e.contains("_tex.bin")); } catch (IOException | RuntimeException e) { return false; } }); }
                     Got g = level(b, "wii-" + n0.toLowerCase().replaceAll("[^a-z0-9]+", "-"), name, t -> f.get(T, t), pics, says); plain |= !pics; a.levels.put(g.level.id, g.level); if (n < 26 || n == 36 || n == 38 || w == 99 || !names.isEmpty()) worlds.computeIfAbsent(w, k -> new ArrayList<>()).add(g.level.id); o.good++; if (all.size() <= 3) for (String s : g.notes) o.notes.add(s);
-                    for (Area q : g.level.areas) { for (Spawn s : q.things) if (s.whole("wii") > 0) cast.add(s.whole("wii")); if (q.skin != null) { for (String s : q.skin.sets) if (!s.isEmpty()) pack.want(T, s); for (String s : q.skin.back) if (!s.isEmpty()) pack.want(dev.padventure.wii.Find.Kind.OBJECT, s); String song = song(f, q.skin.song); q.skin.song = song; if (!song.isEmpty()) pack.want(dev.padventure.wii.Find.Kind.MUSIC, song); } }
+                    for (Area q : g.level.areas) { for (Spawn s : q.things) if (s.whole("wii") > 0) cast.add(s.whole("wii")); if (q.skin != null) { for (String s : q.skin.sets) if (!s.isEmpty()) pack.want(T, s); for (String s : q.skin.back) if (!s.isEmpty() && !pack.want(dev.padventure.wii.Find.Kind.OBJECT, s)) far.add(s); String song = song(f, q.skin.song); q.skin.song = song; if (!song.isEmpty()) pack.want(dev.padventure.wii.Find.Kind.MUSIC, song); } }
                 } catch (IOException | RuntimeException e) { o.notes.add(n0 + ": " + (e instanceof IOException ? e.getMessage() : "something in it is damaged")); }
             }
             if (o.good == 0) throw new IOException(o.notes.isEmpty() ? "None of those files is a level" : o.notes.get(0));
             if (f.all(T).isEmpty()) o.notes.add(0, "There was no Texture folder next to the levels, so the ground is a guess. Import them together for the real shapes"); else if (plain) o.notes.add("Some tilesets were missing, so those levels look like Padventure's own. The game's Stage/Texture folder has them");
+            if (!far.isEmpty() && !pack.empty()) o.notes.add(far.size() + " backgrounds weren't there (" + String.join(", ", far.stream().limit(4).toList()) + (far.size() > 4 ? "..." : "") + "). They're in the game's Object folder");
             int models = 0; for (String s : dev.padventure.wii.Cast.files(cast)) if (pack.want(dev.padventure.wii.Find.Kind.OBJECT, s)) models++; for (String s : new String[]{"AnimTiles.bin", "RandTiles.bin"}) pack.want(dev.padventure.wii.Find.Kind.DATA, s);
             if (!pack.empty() && models < 12) o.notes.add("Most of the game's models weren't there, so many of the enemies are Padventure's own. The game's Object folder has them");
             String[] th = {"meadow", "desert", "snow", "deep", "night", "cave", "sky", "volcano", "neon"};

@@ -14,7 +14,17 @@ public final class Pic {
     public Pic edges(int s, int t) { if (s == 1 && t == 1) return this; if (kinds == null) kinds = new Pic[9]; int k = Math.floorMod(s, 3) * 3 + Math.floorMod(t, 3); if (kinds[k] != null) return kinds[k]; Pic o = s == 2 || t == 2 ? mirror(s == 2, t == 2) : mirror(false, false); o.clampX = s == 0; o.clampY = t == 0; return kinds[k] = o; }
     /** some of it is only partly see-through */
     public boolean soft() { int n = 0; for (int p : px) { int a = p >>> 24; if (a > 24 && a < 230) n++; } return n > px.length / 50; }
-    public Pic hard() { Pic o = new Pic(w, h); for (int i = 0; i < px.length; i++) o.px[i] = (px[i] >>> 24) < 128 ? 0 : px[i] | 0xFF000000; return o; }
+    private Pic full, cut;
+    /** for things that aren't see-through at all, whatever the picture says about it */
+    public Pic full() { if (full != null) return full; boolean same = true; for (int p : px) if (p >>> 24 != 255) { same = false; break; } if (same) return full = this; Pic o = new Pic(w, h); o.clampX = clampX; o.clampY = clampY; for (int i = 0; i < px.length; i++) o.px[i] = px[i] | 0xFF000000; return full = o; }
+    /** there or not there, nothing in between */
+    public Pic cut(int from) { if (cut != null) return cut; boolean same = true; for (int p : px) { int a = p >>> 24; if (a != 0 && a != 255) { same = false; break; } } if (same) return cut = this; Pic o = new Pic(w, h); o.clampX = clampX; o.clampY = clampY; for (int i = 0; i < px.length; i++) o.px[i] = (px[i] >>> 24) < from ? px[i] & 0xFFFFFF : px[i] | 0xFF000000; return cut = o; }
+    /** The colours, ready to be smoothed: what can't be seen takes the colour of what's next to it, so edges don't get a dark rim. */
+    public int[] bled() {
+        int[] o = px.clone(); boolean any = false; for (int p : o) if (p >>> 24 < 8) { any = true; break; } if (!any) return o; boolean[] ok = new boolean[o.length]; for (int i = 0; i < o.length; i++) ok[i] = o[i] >>> 24 >= 8;
+        for (int round = 0; round < 3; round++) { boolean[] was = ok.clone(); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y * w + x; if (was[i]) continue; int r = 0, g = 0, b = 0, n = 0; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { int u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= w || v >= h) continue; int k = v * w + u; if (!was[k]) continue; int c = o[k]; r += c >> 16 & 255; g += c >> 8 & 255; b += c & 255; n++; } if (n > 0) { o[i] = o[i] & 0xFF000000 | r / n << 16 | g / n << 8 | b / n; ok[i] = true; } } }
+        return o;
+    }
     /** so that repeating it looks like a mirror */
     public Pic mirror(boolean x, boolean y) { Pic o = new Pic(x ? w * 2 : w, y ? h * 2 : h); o.clampX = clampX; o.clampY = clampY; for (int j = 0; j < o.h; j++) for (int i = 0; i < o.w; i++) o.px[j * o.w + i] = px[(j < h ? j : h * 2 - 1 - j) * w + (i < w ? i : w * 2 - 1 - i)]; return o; }
 

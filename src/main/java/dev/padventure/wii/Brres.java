@@ -31,17 +31,22 @@ public final class Brres {
     }
 
     // ---------------------------------------------------------------- models
-    public static final class Joint { public String name; int parent = -1; final float[] s = new float[3], r = new float[3], t = new float[3], inv = new float[12]; boolean seen = true; }
+    public static final class Joint { public String name; int parent = -1, face; /** what its parent does to its own size stays there */ boolean apart; final float[] s = new float[3], r = new float[3], t = new float[3], inv = new float[12]; boolean seen = true; }
     /** triangles that share a picture */
     public static final class Part { public String tex, mat; public boolean soft; public Pic pic; public float[] pos, uv, nrm; public int[] col, bone; public int n, joint, order, ws = 1, wt = 1; Brres in; private Map<String, Pic> others;
         /** the same with a picture whose name ends differently */
-        public Pic other(String end) { if (tex == null || !tex.matches(".*\\.\\d+")) return pic; if (others == null) others = new HashMap<>(); return others.computeIfAbsent(end, k -> { Pic p = in.pic(tex.replaceAll("\\.\\d+$", "") + k); return p == null ? pic : mix == null ? p.edges(ws, wt) : mix.over(p.edges(ws, wt)); }); } Mix mix; }
+        public Pic other(String end) { if (tex == null || !tex.matches(".*\\.\\d+")) return pic; if (others == null) others = new HashMap<>(); return others.computeIfAbsent(end, k -> { Pic p = in.pic(tex.replaceAll("\\.\\d+$", "") + k); return p == null ? pic : shown(p.edges(ws, wt)); }); } Mix mix;
+        /** how it covers what's behind it: 0 all of it, 1 as see-through as its picture, 2 it shines on it */
+        public int mode; int least = -1;
+        Pic shown(Pic p) { p = mix == null ? p : mix.over(p); return mode > 0 ? p : least >= 0 ? p.cut(least) : p.full(); } }
     /** How a material colours its picture: the first step of what the graphics chip would do with it. */
     private static final class Mix {
-        final int[][] c = new int[4][4], k = new int[4][4]; int rgb = -1, al = -1; boolean plain = true;
+        final int[][] c = new int[4][4], k = new int[4][4]; int rgb = -1, al = -1; boolean plain = true, solid;
         Mix(byte[] b, int a, int cmd) {
             for (int i = cmd; i < cmd + 0x180; ) { int q = u8(b, i); if (q == 0x61) { int r = u8(b, i + 1), v = u8(b, i + 2) << 16 | u16(b, i + 3); if (r >= 0xE0 && r <= 0xE7) { int[] t = ((v >> 23 & 1) != 0 ? k : c)[(r - 0xE0) / 2]; int lo = v << 21 >> 21, hi = v >> 12 << 21 >> 21; if (r % 2 == 0) { t[0] = lo; t[3] = hi; } else { t[2] = lo; t[1] = hi; } } i += 5; } else if (q == 0x10) i += 5 + (u16(b, i + 1) + 1) * 4; else if (q == 8) i += 6; else i++; }
             int t = a + u32(b, a + 40); if (u32(b, a + 40) == 0) return; for (int i = t + 32; i < t + 512 && (rgb < 0 || al < 0); i++) if (u8(b, i) == 0x61) { int r = u8(b, i + 1), v = u8(b, i + 2) << 16 | u16(b, i + 3); if (r == 0xC0) { rgb = v; i += 4; } else if (r == 0xC1) { al = v; i += 4; } }
+            // twice as bright, of something lit half as bright
+            if (rgb >= 0 && (rgb & 0xFFFF) == 0xF8AF) rgb &= ~(3 << 20);
             if (rgb < 0 || al < 0) return; for (int s = 0; s < 16; s += 4) { int v = rgb >> s & 15; if (v >= 2 && v <= 7 || v == 14 || v == 9) plain = false; } for (int s = 4; s < 16; s += 3) { int v = al >> s & 7; if (v >= 1 && v <= 3 || v == 6) plain = false; } if ((rgb >> 20 & 3) != 0 || (rgb >> 16 & 3) != 0) plain = false;
         }
         private int in(int v, int ch, int px) { int t = px >> 16 - ch * 8 & 255, e = px >>> 24; return switch (v) { case 2 -> c[1][ch]; case 3 -> c[1][3]; case 4 -> c[2][ch]; case 5 -> c[2][3]; case 6 -> c[3][ch]; case 7 -> c[3][3]; case 8 -> t; case 9 -> e; case 10, 11, 12 -> 255; case 13 -> 128; case 14 -> k[0][ch] | k[1][ch] | k[2][ch]; default -> 0; }; }
@@ -49,7 +54,7 @@ public final class Brres {
         private static int put(int a, int b, int c, int d, int how) { int v = a * (255 - c) / 255 + b * c / 255; v = (how >> 18 & 1) != 0 ? d - v : d + v; int s = how >> 16 & 3; v += s == 1 ? 128 : s == 2 ? -128 : 0; s = how >> 20 & 3; v = s == 1 ? v * 2 : s == 2 ? v * 4 : s == 3 ? v / 2 : v; return Math.max(0, Math.min(255, v)); }
         @Override public String toString() { return String.format("%06x %06x", rgb, al); }
         private final Map<Pic, Pic> done = new HashMap<>();
-        Pic over(Pic p) { return done.computeIfAbsent(p, q -> { Pic o = new Pic(q.w, q.h); o.clampX = q.clampX; o.clampY = q.clampY; for (int i = 0; i < q.px.length; i++) { int x = q.px[i], v = put(seen(al >> 13 & 7, x), seen(al >> 10 & 7, x), seen(al >> 7 & 7, x), seen(al >> 4 & 7, x), al); for (int ch = 0; ch < 3; ch++) v = v << 8 | put(in(rgb >> 12 & 15, ch, x), in(rgb >> 8 & 15, ch, x), in(rgb >> 4 & 15, ch, x), in(rgb & 15, ch, x), rgb); o.px[i] = v; } return even(o) && !even(q) || dark(o) && !dark(q) || light(o) == 0 && light(q) > 0 ? q : o; }); }
+        Pic over(Pic p) { return done.computeIfAbsent(p, q -> { Pic o = new Pic(q.w, q.h); o.clampX = q.clampX; o.clampY = q.clampY; for (int i = 0; i < q.px.length; i++) { int x = q.px[i], v = put(seen(al >> 13 & 7, x), seen(al >> 10 & 7, x), seen(al >> 7 & 7, x), seen(al >> 4 & 7, x), al); if (solid) v = 255; for (int ch = 0; ch < 3; ch++) v = v << 8 | put(in(rgb >> 12 & 15, ch, x), in(rgb >> 8 & 15, ch, x), in(rgb >> 4 & 15, ch, x), in(rgb & 15, ch, x), rgb); o.px[i] = v; } return even(o) && !even(q) || dark(o) && !dark(q) || light(o) == 0 && light(q) > 0 ? q : o; }); }
         /** colours that only the game itself would have filled in: better the plain picture, then */
         private static boolean dark(Pic p) { long s = 0; int n = 0; for (int x : p.px) if ((x >>> 24) > 40) { s += (x >> 16 & 255) + (x >> 8 & 255) + (x & 255); n++; } return n > 0 && s / n < 26; }
         private static boolean even(Pic p) { for (int x : p.px) if (x != p.px[0]) return false; return true; }
@@ -70,7 +75,7 @@ public final class Brres {
         }
         /** where each joint is */
         public float[][] world(Move a, float f) { float[][] w = new float[joints.size()][]; for (int i = 0; i < w.length; i++) world(i, w, a, f, 0); return w; }
-        private float[] world(int i, float[][] w, Move a, float f, int deep) { if (w[i] != null) return w[i]; Joint j = joints.get(i); float[] s = j.s, r = j.r, t = j.t; Move.Track k = a == null ? null : a.tracks.get(j.name); if (k != null) { s = k.at(0, f, s); r = k.at(1, f, r); t = k.at(2, f, t); } float[] m = srt(s, r, t); return w[i] = j.parent < 0 || j.parent == i || deep > 200 ? m : mul(world(j.parent, w, a, f, deep + 1), m); }
+        private float[] world(int i, float[][] w, Move a, float f, int deep) { if (w[i] != null) return w[i]; Joint j = joints.get(i); float[] s = j.s, r = j.r, t = j.t; Move.Track k = a == null ? null : a.tracks.get(j.name); if (k != null) { s = k.at(0, f, s); r = k.at(1, f, r); t = k.at(2, f, t); } float[] m = srt(s, r, t); if (j.apart && j.parent >= 0 && j.parent != i) { Joint h = joints.get(j.parent); float[] q = h.s; Move.Track z = a == null ? null : a.tracks.get(h.name); if (z != null) q = z.at(0, f, q); for (int e = 0; e < 3; e++) { float v = Math.abs(q[e]) < 1e-4f ? 1 : 1 / q[e]; for (int g = 0; g < 3; g++) m[e * 4 + g] *= v; } } return w[i] = j.parent < 0 || j.parent == i || deep > 200 ? m : mul(world(j.parent, w, a, f, deep + 1), m); }
         public int joint(String n) { for (int i = 0; i < joints.size(); i++) if (joints.get(i).name.equals(n)) return i; return -1; }
         void measure() { java.util.Arrays.fill(low, 1e9f); java.util.Arrays.fill(high, -1e9f); for (float[] v : pose(null, 0)) for (int i = 0; i < v.length; i++) { low[i % 3] = Math.min(low[i % 3], v[i]); high[i % 3] = Math.max(high[i % 3], v[i]); } if (low[0] > high[0]) { low = new float[3]; high = new float[3]; } }
     }
@@ -86,10 +91,10 @@ public final class Brres {
     private static int color(byte[] b, int at, int kind) { return switch (kind) { case 0 -> Pic.rgb565(u16(b, at)); case 1, 2 -> 0xFF000000 | u8(b, at) << 16 | u8(b, at + 1) << 8 | u8(b, at + 2); case 3 -> { int v = u16(b, at); yield (v & 15) * 17 << 24 | (v >> 12) * 17 << 16 | (v >> 8 & 15) * 17 << 8 | (v >> 4 & 15) * 17; } case 4 -> { int v = u8(b, at) << 16 | u8(b, at + 1) << 8 | u8(b, at + 2); yield (v & 63) * 4 << 24 | (v >> 18) * 4 << 16 | (v >> 12 & 63) * 4 << 8 | (v >> 6 & 63) * 4; } default -> u8(b, at + 3) << 24 | u8(b, at) << 16 | u8(b, at + 1) << 8 | u8(b, at + 2); }; }
 
     private Model build(String n, int o) {
-        Model m = new Model(); m.name = n; List<List<Integer>> sec = new ArrayList<>(); List<Map<String, Integer>> names = new ArrayList<>();
-        for (int i = 0; i < 14; i++) { int d = u32(b, o + 16 + i * 4); Map<String, Integer> q = d == 0 ? Map.of() : dict(o + d); names.add(q); List<Integer> all = new ArrayList<>(); if (i > 1 && i < 8) for (int k = 1, c = d == 0 ? 0 : Math.min(4096, u32(b, o + d + 4)); k <= c; k++) all.add(o + d + u32(b, o + d + 8 + k * 16 + 12)); else all.addAll(q.values()); sec.add(all); }
-        List<Integer> js = sec.get(1); List<String> jn = new ArrayList<>(names.get(1).keySet());
-        for (int i = 0; i < js.size(); i++) { int j = js.get(i); Joint q = new Joint(); q.name = jn.get(i); q.seen = (u32(b, j + 20) >> 8 & 1) != 0; for (int e = 0; e < 3; e++) { q.s[e] = f32(b, j + 32 + e * 4); q.r[e] = f32(b, j + 44 + e * 4); q.t[e] = f32(b, j + 56 + e * 4); } for (int e = 0; e < 12; e++) q.inv[e] = f32(b, j + 160 + e * 4); int p = u32(b, j + 92); if (p != 0) q.parent = js.indexOf(j + p); m.joints.add(q); }
+        Model m = new Model(); m.name = n; List<List<Integer>> sec = new ArrayList<>(); List<Map<String, Integer>> names = new ArrayList<>(); List<List<String>> called = new ArrayList<>();
+        for (int i = 0; i < 14; i++) { int d = u32(b, o + 16 + i * 4); Map<String, Integer> q = d == 0 ? Map.of() : dict(o + d); names.add(q); List<Integer> all = new ArrayList<>(); if (i > 0) for (int k = 1, c = d == 0 ? 0 : Math.min(4096, u32(b, o + d + 4)); k <= c; k++) all.add(o + d + u32(b, o + d + 8 + k * 16 + 12)); else all.addAll(q.values()); sec.add(all); List<String> l = new ArrayList<>(); if (i == 1 || i == 8) for (int k = 1; k <= all.size(); k++) l.add(name(o + d + u32(b, o + d + 8 + k * 16 + 8))); called.add(l); }
+        List<Integer> js = sec.get(1); List<String> jn = called.get(1);
+        for (int i = 0; i < js.size(); i++) { int j = js.get(i); Joint q = new Joint(); q.name = jn.get(i); q.seen = (u32(b, j + 20) >> 8 & 1) != 0; q.apart = (u32(b, j + 20) & 0x20) != 0; q.face = u32(b, j + 24); for (int e = 0; e < 3; e++) { q.s[e] = f32(b, j + 32 + e * 4); q.r[e] = f32(b, j + 44 + e * 4); q.t[e] = f32(b, j + 56 + e * 4); } for (int e = 0; e < 12; e++) q.inv[e] = f32(b, j + 160 + e * 4); int p = u32(b, j + 92); if (p != 0) q.parent = js.indexOf(j + p); m.joints.add(q); }
         if (m.joints.isEmpty()) { Joint q = new Joint(); q.name = "root"; java.util.Arrays.fill(q.s, 1); q.inv[0] = q.inv[5] = q.inv[10] = 1; m.joints.add(q); }
         int count = Math.max(1, Math.min(4096, u32(b, o + 140))); for (int i = 0; i < count; i++) { int j = u32(b, o + 144 + i * 4); m.who.add(new int[]{j < 0 || j >= m.joints.size() ? 0 : j}); m.much.add(new float[]{1}); }
         int[][] draws = new int[sec.get(10).size()][]; int order = 0;
@@ -99,7 +104,7 @@ public final class Brres {
             else if (c == 4) { int mesh = u16(b, at + 2); if (mesh < draws.length) draws[mesh] = new int[]{u16(b, at), u16(b, at + 4), e.getKey().contains("Xlu") ? 1 : 0, u8(b, at + 6) * 1000 + order++}; at += 7; }
             else break;
         }
-        for (int i = 0; i < draws.length; i++) if (draws[i] != null) { Part p = part(m, sec, sec.get(10).get(i), draws[i][0], new ArrayList<>(names.get(8).keySet())); if (p != null) { p.joint = draws[i][1]; p.order = draws[i][3]; p.soft = draws[i][2] == 1; if (p.pic != null) { if (p.soft && !p.pic.soft()) p.soft = false; } if (p.joint >= m.joints.size() || m.joints.get(p.joint).seen) m.parts.add(p); } }
+        for (int i = 0; i < draws.length; i++) if (draws[i] != null) { Part p = part(m, sec, sec.get(10).get(i), draws[i][0], called.get(8)); if (p != null) { p.joint = draws[i][1]; p.order = draws[i][3]; p.soft = p.mode > 0; if (p.joint >= m.joints.size() || m.joints.get(p.joint).seen) m.parts.add(p); } }
         m.parts.sort(java.util.Comparator.comparingInt(p -> (p.soft ? 1 << 24 : 0) + p.order)); m.measure(); return m;
     }
     private Part part(Model m, List<List<Integer>> sec, int o, int mat, List<String> mats) {
@@ -110,7 +115,10 @@ public final class Brres {
                 // which of the point's places on the picture it uses
                 for (int i = cmd + 224; i < cmd + 384; ) { int c = u8(b, i); if (c == 0x10) { int len = u16(b, i + 1) + 1, reg = u16(b, i + 3); for (int k = 0; k < len; k++) if (reg + k == 0x1040 + pick) { int row = u32(b, i + 5 + k * 4) >> 7 & 31; if (row >= 5 && row < 13) set = row - 5; } i += 5 + len * 4; } else if (c == 0x08) i += 6; else if (c == 0x61) i += 5; else i++; } }
             else { int l = a + 1008; int c = u32(b, l + 4); flat = c >>> 8 | c << 24 | 0xFF000000; }
-            if (p.pic != null) { p.mix = new Mix(b, a, cmd); if (p.mix.plain) p.mix = null; else p.pic = p.mix.over(p.pic); } int l = a + 1008, c = u32(b, l + 4); if ((u32(b, l + 12) & 1) == 0) { paint = c >>> 8; paints = (paint >> 16 & 255) + (paint >> 8 & 255) + (paint & 255) > 200; } if ((u32(b, l + 16) & 1) == 0) { see = c & 255; sees = see > 0; }
+            for (int i = cmd; i < cmd + 32; ) { if (u8(b, i) != 0x61) { i++; continue; } int r = u8(b, i + 1), v = u8(b, i + 2) << 16 | u16(b, i + 3); i += 5;
+                if (r == 0xF3) { int c0 = v >> 16 & 7, c1 = v >> 19 & 7, r0 = v & 255; p.least = (c0 == 6 || c0 == 4) && (c1 != 7 || (v >> 22 & 3) == 0) ? Math.max(1, r0) : (c1 == 6 || c1 == 4) && c0 == 7 && (v >> 22 & 3) == 0 ? Math.max(1, v >> 8 & 255) : -1; }
+                if (r == 0x41) p.mode = (v & 1) == 0 ? 0 : (v >> 5 & 7) == 1 ? 2 : (v >> 8 & 7) == 2 && (v >> 5 & 7) == 0 ? 0 : 1; }
+            if (p.pic != null) { p.mix = new Mix(b, a, cmd); p.mix.solid = p.mode == 0 && p.least < 0; if (p.mix.plain) p.mix = null; p.pic = p.shown(p.pic); } int l = a + 1008, c = u32(b, l + 4); if ((u32(b, l + 12) & 1) == 0) { paint = c >>> 8; paints = (paint >> 16 & 255) + (paint >> 8 & 255) + (paint & 255) > 200; } if ((u32(b, l + 16) & 1) == 0) { see = c & 255; sees = see > 0; }
         }
         // how its points are written down
         int lo = 0, hi = 0; for (int i = o + 24 + u32(b, o + 32), e = i + u32(b, o + 24); i < e && i < b.length; ) { int c = u8(b, i); if (c == 0x08) { int r = u8(b, i + 1); if (r == 0x50) lo = u32(b, i + 2); if (r == 0x60) hi = u32(b, i + 2); i += 6; } else if (c == 0x10) i += 5 + (u16(b, i + 1) + 1) * 4; else if (c == 0x61) i += 5; else i++; }
@@ -129,6 +137,7 @@ public final class Brres {
         }
         if (out.isEmpty()) return null; p.n = out.size(); p.pos = new float[p.n * 3]; p.nrm = new float[p.n * 3]; p.uv = new float[p.n * 2]; p.col = new int[p.n]; p.bone = new int[p.n];
         for (int i = 0; i < p.n; i++) { float[] q = out.get(i); for (int e = 0; e < 3; e++) { p.pos[i * 3 + e] = q[e]; p.nrm[i * 3 + e] = q[4 + e]; } p.bone[i] = (int) q[3]; p.uv[i * 2] = q[8]; p.uv[i * 2 + 1] = q[9]; int c = (int) q[10] << 16 | (int) q[11]; if (paints) c = c & 0xFF000000 | paint; if (sees) c = c & 0xFFFFFF | see << 24; p.col[i] = p.pic == null && flat != -1 ? flat : c; }
+        if (p.mode == 0) for (int i = 0; i < p.n; i++) p.col[i] |= 0xFF000000;
         // one dark grey all over is a lamp setting, not paint
         if (p.pic != null) { int f = p.col[0], r = f >> 16 & 255, gr = f >> 8 & 255, bl = f & 255; boolean same = Math.max(r, Math.max(gr, bl)) < 100 && Math.abs(r - gr) < 6 && Math.abs(gr - bl) < 6; for (int c : p.col) if ((c & 0xFFFFFF) != (f & 0xFFFFFF)) { same = false; break; } if (same) for (int i = 0; i < p.n; i++) p.col[i] |= 0xFFFFFF; }
         return p;

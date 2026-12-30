@@ -6,24 +6,26 @@ import java.util.Arrays;
 /** A pile of textured quads, with a place to stand while adding them. Right is x, up is y, towards you is z. */
 public final class Mesh {
     /** five numbers a corner: x y z u v; and one colour */
-    public static final class Pile { public float[] v = new float[1280]; public int[] c = new int[256]; public int n, tex, stage; void need() { if (n * 5 + 20 > v.length) v = Arrays.copyOf(v, v.length * 2); if (n + 4 > c.length) c = Arrays.copyOf(c, c.length * 2); } }
+    public static final class Pile { public float[] v = new float[1280]; public int[] c = new int[256]; public int n, tex, stage, mode; void need() { if (n * 5 + 20 > v.length) v = Arrays.copyOf(v, v.length * 2); if (n + 4 > c.length) c = Arrays.copyOf(c, c.length * 2); } }
     /** what's in it, in the order it has to be drawn: glass after everything solid, and the nearer stages after the others */
     public final java.util.List<Pile> solid = new java.util.ArrayList<>(), glass = new java.util.ArrayList<>();
     private final java.util.Map<Integer, Pile> all = new java.util.HashMap<>();
-    private Pile thick, thin; private int stage;
+    private Pile thick, thin; private int stage, mode;
     private int tex;
     private float[] m = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     private final ArrayDeque<float[]> stack = new ArrayDeque<>();
     /** everything added is multiplied by this */
     public int tint = 0xFFFFFFFF;
     public boolean see;
-    public Mesh clear() { for (Pile p : solid) p.n = 0; for (Pile p : glass) p.n = 0; solid.clear(); glass.clear(); stack.clear(); m = new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}; tint = -1; see = false; tex = stage = 0; thick = thin = null; return this; }
+    public Mesh clear() { for (Pile p : solid) p.n = 0; for (Pile p : glass) p.n = 0; solid.clear(); glass.clear(); stack.clear(); m = new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}; tint = -1; see = false; tex = stage = mode = 0; thick = thin = null; return this; }
     /** which picture comes next: one of the four everybody knows, or one of an imported adventure's own */
     public Mesh tex(int t) { if (t != tex) { tex = t; thick = thin = null; } return this; }
     /** see-through things on a later stage are drawn after those on the ones before */
     public Mesh stage(int s) { if (s != stage) { stage = s; thin = null; } return this; }
+    /** how see-through things go on top: 0 also hides what comes later behind it, 1 only covers, 2 shines */
+    private void mode(int k) { if (k != mode) { mode = k; thin = null; } }
     private Pile solid() { if (thick == null) { thick = all.computeIfAbsent(tex, k -> { Pile p = new Pile(); p.tex = k; return p; }); if (thick.n == 0 && !solid.contains(thick)) solid.add(thick); } return thick; }
-    private Pile glass() { if (thin == null) { int s = stage; thin = all.computeIfAbsent(tex | s + 1 << 24, k -> { Pile p = new Pile(); p.tex = k & 0xFFFFFF; p.stage = s; return p; }); if (thin.n == 0 && !glass.contains(thin)) { int i = glass.size(); while (i > 0 && glass.get(i - 1).stage > s) i--; glass.add(i, thin); } } return thin; }
+    private Pile glass() { if (thin == null) { int s = stage, d = mode; thin = all.computeIfAbsent(tex | d << 22 | s + 1 << 24, k -> { Pile p = new Pile(); p.tex = k & 0x3FFFFF; p.stage = s; p.mode = d; return p; }); if (thin.n == 0 && !glass.contains(thin)) { int i = glass.size(); while (i > 0 && glass.get(i - 1).stage > s) i--; glass.add(i, thin); } } return thin; }
 
     public Mesh push() { stack.push(m.clone()); return this; }
     public Mesh pop() { m = stack.pop(); return this; }
@@ -58,7 +60,7 @@ public final class Mesh {
     public void free(float[] xyz, float[] uv, int[] col) { Pile p = see || (col[0] >>> 24) < 250 ? glass() : solid(); p.need(); for (int i = 0; i < 4; i++) corner(p, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], mul(col[i], tint)); }
 
     /** one three-sided piece; the last corner is there twice */
-    public void tri(float[] p, int i, float[] uv, int j, int[] col, boolean soft) { Pile q = soft || see ? glass() : solid(); q.need(); for (int k = 0; k < 4; k++) { int c = Math.min(2, k); corner(q, p[i + c * 3], p[i + c * 3 + 1], p[i + c * 3 + 2], uv[j + c * 2], uv[j + c * 2 + 1], mul(col[c], tint)); } }
+    public void tri(float[] p, int i, float[] uv, int j, int[] col, int how) { mode(how); Pile q = how > 0 || see || (tint >>> 24) < 250 ? glass() : solid(); mode(0); q.need(); for (int k = 0; k < 4; k++) { int c = Math.min(2, k); corner(q, p[i + c * 3], p[i + c * 3 + 1], p[i + c * 3 + 2], uv[j + c * 2], uv[j + c * 2 + 1], mul(col[c], tint)); } }
     public static final float FRONT = .94f, SIDE = .76f, TOP = 1.08f, UNDER = .55f, BACK = .7f;
     /** A box from one corner to the other. */
     public void box(float x0, float y0, float z0, float x1, float y1, float z1, float[] front, float[] side, float[] top, int c) {

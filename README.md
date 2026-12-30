@@ -59,7 +59,7 @@ Keyboard: WASD or arrows, Space jumps, left Shift runs, C spins, V is the spare 
 
 What comes across: the tilesets' pictures (moving ones too), backgrounds, models and their movements, music with its loop points, level names, and world maps made with Koopatlas. Levels keep their rooms, pipes, doors, zones, events and switches, rotating and moving pieces, platforms, enemies, items, red rings, star coins (as medals) and both kinds of flag.
 
-What doesn't: a mod's own program code. New enemies, bosses and menus that a mod programmed itself turn into what's most like them here. Bosses are always Padventure's. The original game's own world maps aren't read, so its levels get a simple map.
+What doesn't: a mod's own program code. New enemies, bosses and menus that a mod programmed itself turn into what's most like them here. Bosses always fight like Padventure's, but look like the original's when their models are there. The original game's own world maps aren't read, so its levels get a simple map.
 
 An imported adventure can be opened in the editor, with its own pictures in 2D. Its maps can be played, not changed. The pictures and sounds are kept in a `.pack` file next to the adventure, which can be a few hundred MB.
 

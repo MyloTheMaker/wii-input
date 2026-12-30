@@ -41,7 +41,7 @@ public final class Art {
         if (wait) { r.run(); o = have.get(key); return o == NONE ? null : (T) o; } have.put(key, COMING); todo.add(r); return null;
     }
     /** gets everything ready that a level is going to need */
-    public void ready(Level l) { for (Area a : l.areas) { if (a.skin == null) continue; for (String s : a.skin.sets) if (!s.isEmpty()) tiles(s); for (int i = 0; i < 2; i++) back(a.skin.back[i]); for (dev.padventure.game.Spawn s : a.things) { Cast.Look q = Cast.of(s.whole("wii"), s.type); if (q != null) model(q); } } }
+    public void ready(Level l) { for (Area a : l.areas) { if (a.skin == null) continue; for (String s : a.skin.sets) if (!s.isEmpty()) tiles(s); for (int i = 0; i < 2; i++) back(a.skin.back[i]); for (dev.padventure.game.Spawn s : a.things) { Cast.Look q = look(s.whole("wii"), s.type); if (q != null) model(q); } } }
     public boolean busy() { return !todo.isEmpty(); }
 
     // ---------------------------------------------------------------- squares
@@ -62,7 +62,7 @@ public final class Art {
     public static final class Back { public Gfx.Still still; public float wide, low, high; }
     public Back back(String n) { return n.isEmpty() ? null : get("b:" + n, () -> {
         Brres b = bundle(pack.arc(Find.Kind.OBJECT, n), null); if (b == null) return null; Back o = new Back(); Mesh m = new Mesh(); o.wide = 720; boolean any = false; float lo = 1e9f, hi = -1e9f; List<Brres.Model> l = new ArrayList<>(); for (String k : b.models()) { Brres.Model q = b.model(k); if (q != null) l.add(q); }
-        for (Brres.Model q : l) { float[][] v = q.pose(null, 0); int st = 0; for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); m.tex(p.pic == null ? 0 : id(p.pic)); if (p.pic == null) { float[] w = Sheet.at("white"); for (int k = 0; k < p.uv.length; k += 2) { p.uv[k] = w[0]; p.uv[k + 1] = w[1]; } } boolean soft = p.pic != null && p.pic.soft(); for (int k = 0; k < p.n && !soft; k++) soft = (p.col[k] >>> 24) < 250; m.stage(soft ? ++st : 0); for (int k = 0; k + 2 < p.n; k += 3) m.tri(v[i], k * 3, p.uv, k * 2, new int[]{p.col[k], p.col[k + 1], p.col[k + 2]}, soft); any = true; } lo = Math.min(lo, q.low[1]); hi = Math.max(hi, q.high[1]); }
+        for (Brres.Model q : l) { float[][] v = q.pose(null, 0); int st = 0; for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); m.tex(p.pic == null ? 0 : id(p.pic)); if (p.pic == null) { float[] w = Sheet.at("white"); for (int k = 0; k < p.uv.length; k += 2) { p.uv[k] = w[0]; p.uv[k + 1] = w[1]; } } m.stage(p.mode > 0 ? ++st : 0); for (int k = 0; k + 2 < p.n; k += 3) m.tri(v[i], k * 3, p.uv, k * 2, new int[]{p.col[k], p.col[k + 1], p.col[k + 2]}, p.mode); any = true; } lo = Math.min(lo, q.low[1]); hi = Math.max(hi, q.high[1]); }
         if (!any) return null; o.low = lo; o.high = hi; o.still = new Gfx.Still(m); return o; }); }
 
     /** it isn't in the pack at all */
@@ -71,7 +71,19 @@ public final class Art {
     // ---------------------------------------------------------------- models
     private static Brres bundle(Map<String, byte[]> arc, String model) { Brres first = null; List<Brres> all = new ArrayList<>(); for (var e : arc.entrySet()) if (e.getKey().endsWith(".brres")) try { Brres b = new Brres(dev.padventure.wii.Arc.unpack(e.getValue())); all.add(b); if (first == null && (model == null || b.models().contains(model))) first = b; } catch (java.io.IOException | RuntimeException x) { /* the next one, then */ } if (first == null) return null; for (Brres b : all) if (b != first) first.more.add(b); return first; }
     public record Got(Brres.Model model, Brres.Move move, Brres from) {}
-    public Got model(Cast.Look l) { return get("m:" + l.file() + "/" + l.model() + "/" + l.move(), () -> { Brres b = bundle(pack.arc(Find.Kind.OBJECT, l.file()), l.model()); if (b == null) return null; Brres.Model m = b.model(l.model()); if (m == null || m.parts.isEmpty()) return null; Brres.Move a = l.move().isEmpty() ? null : b.move(l.move()); for (Brres.Part p : m.parts) if (p.pic != null) p.pic.soft(); return new Got(m, a, b); }); }
+    Cast.Look look(int sprite, String type) { return Cast.of(sprite, type, f -> pack.has(Find.Kind.OBJECT, f)); }
+    public Got model(Cast.Look l) { return get("m:" + l.file() + "/" + l.model() + "/" + l.move(), () -> {
+        Map<String, byte[]> arc = pack.arc(Find.Kind.OBJECT, l.file()); Brres b = bundle(arc, l.model()); String n = l.model(); boolean person = l.file().matches("Mario|Luigi|Kinopio");
+        if (b == null && !person) { b = bundle(arc, null); if (b != null) n = like(b, l); } if (b == null || n == null) return null;
+        Brres.Model m = b.model(n); if (m == null && !b.more.isEmpty()) for (Brres q : b.more) if (m == null) m = q.model(n); if (m == null || m.parts.isEmpty()) return null; Brres.Move a = l.move().isEmpty() ? null : b.move(l.move()); if (a == null && !l.move().isEmpty()) a = b.move(moving(b, l.move()));
+        return new Got(m, a, b); }); }
+    /** its name isn't the one that was expected: the one that's most like it, or else the biggest */
+    private static String like(Brres b, Cast.Look l) {
+        String best = null; float most = -1e9f; List<Brres> all = new ArrayList<>(b.more); all.add(0, b); java.util.Set<String> want = new java.util.HashSet<>(List.of((l.model() + "_" + l.file()).toLowerCase().split("_")));
+        for (Brres q : all) for (String s : q.models()) { Brres.Model m = q.model(s); if (m == null || m.parts.isEmpty()) continue; float v = 0; for (String t : s.toLowerCase().split("_")) v += want.contains(t) ? 10 : -3; if (s.toLowerCase().matches(".*(shadow|kage|effect|light|kira|aura|hit).*")) v -= 40; int n = 0; for (Brres.Part p : m.parts) n += p.n; v += Math.min(8, n / 300f); if (v > most) { most = v; best = s; } }
+        return best;
+    }
+    private static String moving(Brres b, String want) { List<String> l = new ArrayList<>(b.moves()); for (Brres q : b.more) l.addAll(q.moves()); String w = want.replaceAll("[_\\d].*", ""); for (String s : l) if (s.toLowerCase().startsWith(w)) return s; for (String s : l) if (s.toLowerCase().contains(w)) return s; for (String s : l) if (s.toLowerCase().matches(".*(wait|walk|idle|swim|move|run|fly).*")) return s; for (String s : l) if (!s.toLowerCase().matches(".*(die|dead|damage|down|press|hit|end).*")) return s; return ""; }
     /** a movement by itself, out of a file that has nothing else */
     public Brres.Move move(String file, String name) { Brres b = get("a:" + file, () -> { Map<String, byte[]> m = pack.arc(Find.Kind.OBJECT, file); for (var e : m.entrySet()) if (e.getKey().endsWith(".brres")) return new Brres(e.getValue()); return null; }); return b == null ? null : b.move(name); }
     public boolean has(Cast.Look l) { return l != null && pack.has(Find.Kind.OBJECT, l.file()); }
@@ -80,7 +92,7 @@ public final class Art {
     /** variant: pictures that end in another number, like ".1", when there are any */
     static void draw(Mesh m, Brres.Model q, Brres.Move a, float frame, int tint, String variant) {
         if (a != null) frame = a.loops || true ? frame % Math.max(1, a.length) : Math.min(frame, a.length); float[][] v = q.pose(a, frame); m.push().scale(1 / 16f); int was = m.tint; m.tint = Mesh.mul(was, tint);
-        for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); if (p.pic == null) continue; m.tex(id(variant.isEmpty() ? p.pic : p.other(variant))); boolean soft = p.soft; int[] c = new int[3]; boolean tinted = false; for (int k = 0; k < p.n && !tinted; k++) tinted = (p.col[k] >>> 24) < 250; soft |= tinted; for (int k = 0; k + 2 < p.n; k += 3) { for (int e = 0; e < 3; e++) { float ny = p.nrm[(k + e) * 3 + 1], nz = p.nrm[(k + e) * 3 + 2]; c[e] = Mesh.shade(p.col[k + e], Math.min(1, .84f + ny * .16f + Math.max(0, nz) * .06f)); } m.tri(v[i], k * 3, p.uv, k * 2, c, soft); } }
+        for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); if (p.pic == null) continue; m.tex(id(variant.isEmpty() ? p.pic : p.other(variant))); int[] c = new int[3]; for (int k = 0; k + 2 < p.n; k += 3) { for (int e = 0; e < 3; e++) { float ny = p.nrm[(k + e) * 3 + 1], nz = p.nrm[(k + e) * 3 + 2]; c[e] = Mesh.shade(p.col[k + e], Math.min(1, .84f + ny * .16f + Math.max(0, nz) * .06f)); } m.tri(v[i], k * 3, p.uv, k * 2, c, p.mode); } }
         m.tint = was; m.pop().tex(0);
     }
 

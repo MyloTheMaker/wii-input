@@ -39,6 +39,8 @@ final class Pen {
     /** little things to look at along the ground */
     Pen deco(int from, int to, int seed, Tile... t) { java.util.Random r = new java.util.Random(seed); for (int x = from; x < to; x++) if (r.nextInt(3) == 0) for (int y = 1; y < a.h; y++) if (Tile.of(a.get(l, x, y - 1)) == Tile.GROUND && a.get(l, x, y) == 0) { put(x, y, t[r.nextInt(t.length)]); break; } return this; }
     Pen to(double x, double y) { way.add(new float[]{level.areas.size() - 1, l, (float) x, (float) y}); return this; }
+    /** take the key that's there */
+    Pen key(int area, int layer, double x, double y) { way.add(new float[]{area, layer, (float) x, (float) y, 3}); return this; }
     /** go in there */
     Pen enter(int area, double x, double y) { way.add(new float[]{area, 0, (float) x, (float) y, 1}); return this; }
     /** get rid of that block, with somebody who explodes */

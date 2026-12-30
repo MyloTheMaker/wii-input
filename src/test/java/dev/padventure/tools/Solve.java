@@ -21,6 +21,8 @@ final class Solve {
     /** frames it took, or -1 */
     static int run(Pen p, int width, int most, boolean say) {
         Node n = search(p, width, most, say);
+        // it doesn't think ahead: give it more tries before calling a level impossible
+        for (int k = 2; n == null && k <= 4; k++) n = search(p, width * k, most, say);
         return n == null ? -1 : n.s.time;
     }
     /** medal n, or the secret way out when n is 0, from the nearest place on the way */
@@ -92,7 +94,7 @@ final class Solve {
         q.score = q.way * 1000 - d - (a.small() ? 4 : 0) - q.s.time * .0004;
         return q;
     }
-    private static boolean near(Node q, float[] w) { Player a = q.s.players.get(0); if (w.length > 4 && (int) w[0] == q.s.area) return w[4] == 1 ? q.s.warpT > 0 && Math.abs(a.x - w[2]) < 2 : q.s.at(0, (int) w[2], (int) w[3]) == 0; return (int) w[0] == q.s.area && a.layer == (int) w[1] && Math.abs(a.x - w[2]) < 1.1 && Math.abs(a.y - w[3]) < 1.3 && a.mode != Player.Mode.WARP; }
+    private static boolean near(Node q, float[] w) { Player a = q.s.players.get(0); if (w.length > 4 && (int) w[0] == q.s.area) return w[4] == 3 ? q.s.keys > 0 && a.layer == (int) w[1] : w[4] == 1 ? q.s.warpT > 0 && Math.abs(a.x - w[2]) < 2 : q.s.at(0, (int) w[2], (int) w[3]) == 0; return (int) w[0] == q.s.area && a.layer == (int) w[1] && Math.abs(a.x - w[2]) < 1.1 && Math.abs(a.y - w[3]) < 1.3 && a.mode != Player.Mode.WARP; }
     /** what was pressed, 8 frames each */
     static List<Integer> moves(Node n) { List<Integer> l = new ArrayList<>(); for (; n.from != null; n = n.from) l.add(0, MOVES[n.move]); return l; }
     private Solve() {}

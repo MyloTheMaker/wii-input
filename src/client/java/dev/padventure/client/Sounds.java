@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.stb.STBVorbis;
+import org.lwjgl.stb.STBVorbisInfo;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -39,10 +40,16 @@ final class Sounds {
         ByteBuffer raw = null; ShortBuffer pcm = null;
         try (InputStream in = Sounds.class.getResourceAsStream("/assets/padventure/sound/" + n + ".ogg"); MemoryStack st = MemoryStack.stackPush()) {
             if (in == null) return;
-            byte[] b = in.readAllBytes(); raw = MemoryUtil.memAlloc(b.length); raw.put(b).flip(); IntBuffer ch = st.mallocInt(1), hz = st.mallocInt(1);
-            pcm = STBVorbis.stb_vorbis_decode_memory(raw, ch, hz); if (pcm == null) return;
-            short[] s = new short[pcm.remaining()]; pcm.get(s); ready.put(n, new Pcm(s, ch.get(0), hz.get(0)));
-        } catch (Exception e) { Padventure.LOG.warn("Can't read the sound {}: {}", n, e.toString()); } finally { if (raw != null) MemoryUtil.memFree(raw); if (pcm != null) org.lwjgl.system.libc.LibCStdlib.free(pcm); }
+            byte[] b = in.readAllBytes(); raw = MemoryUtil.memAlloc(b.length); raw.put(b).flip(); IntBuffer ch = st.mallocInt(1);
+            // into our own memory: who has to free what stb hands out isn't the same everywhere
+            long v = STBVorbis.stb_vorbis_open_memory(raw, ch, null); if (v == 0) return;
+            try (STBVorbisInfo f = STBVorbisInfo.malloc()) {
+                STBVorbis.stb_vorbis_get_info(v, f); int c = f.channels(); pcm = MemoryUtil.memAllocShort(STBVorbis.stb_vorbis_stream_length_in_samples(v) * c);
+                int got = STBVorbis.stb_vorbis_get_samples_short_interleaved(v, c, pcm), all = got;
+                while (got > 0 && all * c < pcm.capacity()) { pcm.position(all * c); got = STBVorbis.stb_vorbis_get_samples_short_interleaved(v, c, pcm); all += got; }
+                pcm.position(0).limit(all * c); short[] s = new short[all * c]; pcm.get(s); pcm.clear(); ready.put(n, new Pcm(s, c, f.sample_rate()));
+            } finally { STBVorbis.stb_vorbis_close(v); }
+        } catch (Exception e) { Padventure.LOG.warn("Can't read the sound {}: {}", n, e.toString()); } finally { if (raw != null) MemoryUtil.memFree(raw); if (pcm != null) MemoryUtil.memFree(pcm); }
     }
     private int buffer(String n) {
         Integer b = buffers.get(n); if (b != null) return b;

@@ -167,9 +167,9 @@ public class PlayView extends View {
         g.mesh(m, flat(g).matrix());
         Pad p = app.pads.last; if (p != null && p.battery >= 0 && p.battery < 15 && (int) (t / 40) % 2 == 0) g.text(p.title() + ": battery low", 8, g.h() - 12, Ui.CORAL, 1, true);
     }
-    private static void head(Mesh m, Player p, float t) {
+    private void head(Mesh m, Player p, float t) {
         int c = !p.live() ? 0xFF6A6A7A : p.star > 0 ? Mesh.mix(-1, Models.rainbow(t * .02f), .5f) : -1;
-        m.push().move(0, 1.35f, 0).scale(2.6f); Heads.draw(m, Gfx.YOU + p.who, p.power, c); m.pop();
+        m.push().move(0, 1.35f, 0); if (!Skins.head(m.push().move(0, .65f, 0), p, Stage.skinned(sim.here()), 1.7f, c)) { m.pop().scale(2.6f); Heads.draw(m, Gfx.YOU + p.who, p.power, c); } else m.pop(); m.pop();
     }
     /** digits that roll */
     private static void wheel(Gfx g, float x, float y, float v, int digits) {

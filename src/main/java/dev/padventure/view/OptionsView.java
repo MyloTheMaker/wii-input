@@ -13,9 +13,10 @@ public final class OptionsView extends View {
         c.buzz = u.toggle("buzz", x, y + 60, w, "Rumble", c.buzz, "On controllers this mod reads directly: Wii, Switch, GameCube adapter");
         c.hints = u.toggle("hints", x, y + 80, w, "Hints at doors", c.hints, null);
         c.direct = u.toggle("direct", x, y + 100, w, "Read controllers directly", c.direct, "Needed for Wii Remotes, Joy-Cons, the GameCube adapter and others. Turn it off if another program should have them");
-        c.mario = u.toggle("mario", x, y + 120, w, "Imported levels move like Mario", c.mario, "Speeds, jumps and slopes of the Wii game. Exact when its own files were imported. Off: Padventure's own way"); dev.padventure.game.Feel.wanted = c.mario;
+        c.mario = u.toggle("mario", x, y + 120, w, "Mario's own moves", c.mario, "In imported levels: speeds, jumps and slopes of the Wii game. Exact when its own files were imported. Off: Padventure's own way"); dev.padventure.game.Feel.wanted = c.mario;
         boolean f = app.host.fullscreen(), n = u.toggle("full", x, y + 140, w, "Whole screen", f, null); if (n != f) app.host.fullscreen(n);
-        if (u.button("sys", x, y + 162, w, 18, "Picture and window settings", Ui.SKY, true, "Resolution, frame rate, vsync, sound device")) app.host.system();
+        if (u.button("looks", x, y + 162, w / 2 - 4, 18, "Mario's looks", Ui.CORAL, true, "Play the story with Mario's blocks, or as Mario, or both")) app.to(new LooksView());
+        if (u.button("sys", x + w / 2 + 4, y + 162, w / 2 - 4, 18, "Picture and window", Ui.SKY, true, "Resolution, frame rate, vsync, sound device")) app.host.system();
         u.help(9, "Change", 10, "Back");
     }
 }

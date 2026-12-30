@@ -94,7 +94,7 @@ public final class Art {
     /** variant: pictures that end in another number, like ".1", when there are any */
     static void draw(Mesh m, Brres.Model q, Brres.Move a, float frame, int tint, String variant) {
         if (a != null) frame = a.loops || true ? frame % Math.max(1, a.length) : Math.min(frame, a.length); float[][] v = q.pose(a, frame); m.push().scale(1 / 16f); int was = m.tint; m.tint = Mesh.mul(was, tint);
-        for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); if (p.pic == null) continue; m.tex(id(variant.isEmpty() ? p.pic : p.other(variant))); int[] c = new int[3]; for (int k = 0; k + 2 < p.n; k += 3) { for (int e = 0; e < 3; e++) { float ny = p.nrm[(k + e) * 3 + 1], nz = p.nrm[(k + e) * 3 + 2]; c[e] = Mesh.shade(p.col[k + e], Math.min(1, .84f + ny * .16f + Math.max(0, nz) * .06f)); } m.tri(v[i], k * 3, p.uv, k * 2, c, p.mode); } }
+        for (int i = 0; i < v.length; i++) { Brres.Part p = q.parts.get(i); if (p.pic == null) continue; boolean who = p.tex != null && p.tex.startsWith("player_"); m.tex(id(variant.isEmpty() || who && p.tex.startsWith("player_eye") ? p.pic : p.other(variant))); int[] c = new int[3]; for (int k = 0; k + 2 < p.n; k += 3) { for (int e = 0; e < 3; e++) { float ny = p.nrm[(k + e) * 3 + 1], nz = p.nrm[(k + e) * 3 + 2]; int was2 = p.col[k + e]; if (who && (was2 >> 16 & 255) == (was2 >> 8 & 255) && (was2 & 255) == (was2 >> 8 & 255)) was2 |= 0xFFFFFF; c[e] = Mesh.shade(was2, Math.min(1, .84f + ny * .16f + Math.max(0, nz) * .06f)); } m.tri(v[i], k * 3, p.uv, k * 2, c, p.mode); } }
         m.tint = was; m.pop().tex(0);
     }
 

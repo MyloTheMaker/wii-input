@@ -106,7 +106,24 @@ public final class App {
     public void dropped(List<Path> l) { if (busy() || top() == null || l.isEmpty()) return; if (top() instanceof ImportView v) { v.read(l); return; } if (top() instanceof TitleView || top() instanceof BrowseView) { ImportView v = new ImportView(); go(() -> { open(v); v.read(l); }); } else toast("Go to My adventures first to import levels"); }
     /** the pictures an imported adventure brought with it */
     public Path pack(String id) { return folder().resolve(id + ".pack"); }
-    public void art(Adventure a) { Art.use(a.id.equals("unplugged") ? null : pack(a.id)); }
+    public void art(Adventure a) {
+        shown = a; boolean story = a.id.equals("unplugged"); String k = story && (cfg.dress || cfg.cast > 0) ? look() : null; Art.use(story ? k == null ? null : pack(k) : pack(a.id)); Skins.cast = k == null ? 0 : cfg.cast; wanted = k != null && cfg.dress ? k : ""; Stage.wears = null;
+        if (!wanted.isEmpty()) dress(k);
+    }
+    private Adventure shown; private volatile String wanted = ""; private String known = ""; private dev.padventure.wii.Dress dress; public volatile Thread learning;
+    /** the settings for it have changed */
+    public void redress() { if (shown != null) art(shown); }
+    /** what was imported with pictures of its own */
+    public List<String> looks() { List<String> l = mine(); l.removeIf(s -> !Files.exists(pack(s))); return l; }
+    /** whose blocks and people the story borrows: the chosen one, or else the newest */
+    public String look() { List<String> l = looks(); if (l.contains(cfg.look)) return cfg.look; String best = null; long most = -1; for (String s : l) try { long t = Files.getLastModifiedTime(pack(s)).toMillis(); if (t > most) { most = t; best = s; } } catch (IOException e) { /* the next one */ } return best; }
+    /** Finds out how its blocks go together. That takes a second or two, so it's done on the side and kept. */
+    private synchronized void dress(String id) {
+        Path f = folder().resolve(id + ".json"), keep = host.dir().resolve("wii-look.json"); String mark; try { mark = "1/" + id + "/" + Files.getLastModifiedTime(f).toMillis(); } catch (IOException e) { return; }
+        if (known.equals(mark)) { Stage.wears = dress; return; } if (learning != null) return;
+        Thread t = new Thread(() -> { dev.padventure.wii.Dress d = null; try { if (Files.exists(keep)) { java.util.Map<String, Object> m = J.map(J.read(Files.readString(keep))); if (J.str(m.get("mark"), "").equals(mark)) d = dev.padventure.wii.Dress.from(m.get("dress")); } if (d == null) { d = dev.padventure.wii.Dress.learn(Adventure.read(id, Files.readString(f))); java.util.Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("mark", mark); m.put("dress", d.json()); Config.write(keep, J.write(m)); } } catch (IOException | RuntimeException e) { host.log("Can't dress the story: " + e); }
+            boolean again; synchronized (this) { dress = d; known = mark; learning = null; again = !wanted.isEmpty() && !wanted.equals(id); if (wanted.equals(id)) Stage.wears = d; } if (again) dress(wanted); }, "Padventure blocks"); t.setDaemon(true); learning = t; t.start();
+    }
     public Path folder() { return host.dir().resolve("adventures"); }
     public List<String> mine() {
         List<String> l = new ArrayList<>();

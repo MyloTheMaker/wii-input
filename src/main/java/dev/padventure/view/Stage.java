@@ -20,9 +20,24 @@ public final class Stage {
 
     private final Mesh m; private final Gfx g; private final Area a; private final Grid grid; private final float t;
     public boolean on = true, editing; public Sim sim;
+    /** the blocks our own levels wear, when somebody wants the story to look like what they imported */
+    public static volatile dev.padventure.wii.Dress wears;
+    private final dev.padventure.wii.Dress worn = wears; private final dev.padventure.wii.Dress.Cut cut;
+    private static final java.util.Map<Area, Object[]> LAID = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private final String theme; private int light = -1;
     private java.util.function.IntFunction<String> blocks = i -> "minecraft:stone";
-    public Stage(Mesh m, Gfx g, Area a, Grid grid, float time, java.util.function.IntFunction<String> blocks) { this.m = m; this.g = g; this.a = a; this.grid = grid; t = time; theme = a.theme; this.blocks = blocks; }
+    public Stage(Mesh m, Gfx g, Area a, Grid grid, float time, java.util.function.IntFunction<String> blocks) { this.m = m; this.g = g; this.a = a; this.grid = grid; t = time; theme = a.theme; this.blocks = blocks; cut = worn == null || a.skin != null || Art.now == null ? null : worn.cuts.get(theme); }
+    private static final dev.padventure.wii.Cast.Look COIN = new dev.padventure.wii.Cast.Look("obj_coin", "obj_coin", "wait2", "c", -1);
+    private int laid(int l, int x, int y) { if (y < 0) return dev.padventure.wii.Dress.fill(cut, x, y); Object[] o = LAID.get(a); if (o == null || o[0] != cut || ((int[][]) o[1]).length != a.layers || ((int[][]) o[1])[0].length != a.w * a.h) { int[][] p = new int[a.layers][]; for (int i = 0; i < p.length; i++) p[i] = dev.padventure.wii.Dress.wear(cut, a, i); LAID.put(a, o = new Object[]{cut, p}); } return ((int[][]) o[1])[l][y * a.w + Math.max(0, Math.min(a.w - 1, x))]; }
+    private boolean open(int l, int x, int y) { Tile k = tile(l, x, y); return k != Tile.GROUND; }
+    /** One of our own squares in borrowed blocks. False when there's nothing like it, or it isn't there yet. */
+    private boolean dressed(int l, int x, int y, Tile k) {
+        if (cut == null) return false; boolean ground = k == Tile.GROUND || k.slope && k != Tile.HALF; int n = ground ? laid(l, x, y) : k == Tile.HARD ? 0x34 : common(k); if (n < 0 || n == 0 && !ground) return false;
+        int p = Art.now.square(worn.skin(cut), ground ? n | 256 : n, t); if (p == 0) return false; float[] f = Art.now.uv(); m.tex(p); int c = light;
+        if (ground) { m.quad(0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, f[0], f[1], f[2], f[3], c); if (k != Tile.GROUND || open(l, x, y + 1) || open(l, x - 1, y) || open(l, x + 1, y) || open(l, x, y - 1) && y > 0) for (int i = 1; i < 7; i++) { float z = 1 - i / 3f; m.quad(0, 0, z, 1, 0, z, 1, 1, z, 0, 1, z, f[0], f[1], f[2], f[3], Mesh.shade(c, .94f - i * .03f)); } }
+        else m.box(0, 0, -.5f, 1, 1, .5f, f, f, f, c);
+        m.tex(0); return true;
+    }
 
     // ---------------------------------------------------------------- far away
     /** sky top, sky bottom, far hills, near hills */
@@ -82,7 +97,7 @@ public final class Stage {
     private boolean full(int l, int x, int y) { Tile k = tile(l, x, y); return k == Tile.GROUND; }
     private int depth(int l, int x, int y) { int n = 0; while (n < 5 && (y + n + 1 < a.h || theme.equals("cave") || theme.equals("castle")) && full(l, x, y + n + 1)) { n++; if (y + n + 1 >= a.h) { n = 5; break; } } int s = 0; while (s < 5 && full(l, x - s - 1, y) && full(l, x + s + 1, y) && full(l, x, y - s)) s++; return Math.min(n, s); }
     private void draw(int l, int x, int y, int id, Tile k) {
-        int c = light;
+        int c = light; if (id < Tile.BLOCKS && dressed(l, x, y, k)) return;
         if (id >= Tile.BLOCKS) { float[] f = g.block(blocks.apply(id)); if (f != null) { m.tex(Gfx.BLOCKS); m.box(0, 0, -.5f, 1, 1, .5f, f, f, f, c); m.tex(0); return; } }
         switch (k) {
             case GROUND -> {
@@ -110,7 +125,7 @@ public final class Stage {
             case VINE -> m.flat("vine", .5f, 0, 0, 1, 1, c);
             case NET -> { m.flat("net", .5f, 0, -.3f, 1, 1, c); if (tile(l, x, y + 1) != Tile.NET) m.box(0, .9f, -.4f, 1, 1, -.2f, "metal", c); }
             case HALF -> m.box(0, 0, -.7f, 1, .5f, .7f, "slab_half", c);
-            case COIN -> { m.push().move(.5f, .5f, 0).ry(t * .06f + (editing ? 0 : 0)); Models.coin(m, c); m.pop(); }
+            case COIN -> { Art.Got o = Art.now == null || cut == null && a.skin == null ? null : Art.now.model(COIN); if (o != null) { m.push().move(.5f, .5f - (o.model().low[1] + o.model().high[1]) / 32, 0); Art.draw(m, o.model(), o.move(), t, c); m.pop(); m.tex(0); return; } m.push().move(.5f, .5f, 0).ry(t * .06f + (editing ? 0 : 0)); Models.coin(m, c); m.pop(); }
             case HIDDEN -> { if (editing) m.box(.02f, .02f, -.48f, .98f, .98f, .48f, "hidden", 0xC0FFFFFF); }
             case RED, BLUE -> { boolean solid = (k == Tile.RED) == (sim == null ? on : sim.on); String n = k == Tile.RED ? "red" : "blue"; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, c); else m.box(.02f, .02f, -.46f, .98f, .98f, .46f, n + "_off", 0xB0FFFFFF); }
             case BEAT_A, BEAT_B -> { boolean solid = sim == null ? k == Tile.BEAT_A : sim.beat(k == Tile.BEAT_A); String n = k.id(); int left = sim == null ? 99 : Sim.BEAT - sim.time % Sim.BEAT; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, left < 60 && left / 10 % 2 == 0 ? 0xFFFFFFFF & ~0x303030 : c); else m.box(.08f, .08f, -.42f, .92f, .92f, .42f, n + "_off", left < 60 && left / 10 % 2 == 0 ? 0xE0FFFFFF : 0x80FFFFFF); }
@@ -141,21 +156,22 @@ public final class Stage {
         float[] p = h.from.points(); for (int i = 1; i < p.length; i += 2) low = Math.min(low, h.y + p[i]);
         low = (float) Math.floor(low) - (low <= 1 ? 3 : 0);
         m.push().move(0, 0, z).tex(0);
-        float[] side = Sheet.at("ground_side_" + theme); float th = side[3] - side[1], tw = side[2] - side[0];
+        float[] side = Sheet.at("ground_side_" + theme); float th = side[3] - side[1], tw = side[2] - side[0]; Area.Skin wear = cut == null ? null : worn.skin(cut); int crown = wear == null ? 0 : dev.padventure.wii.Dress.top(cut); if (wear != null && Art.now.square(wear, crown | 256, t) == 0) wear = null;
         for (float x = (float) Math.max(Math.floor(x0 * 2) / 2, s[0]); x < Math.min(x1, s[1]) - .01f; x += .5f) {
             float e = Math.min(x + .5f, s[1] - .001f), a0 = h.height(x + .0005f) + lift(x), a1 = h.height(e) + lift(e), f0 = x - (float) Math.floor(x), top = Math.max(a0, a1), least = Math.min(a0, a1);
             if (Float.isNaN(a0) || Float.isNaN(a1)) continue;
             float u0 = side[0] + tw * f0, u1 = side[0] + tw * Math.min(1, f0 + e - x);
             for (float y = low; y < top; y++) {
+                if (wear != null) { m.tex(Art.now.square(wear, dev.padventure.wii.Dress.fill(cut, (int) Math.floor(x), (int) y) | 256, t)); side = Art.now.uv(); th = side[3] - side[1]; tw = side[2] - side[0]; u0 = side[0] + tw * f0; u1 = side[0] + tw * Math.min(1, f0 + e - x); }
                 float b0 = Math.min(y + 1, a0), b1 = Math.min(y + 1, a1);
                 if (b0 <= y && b1 <= y) break;
                 b0 = Math.max(y, b0); b1 = Math.max(y, b1);
                 int q = Mesh.shade(c, Mesh.FRONT * (1 - Math.min(5, Math.max(0, least - y - 1)) * .09f));
                 m.free(new float[]{x, y, 1, e, y, 1, e, b1, 1, x, b0, 1}, new float[]{u0, side[3], u1, side[3], u1, side[3] - th * (b1 - y), u0, side[3] - th * (b0 - y)}, same(q));
             }
-            float[] g0 = Mesh.part("ground_top_" + theme, f0, 0, Math.min(1, f0 + e - x), 7 / 16f);
+            float[] g0; if (wear != null) { m.tex(Art.now.square(wear, crown | 256, t)); float[] q = Art.now.uv(); float qw = q[2] - q[0], qh = q[3] - q[1]; g0 = new float[]{q[0] + qw * f0, q[1], q[0] + qw * Math.min(1, f0 + e - x), q[1] + qh * 7 / 16}; } else g0 = Mesh.part("ground_top_" + theme, f0, 0, Math.min(1, f0 + e - x), 7 / 16f);
             m.free(new float[]{x, a0 - 7 / 16f, 1.01f, e, a1 - 7 / 16f, 1.01f, e, a1, 1.01f, x, a0, 1.01f}, new float[]{g0[0], g0[3], g0[2], g0[3], g0[2], g0[1], g0[0], g0[1]}, same(Mesh.shade(c, Mesh.FRONT)));
-            float[] u = Mesh.part("ground_up_" + theme, f0, 0, Math.min(1, f0 + e - x), 1);
+            float[] u = wear != null ? new float[]{g0[0], g0[1] + (g0[3] - g0[1]) * .3f, g0[2], g0[1] + (g0[3] - g0[1]) * .5f} : Mesh.part("ground_up_" + theme, f0, 0, Math.min(1, f0 + e - x), 1);
             float lean = (a1 - a0) / Math.max(.01f, e - x);
             m.quad(x, a0, 1, e, a1, 1, e, a1, -1, x, a0, -1, u[0], u[1], u[2], u[3], Mesh.shade(c, Mesh.TOP - Math.max(-.12f, Math.min(.16f, lean * .1f))));
         }
@@ -166,7 +182,7 @@ public final class Stage {
     public static boolean skinned(Area a) { return a.skin != null && Art.now != null; }
     /** One of the level's own squares, with its bottom left corner there. False while there's no picture for it. */
     boolean square(int k, float x, float y, float z, int c) { int t = Art.now.square(a.skin, k, this.t); if (t == 0) return false; float[] f = Art.now.uv(); m.tex(t).quad(x, y, z, x + 1, y, z, x + 1, y + 1, z, x, y + 1, z, f[0], f[1], f[2], f[3], Mesh.fade(c, .97f)); m.tex(0); return true; }
-    private static int common(Tile k) { return switch (k) { case PRIZE -> 0x31; case BRICK, CRACKED -> 0x30; case USED -> 0x32; case COIN -> 0x1E; case STONE -> 0x34; case WOOD -> 0x33; case DONUT -> 0x35; case HARD -> 0x32; default -> 0; }; }
+    private static int common(Tile k) { return switch (k) { case PRIZE -> 0x31; case BRICK, CRACKED -> 0x30; case USED -> 0x32; case STONE -> 0x34; case WOOD -> 0x33; case DONUT -> 0x35; case HARD -> 0x32; default -> 0; }; }
     /** pic: 0 in front, 1 the middle, 2 behind */
     void squares(int pic, int x0, int x1, int y0, int y1, float z, int c) {
         int[] p = a.skin.pic[pic]; for (int y = Math.max(0, y0); y <= Math.min(a.h - 1, y1); y++) for (int x = Math.max(0, x0); x <= Math.min(a.w - 1, x1); x++) {
@@ -182,9 +198,10 @@ public final class Stage {
     }
     /** water and lava, in front of everything */
     private void wet(int x0, int x1, int y0, int y1, float z) { m.stage(6).tex(0); float[] w = Sheet.at("white"); for (int x = Math.max(0, x0); x <= Math.min(a.w - 1, x1); x++) for (int y = Math.max(0, y0); y <= Math.min(a.h - 1, y1); y++) { Tile k = tile(0, x, y); boolean lava = k == Tile.LAVA, sand = k == Tile.SAND && a.skin.pic[1][y * a.w + x] == 0; if (!lava && !sand && !water(0, x, y)) continue; boolean top = lava ? tile(0, x, y + 1) != Tile.LAVA : sand ? tile(0, x, y + 1) != Tile.SAND : !water(0, x, y + 1) && !tile(0, x, y + 1).solid; float h0 = top ? .8f + .07f * (float) Math.sin(t * .05f + x * .9f) : 1, h1 = top ? .8f + .07f * (float) Math.sin(t * .05f + (x + 1) * .9f) : 1; int c = lava ? 0xF0E8501C : sand ? 0xE0E0B060 : a.weather.contains("poison") ? 0x90903CC8 : 0x603C8CE8; m.free(new float[]{x, y, z, x + 1, y, z, x + 1, y + h1, z, x, y + h0, z}, new float[]{w[0], w[1], w[0], w[1], w[0], w[1], w[0], w[1]}, same(c)); if (lava) { float[] f = Sheet.at("lava" + (int) (t / 10) % 4); m.quad(x, y, z + .01f, x + 1, y, z + .01f, x + 1, y + h1, z + .01f, x, y + h0, z + .01f, f[0], f[1], f[2], f[3], 0xC0FFFFFF); } if (top) m.quad(x, y + h0 - .1f, z + .02f, x + 1, y + h1 - .1f, z + .02f, x + 1, y + h1, z + .02f, x, y + h0, z + .02f, w[0], w[1], w[2], w[3], lava ? 0xFFFFE060 : 0xB0E8F8FF); } m.stage(0); }
-    private static void back(Gfx g, Sim s, Cam c, float t) {
-        Area a = s.here(); boolean none = a.skin.back[1].isEmpty() && a.skin.back[0].isEmpty(), under = a.dark || a.theme.matches("cave|castle|volcano|neon|night"); g.fill(0, 0, g.w(), g.h(), 0xFF000000 | (none && under ? 0x101018 : 0x6890D8)); if (none && !under || !a.skin.back[1].isEmpty() && Art.now.missing(a.skin.back[1])) { int[] q = sky(a.theme); g.grad(0, 0, g.w(), g.h(), q[0], q[1]); }
-        for (int k = 1; k >= 0; k--) { Art.Back b = Art.now.back(a.skin.back[k]); if (b == null) continue; float[] r = a.skin.roll[k]; float z = Math.max(.25f, r[4]); Cam q = new Cam(); q.deep = 1100; q.wide = c.wide; q.flat = c.flat * 16 / z; if (b.still.mesh.solid.isEmpty() && b.still.mesh.glass.isEmpty()) continue; float base = Math.min(a.h / 2f, s.high()); q.y = ((c.y - base) * r[1] - r[3]) * 16 / z; float x = (c.x * r[0] - r[2]) * 16 / z, half = q.flat * q.wide; int n0 = (int) Math.floor((x - half + b.wide / 2) / b.wide), n1 = (int) Math.floor((x + half + b.wide / 2) / b.wide); for (int n = n0; n <= n1; n++) { q.x = x - n * b.wide; g.still(b.still, q.matrix(), a.dark ? 0xFF787890 : -1); } }
+    private static void back(Gfx g, Sim s, Cam c, float t) { back(g, s, c, t, s.here().skin); }
+    private static void back(Gfx g, Sim s, Cam c, float t, Area.Skin skin) {
+        Area a = s.here(); boolean none = skin.back[1].isEmpty() && skin.back[0].isEmpty(), under = a.dark || a.theme.matches("cave|castle|volcano|neon|night"); g.fill(0, 0, g.w(), g.h(), 0xFF000000 | (none && under ? 0x101018 : 0x6890D8)); if (none && !under || !skin.back[1].isEmpty() && Art.now.missing(skin.back[1])) { int[] q = sky(a.theme); g.grad(0, 0, g.w(), g.h(), q[0], q[1]); }
+        for (int k = 1; k >= 0; k--) { Art.Back b = Art.now.back(skin.back[k]); if (b == null) continue; float[] r = skin.roll[k]; float z = Math.max(.25f, r[4]); Cam q = new Cam(); q.deep = 1100; q.wide = c.wide; q.flat = c.flat * 16 / z; if (b.still.mesh.solid.isEmpty() && b.still.mesh.glass.isEmpty()) continue; float base = Math.min(a.h / 2f, s.high()); q.y = ((c.y - base) * r[1] - r[3]) * 16 / z; float x = (c.x * r[0] - r[2]) * 16 / z, half = q.flat * q.wide; int n0 = (int) Math.floor((x - half + b.wide / 2) / b.wide), n1 = (int) Math.floor((x + half + b.wide / 2) / b.wide); for (int n = n0; n <= n1; n++) { q.x = x - n * b.wide; g.still(b.still, q.matrix(), a.dark ? 0xFF787890 : -1); } }
     }
     private static void wii(Mesh m, Gfx g, Sim s, Cam c, float a, boolean slim) {
         float t = s.time + a; Area ar = s.here(); back(g, s, c, t); Stage st = new Stage(m, g, ar, s::at, t, i -> s.level.block(i)); st.sim = s; float hh = c.flat + 1, hw = c.flat * c.wide + 1; int x0 = (int) Math.floor(c.x - hw), x1 = (int) Math.ceil(c.x + hw), y0 = (int) Math.floor(c.y - hh), y1 = (int) Math.ceil(c.y + hh); boolean shadow = s.effect("shadow"); int color = ar.dark ? 0xFFB0B0C0 : -1;
@@ -217,8 +234,9 @@ public final class Stage {
         float t = s.time + a, odd = s.oddT > 0 ? Math.min(1, s.oddT / 60f) : 0;
         Area ar = s.here();
         if (skinned(ar)) { wii(m, g, s, c, a, slim); return; }
-        backdrop(m, g, ar.theme, c.x, c.y, t, odd);
         Stage st = new Stage(m, g, ar, s::at, t, i -> s.level.block(i)); st.sim = s;
+        // what's far behind comes along with the blocks
+        Area.Skin away = st.cut == null || odd > 0 ? null : st.worn.skin(st.cut); if (away != null && (Art.now.back(away.back[0]) != null || Art.now.back(away.back[1]) != null)) { Cam q = new Cam(); q.wide = c.wide; q.flat = Sim.HIGH; q.x = c.x; q.y = c.y - 2; back(g, s, q, t, away); } else backdrop(m, g, ar.theme, c.x, c.y, t, odd);
         float at = s.oldZ + (s.camZ - s.oldZ) * a;
         boolean shadow = s.effect("shadow");
         for (int l = ar.layers - 1; l >= 0; l--) {
@@ -232,7 +250,7 @@ public final class Stage {
             for (Spawn d : ar.things) if (d.layer == l && dev.padventure.game.Thing.of(d.type).tab.equals("Scenery") && Math.abs(d.x - c.x) < hw + 3) { m.push().tex(0).move(d.x, d.y + s.wave(d.x), z(l)); Models.scenery(m, d, t, color); m.pop(); }
             // people in a pipe have to disappear behind it
             for (Ent e : s.ents()) if (e.layer == l && !e.type.equals("hill") && !e.type.equals("zone") && Math.abs(e.x - c.x) < hw + 6 && (Math.abs(e.y - my) < hh + 9)) Models.ent(m, e, a, z(l) + (e.type.equals("eel") ? -.05f : 0), t, color);
-            for (Player p : s.players) if (Math.round(p.layer) == l) Models.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + (p.mode == Player.Mode.LOOP ? .1f : 0), t, slim, shadow ? 0xFF15101F : color);
+            for (Player p : s.players) if (Math.round(p.layer) == l && !(Skins.cast > 0 && Skins.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + .3f, t, shadow ? 0xFF15101F : color))) Models.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + (p.mode == Player.Mode.LOOP ? .1f : 0), t, slim, shadow ? 0xFF15101F : color);
             st.layer(l, (int) Math.floor(c.x - hw), (int) Math.ceil(c.x + hw), Math.max(-3, (int) Math.floor(my - hh)), Math.min(ar.h - 1, (int) Math.ceil(my + hh)), color);
             m.see = false; m.tint = -1;
         }

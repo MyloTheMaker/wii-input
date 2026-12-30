@@ -30,7 +30,7 @@ public final class Adventure {
     }
     public String freeLevel() { for (int i = 1; ; i++) if (!levels.containsKey("level" + i)) return "level" + i; }
     /** the level's number on the map, like 1-2 */
-    public String number(int world, World.Node n) { int k = 0; for (World.Node q : worlds.get(world).nodes) { if (q.kind.equals("level")) k++; if (q == n) return (world + 1) + "-" + (n.kind.equals("fort") ? "F" : n.kind.equals("level") ? String.valueOf(k) : "?"); } return "?"; }
+    public String number(int world, World.Node n) { int k = 0; for (World.Node q : worlds.get(world).nodes) { if (q.kind.equals("level")) k++; if (q == n) return (world + 1) + "-" + (n.kind.equals("fort") ? "F" : n.kind.equals("boss") ? "Boss" : n.kind.equals("level") ? String.valueOf(k) : "?"); } return "?"; }
     public String write() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("padventure", 1); m.put("name", name); m.put("author", author); m.put("intro", intro); m.put("ending", ending);

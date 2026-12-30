@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/main/java/dev/padventure/game/**", "src/test/java/dev/padventure/tools/**", ".github/workflows/levels.yml"]
+    paths: ["src/main/java/dev/padventure/game/**", "src/main/resources/assets/padventure/unplugged.json", "src/test/java/dev/padventure/tools/**", ".github/workflows/levels.yml"]
 concurrency: { group: levels, cancel-in-progress: true }
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
-          set -o pipefail; mkdir out; javac -d out $(find src/main/java/dev/padventure/{game,view,pad} src/test/java/dev/padventure/tools -name '*.java')
+          set -o pipefail; mkdir out; javac -d out $(find src/main/java/dev/padventure/{game,view,pad,wii} src/test/java/dev/padventure/tools -name '*.java')
           java -cp out:src/main/resources dev.padventure.tools.Make ${{ matrix.what }} ${{ matrix.part }} 4 40 2>&1 | tee levels.log
       - if: always()
         run: |

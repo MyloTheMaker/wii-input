@@ -20,13 +20,13 @@ public final class Unlock {
     static {
         add("who", 0, "Always here", "", 0, 0); add("who", 1, "Always here", "", 0, 0);
         String[] boss = {"fuse", "dustfort", "drain", "icefort", "gearfort", "manor", "windfort", "outlet"}, who = {"Surge", "Dusty Driller", "Captain Clog", "Frostbyte", "Gearhead", "Madame Blackout", "Major Gust", "Lord Unplug"};
-        for (int i = 0; i < 8; i++) add("who", i + 2, "Beat " + who[i] + " in world " + (i + 1), boss[i], 0, 0);
+        for (int i = 0; i < 8; i++) add("who", i + 2, "Beat " + who[i] + " in world " + (i + 1), boss[i] + "_boss", 0, 0);
         add("who", 10, "Collect 40 medals", "", 40, 0); add("who", 11, "Collect 90 medals", "", 90, 0);
         add("badge", 0, "Always here", "", 0, 0);
         Badge[] b = {Badge.FLOAT, Badge.DASH, Badge.GUARD, Badge.CLIMB, Badge.LEAP, Badge.MAGNET, Badge.PUFF, Badge.TWIN};
         for (int i = 0; i < 8; i++) add("badge", b[i].ordinal(), "Badge house in world " + (i + 1), "trial_" + b[i].name().toLowerCase(), 0, 0);
         add("badge", Badge.SEEKER.ordinal(), "Medal shop", "", 0, 6); add("badge", Badge.BATTERY.ordinal(), "Medal shop", "", 0, 10);
-        add("hat", 0, "Always here", "", 0, 0); add("hat", 1, "Beat your first level", "press", 0, 0); add("hat", 2, "Medal shop", "", 0, 3); add("hat", 3, "Medal shop", "", 0, 4); add("hat", 4, "Coin rush in world 2", "-", 0, 0); add("hat", 5, "Collect 20 medals", "", 20, 0); add("hat", 6, "Coin rush in world 6", "-", 0, 0); add("hat", 7, "Medal shop", "", 0, 7); add("hat", 8, "Collect 70 medals", "", 70, 0); add("hat", 9, "Finish the story", "outlet", 0, 0);
+        add("hat", 0, "Always here", "", 0, 0); add("hat", 1, "Beat your first level", "press", 0, 0); add("hat", 2, "Medal shop", "", 0, 3); add("hat", 3, "Medal shop", "", 0, 4); add("hat", 4, "Coin rush in world 2", "-", 0, 0); add("hat", 5, "Collect 20 medals", "", 20, 0); add("hat", 6, "Coin rush in world 6", "-", 0, 0); add("hat", 7, "Medal shop", "", 0, 7); add("hat", 8, "Collect 70 medals", "", 70, 0); add("hat", 9, "Finish the story", "outlet_boss", 0, 0);
         add("trail", 0, "Always here", "", 0, 0); add("trail", 1, "Collect 10 medals", "", 10, 0); add("trail", 2, "Coin rush in world 4", "-", 0, 0); add("trail", 3, "Medal shop", "", 0, 5); add("trail", 4, "Medal shop", "", 0, 8); add("trail", 5, "Coin rush in world 8", "-", 0, 0); add("trail", 6, "Beat everything in the Attic", "attic3", 0, 0);
     }
     public static Unlock of(String id) { for (Unlock u : ALL) if (u.id.equals(id)) return u; return null; }

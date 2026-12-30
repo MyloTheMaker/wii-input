@@ -28,14 +28,17 @@ public final class Save {
     /** how much of an adventure is done, 0 to 100 */
     public int percent(Adventure a) {
         int all = 0, got = 0;
-        for (World w : a.worlds) for (World.Node n : w.nodes) if (!n.level.isEmpty() && a.levels.containsKey(n.level)) { int b = bits(n.level); all++; if ((b & 3) != 0) got++; if (n.kind.equals("level") || n.kind.equals("fort")) { all += a.levels.get(n.level).medals(); got += Integer.bitCount(b >> 2 & 7); } }
+        for (World w : a.worlds) for (World.Node n : w.nodes) if (!n.level.isEmpty() && a.levels.containsKey(n.level)) { int b = bits(n.level); all++; if ((b & 3) != 0) got++; if (n.kind.equals("level") || n.kind.equals("fort") || n.kind.equals("boss")) { all += a.levels.get(n.level).medals(); got += Integer.bitCount(b >> 2 & 7); } }
         return all == 0 ? 0 : Math.min(100, got * 100 / all);
     }
 
     public int medals() { int n = 0; for (int b : did.values()) n += Integer.bitCount(b >> 2 & 7); return n; }
     public int bits(String level) { return did.getOrDefault(level, 0); }
     public static String key(int w, World.Path p) { return w + "/" + p.a + "/" + p.b; }
-    public boolean open(int w, World.Path p) { return p.by.equals("free") || open.contains(key(w, p)); }
+    public boolean open(int w, World.Path p) { return p.by.equals("free") || p.by.startsWith("?") && new Need(p.by).ok() || open.contains(key(w, p)); }
+    /** what a way on an imported map needs: levels done, medals, and both or either of those */
+    private final class Need { final String s; int i = 1; Need(String s) { this.s = s; } boolean ok() { try { return one(); } catch (RuntimeException e) { return false; } }
+        private boolean one() { char c = s.charAt(i); if (c == 'y') { i += 3; return true; } if (c == 'n') { i += 2; return false; } if (c == 'l') { int b = bits("wii-" + s.substring(i + 1, i + 6)); boolean secret = s.charAt(i + 6) == 's'; i += 7; return (b & (secret ? 2 : 1)) != 0; } if (c == 't' || c == 'u') { char q = s.charAt(i + 1); int e = i + 2; while (e < s.length() && Character.isDigit(s.charAt(e))) e++; int n = Integer.parseInt(s.substring(i + 2, e)), m = c == 'u' ? purse() : medals(); i = e; return q == '=' ? m == n : q == '!' ? m != n : q == '<' ? m < n : m > n; } i += 2; boolean and = c == '&', v = and; while (true) { boolean x = one(); v = and ? v & x : v | x; if (s.charAt(i++) == ')') return v; } } }
     /** A level is done: opens what comes after it. Gives back what's new. */
     public List<World.Path> won(Adventure a, int w, String node, String how) {
         List<World.Path> l = new ArrayList<>();
@@ -44,11 +47,15 @@ public final class Save {
     }
     /** The story has more worlds now than when some games were saved: everything beaten stays beaten, and the ways are opened again from that. */
     public void renew(Adventure a) {
-        if (version == a.worlds.size()) return;
-        if (version != 0 || !did.isEmpty() || world > 0) { open.clear(); world = 0; place = "start"; for (int w = 0; w < a.worlds.size(); w++) for (World.Node n : a.worlds.get(w).nodes) { int b = bits(n.level); if (n.level.isEmpty()) continue; if ((b & 1) != 0) won(a, w, n.id, "normal"); if ((b & 2) != 0) won(a, w, n.id, "secret"); } finished = false; }
-        version = a.worlds.size();
+        int now = a.worlds.size() + (int) a.worlds.stream().flatMap(w -> w.nodes.stream()).filter(n -> n.kind.equals("boss")).count() * 100;
+        if (version == now) return;
+        // bosses used to wait at the end of their castle: who beat the castle has beaten them
+        if (version / 100 == 0 && !did.isEmpty()) for (World w : a.worlds) for (World.Path p : w.paths) { World.Node f = w.node(p.a), b = w.node(p.b); if (f != null && b != null && f.kind.equals("fort") && b.kind.equals("boss") && (bits(f.level) & 3) != 0) did.merge(b.level, 1, (x, y) -> x | y); }
+        if (version % 100 == a.worlds.size() && now > 100) { for (int w = 0; w < a.worlds.size(); w++) for (World.Node n : a.worlds.get(w).nodes) if (!n.level.isEmpty()) { if ((bits(n.level) & 1) != 0) won(a, w, n.id, "normal"); if ((bits(n.level) & 2) != 0) won(a, w, n.id, "secret"); } }
+        else if (version != 0 || !did.isEmpty() || world > 0) { open.clear(); world = 0; place = "start"; for (int w = 0; w < a.worlds.size(); w++) for (World.Node n : a.worlds.get(w).nodes) { int b = bits(n.level); if (n.level.isEmpty()) continue; if ((b & 1) != 0) won(a, w, n.id, "normal"); if ((b & 2) != 0) won(a, w, n.id, "secret"); } finished = false; }
+        version = now;
     }
-    /** how many worlds there were */
+    /** how many worlds there were, and a hundred for each boss with a place of its own */
     public int version;
     public Map<String, Object> json() {
         Map<String, Object> m = new LinkedHashMap<>();

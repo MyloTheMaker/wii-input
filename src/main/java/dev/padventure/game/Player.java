@@ -2,7 +2,7 @@ package dev.padventure.game;
 
 /** Somebody playing. */
 public final class Player extends Body {
-    public enum Mode { PLAY, WARP, HOP, CLIMB, RAIL, LOOP, CANNON, BUBBLE, DEAD, WIN }
+    public enum Mode { PLAY, WARP, HOP, CLIMB, RAIL, LOOP, CANNON, ROPE, BUBBLE, DEAD, WIN }
     /** who it is: 0 is you, the others come with the mod. Each moves a little differently. */
     public static final String[] WHO = {"You", "Pip", "Moss", "Cinder", "Juno", "Volta", "Gizmo", "Tock", "Nimbus", "Socket", "Goldie", "Glitch"};
     public static final String[] TRAIT = {"Good at everything", "Falls slowly", "Jumps high, stops slowly", "Runs fast", "Never slips", "Up to full speed in no time", "Throws one more", "Safe for longer after a hit", "One more jump in the air", "Breaks blocks, however small", "Every coin counts twice", "Spin in the air: blinks ahead"};
@@ -19,6 +19,8 @@ public final class Player extends Body {
     public boolean left, crouch, roll, swim, slide, pound, twirl, puffed, saved;
     public int safe, star, giant, coyote, buffer, spin, spinWait, rev, shot, modeT, throwT, puffs, chain, combo, dead, air, step, skid, landT, dash, groundT, climbT, wallT, kicked;
     public Foe holds;
+    /** who you're riding on, and how long it can still flutter */
+    public Gadget mount; public int flutter;
     public Spawn warp; public int warpArea;
     public Ent on;
     public float along, speed, turn, fromX, fromY, toX, toY, fromZ;
@@ -29,7 +31,7 @@ public final class Player extends Body {
     public boolean small() { return power == Power.SMALL || power == Power.MINI; }
     public boolean giant() { return giant > 0; }
     public float scale() { return giant > 0 ? 2.6f * Math.min(1, Math.min(giant, 30) / 30f * .6f + .4f) : power == Power.MINI ? .5f : power == Power.SMALL ? .72f : 1.02f; }
-    private float tall() { return giant > 0 ? 4.2f : power == Power.MINI ? .5f : power == Power.SMALL ? .92f : crouch || roll || shell ? .92f : 1.72f; }
+    private float tall() { return mount != null ? 1.62f + (small() ? 0 : .5f) : giant > 0 ? 4.2f : power == Power.MINI ? .5f : power == Power.SMALL ? .92f : crouch || roll || shell ? .92f : 1.72f; }
     private boolean fits(Sim s, float h) { for (int c = (int) Math.floor(x - hw + .03f); c <= (int) Math.floor(x + hw - .03f); c++) for (int r = (int) Math.floor(y + .4f); r <= (int) Math.floor(y + h - .02f); r++) if (s.solid(layer, c, r)) return false; return true; }
     private void size(Sim s) { hw = giant > 0 ? 1.1f : power == Power.MINI ? .2f : .3f; h = tall(); }
     /** going fast enough to knock things over */
@@ -54,6 +56,7 @@ public final class Player extends Body {
     }
     public void hurt(Sim s) {
         if (safe > 0 || star > 0 || giant > 0 || mode != Mode.PLAY && mode != Mode.CLIMB && mode != Mode.RAIL) return;
+        if (mount != null) { Gadget g = mount; mount = null; g.rider = null; g.used = false; g.going = true; g.wait = 60; g.vy = .15f; g.left = !left; safe = 100; vy = .22f; s.fx("hurt", x, y + .8f, layer); size(s); return; }
         if (power == Power.SHELL && (crouch && grounded || shell)) { if (kicked == 0) s.fx("clang", x, y + .4f, layer); kicked = 12; return; }
         drop(s, false); blimp = 0; shell = false;
         if (small()) { die(s); return; }
@@ -65,7 +68,7 @@ public final class Player extends Body {
     public void die(Sim s) {
         if (mode == Mode.DEAD || mode == Mode.WIN || s.done != null) return;
         drop(s, false);
-        mode = Mode.DEAD; modeT = 0; vx = 0; vy = .3f; power = Power.SMALL; star = giant = blimp = 0; shell = false; size(s);
+        mode = Mode.DEAD; modeT = 0; mount = null; vx = 0; vy = .3f; power = Power.SMALL; star = giant = blimp = 0; shell = false; size(s);
         s.fx("die", x, y + .5f, layer);
     }
     void drop(Sim s, boolean kick) {
@@ -92,6 +95,7 @@ public final class Player extends Body {
                 if (t >= 1) { mode = Mode.PLAY; vy = 0; vx = 0; safe = Math.max(safe, 30); landT = 8; s.fx("land", x, y, layer); }
             }
             case CLIMB -> climb(s);
+            case ROPE -> rope(s);
             case RAIL -> rail(s);
             case LOOP -> loop(s);
             case CANNON -> {
@@ -128,7 +132,7 @@ public final class Player extends Body {
         }
         float low = s.effect("moon") || s.moonAt(this) ? .45f : 1;
         // ------------------------------------------------ down: crouch, roll, slide
-        boolean down = in.has(Ctl.DOWN) && holds == null;
+        boolean down = in.has(Ctl.DOWN) && holds == null && mount == null;
         if (grounded && !wet) {
             if (down && !crouch && !roll) { if (Math.abs(vx) > .13f || slope != 0) { roll = true; if (slope != 0 && Math.abs(vx) < .05f) vx = -Math.signum(slope) * .06f; s.fx("roll", x, y, layer); } else crouch = true; }
             if (crouch && slope != 0 && down) { crouch = false; roll = true; }
@@ -214,12 +218,14 @@ public final class Player extends Body {
             }
             // ------------------------------------------------ in the air
             boolean hold = in.has(Ctl.JUMP);
+            if (mount != null) { if (grounded) flutter = 46; else if (hold && vy < 0 && flutter > 0) { flutter--; vy += .021f; if (flutter % 8 == 0) s.fx("flap", x, y, layer); } }
+            boolean lifts = holds != null && holds.kindIs("rotor");
             float g = vy > 0 ? hold ? .0103f : .026f : .0155f, fall = -.36f;
             if (Math.abs(vy) < .03f && hold) g *= .6f;
             if (power == Power.MINI) { g *= .72f; fall = -.2f; }
             if (who == 1 && vy < 0) { fall = -.26f; g *= .85f; }
             if (pound) { g = .05f; fall = -.5f; if (landT > 0) { g = 0; vy = 0; } }
-            else if (hold && vy < 0 && (badge == Badge.FLOAT || power == Power.WING || power == Power.ROTOR)) { fall = -.075f; twirl = true; }
+            else if (hold && vy < 0 && (lifts || badge == Badge.FLOAT || power == Power.WING || power == Power.ROTOR)) { fall = -.075f; twirl = true; }
             else if (spin > 0 && !grounded) { fall = -.06f; }
             int w = wallAt(s);
             if (!grounded && vy < 0 && w != 0 && in.x * w > .3f && !pound && holds == null && giant == 0) { slide = true; fall = Math.max(fall, -.075f); left = w > 0; if (air % 7 == 0) s.fx("skid", x + w * hw, y + .2f, layer); }
@@ -233,7 +239,10 @@ public final class Player extends Body {
             if (pound && in.has(Ctl.UP)) pound = false;
         }
         // ------------------------------------------------ the spin
-        if (in.hit(Ctl.SPIN) && spinWait == 0 && !crouch && !pound && holds == null) {
+        if (in.hit(Ctl.SPIN) && holds != null && holds.kindIs("rotor") && !wet && puffs == 0) { vy = .5f; puffs = 1; grounded = false; coyote = 0; ride = null; y += .02f; spin = 22; s.fx("rotor", x, y + 1, layer); }
+        if (in.hit(Ctl.SPIN) && mount != null) { Gadget g = mount; mount = null; g.rider = null; g.used = false; g.wait = 40; vy = .3f; grounded = false; spinWait = 10; size(s); s.fx("jump", x, y, layer); }
+        if (mount != null && in.hit(Ctl.RUN)) { mount.lick(); s.fx("gulp", x, y + .8f, layer); }
+        if (in.hit(Ctl.SPIN) && spinWait == 0 && !crouch && !pound && holds == null && mount == null) {
             if (power == Power.ROTOR && !wet && puffs == 0) { vy = .47f; puffs = 1; grounded = false; coyote = 0; ride = null; y += .02f; roll = false; s.fx("rotor", x, y + 1, layer); }
             if (who == 11 && !grounded && !twirl) { float d = left ? -1 : 1, to = x; for (float q = .2f; q <= 3; q += .2f) { boolean ok = true; for (int r = (int) Math.floor(y + .05f); r <= (int) Math.floor(y + h - .05f); r++) if (s.solid(layer, (int) Math.floor(x + d * (q + hw)), r)) ok = false; if (!ok) break; to = x + d * q; } s.fx("blink", x, y + .5f, layer); x = to; s.fx("blink", x, y + .5f, layer); }
             spin = 22; spinWait = grounded ? 26 : 34; s.fx("spin", x, y + .5f, layer);
@@ -242,7 +251,7 @@ public final class Player extends Body {
         }
         if (pound && landT > 0) { vx = 0; }
         // ------------------------------------------------ hands
-        if (in.hit(Ctl.RUN) && holds == null && !crouch) use(s);
+        if (in.hit(Ctl.RUN) && holds == null && !crouch && mount == null) use(s);
         if (holds != null) { if (!in.has(Ctl.RUN)) drop(s, !in.has(Ctl.DOWN)); else if (holds.gone) holds = null; }
 
         boolean was = grounded;
@@ -268,7 +277,8 @@ public final class Player extends Body {
         }
         // ------------------------------------------------ ways in
         if (mode == Mode.PLAY && s.done == null) {
-            if (in.has(Ctl.UP) && (under(s, Tile.VINE)) && holds == null && climbT == 0) { mode = Mode.CLIMB; modeT = 0; vx = vy = 0; roll = pound = crouch = false; }
+            if (climbT == 0 && holds == null && mount == null && !crouch) for (Ent e : s.ents()) if (e.type.equals("rope") && e.layer == layer && ((Gadget) e).wait == 0 && !grounded) { Gadget g = (Gadget) e; float l = g.from.num("len"); for (float k = 1; k <= l; k += .4f) if (Math.abs(g.x + Math.sin(g.turn) * k - x) < .4f && Math.abs(g.y - Math.cos(g.turn) * k - y - h * .7f) < .4f) { mode = Mode.ROPE; modeT = 0; on = g; along = k; g.part += 0; vx = vy = 0; pound = roll = false; s.fx("grab", x, y + .6f, layer); return; } }
+            if (in.has(Ctl.UP) && (under(s, Tile.VINE) || under(s, Tile.NET)) && holds == null && mount == null && climbT == 0) { mode = Mode.CLIMB; modeT = 0; vx = vy = 0; roll = pound = crouch = false; }
             if (climbT > 0) climbT--;
         }
     }
@@ -313,6 +323,7 @@ public final class Player extends Body {
         if (hurt && power != Power.DRILL || hurt && !pound) hurt(s);
     }
     private void climb(Sim s) {
+        if (under(s, Tile.NET)) { net(s); return; }
         if (!under(s, Tile.VINE)) { boolean top = in.has(Ctl.UP); mode = Mode.PLAY; climbT = 10; vy = top ? .16f : 0; return; }
         x += (float) (Math.floor(x) + .5f - x) * .3f;
         float d = in.has(Ctl.UP) ? .075f : in.has(Ctl.DOWN) ? -.09f : 0;
@@ -322,6 +333,22 @@ public final class Player extends Body {
         if (d != 0) step += 6;
         if (in.x != 0) left = in.x < 0;
         if (in.hit(Ctl.JUMP)) { mode = Mode.PLAY; climbT = 16; vy = .26f; vx = in.x * .11f; s.fx("jump", x, y, layer); }
+        grid(s);
+    }
+    /** a fence: every way is open */
+    private void net(Sim s) {
+        float v = in.has(Ctl.RUN) ? .1f : .062f, dx = Math.abs(in.x) > .3f ? Math.signum(in.x) * v : 0, dy = in.has(Ctl.UP) ? v : in.has(Ctl.DOWN) ? -v : 0; vx = vy = 0; grounded = false;
+        if (dx != 0) { left = dx < 0; int c = (int) Math.floor(x + dx + Math.signum(dx) * hw); boolean ok = true; for (int r = (int) Math.floor(y + .05f); r <= (int) Math.floor(y + h - .05f); r++) ok &= !s.solid(layer, c, r); if (ok) x += dx; }
+        if (dy < 0 && s.solid(layer, (int) Math.floor(x), (int) Math.floor(y + dy))) { mode = Mode.PLAY; climbT = 10; return; }
+        if (dy > 0 && (s.solid(layer, (int) Math.floor(x), (int) Math.floor(y + h + dy)) || s.tile(layer, (int) Math.floor(x), (int) Math.floor(y + dy + h * .45f)) != Tile.NET && s.tile(layer, (int) Math.floor(x), (int) Math.floor(y + dy + h * .45f)) != Tile.VINE)) dy = 0; y += dy;
+        if (dx != 0 || dy != 0) step += 6;
+        if (in.hit(Ctl.JUMP)) { mode = Mode.PLAY; climbT = 16; vy = in.has(Ctl.DOWN) ? 0 : .27f; vx = in.x * .1f; s.fx("jump", x, y, layer); }
+        grid(s);
+    }
+    private void rope(Sim s) {
+        Gadget g = (Gadget) on; float l = g.from.num("len"); if (g.gone) { mode = Mode.PLAY; return; }
+        if (in.has(Ctl.UP)) along = Math.max(.8f, along - .06f); if (in.has(Ctl.DOWN)) along = Math.min(l, along + .08f); x = g.x + (float) Math.sin(g.turn) * along; y = g.y - (float) Math.cos(g.turn) * along - h * .7f; vx = vy = 0; grounded = false; if (Math.abs(in.x) > .2f) left = in.x < 0;
+        if (in.hit(Ctl.JUMP)) { mode = Mode.PLAY; climbT = 22; g.wait = 14; vy = .29f; vx = (x - px) * .9f + in.x * .1f; s.fx("jump", x, y, layer); }
         grid(s);
     }
     private void rail(Sim s) {

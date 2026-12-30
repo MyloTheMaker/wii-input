@@ -18,8 +18,8 @@ import java.util.List;
 /** The level editor. Flat from the front, or in 3D with all layers where they really are; everything works the same in both. */
 public final class EditView extends View {
     private enum Tool { BRUSH("Brush", "1"), BOX("Box", "2"), FILL("Fill", "3"), ERASE("Erase", "4"), MOVE("Select", "5"), PICK("Pick", "6"); final String title, key; Tool(String t, String k) { title = t; key = k; } }
-    private static final String[] TABS = {"Blocks", "Ground", "Danger", "Decor", "Items", "Enemies", "Gadgets", "Warps", "Scenery", "Minecraft"};
-    private static final String[][] TILES = {{"brick", "prize", "hidden", "hard", "used", "wood", "stone", "cracked", "ice", "glass", "cloud", "plank", "note", "donut", "slime", "belt_l", "belt_r", "red", "blue", "switch", "beat_a", "beat_b", "boom", "flip", "lock", "coin", "vine", "dash_l", "dash_r"}, {"ground", "slope_r", "slope_l", "gentle_r1", "gentle_r2", "gentle_l1", "gentle_l2", "long_r1", "long_l1", "steep_r1", "steep_l1", "sand", "water"}, {"spikes", "lava", "water", "sand"}, {"grass", "flower", "bush", "fence", "torch", "crystal", "cable", "screen"}};
+    private static final String[] TABS = {"Blocks", "Ground", "Danger", "Decor", "Items", "Enemies", "Gadgets", "Works", "Warps", "Scenery", "Minecraft"};
+    private static final String[][] TILES = {{"brick", "prize", "hidden", "hard", "used", "wood", "stone", "cracked", "ice", "glass", "cloud", "plank", "note", "donut", "slime", "belt_l", "belt_r", "red", "blue", "switch", "beat_a", "beat_b", "boom", "flip", "lock", "coin", "vine", "net", "half", "dash_l", "dash_r"}, {"ground", "slope_r", "slope_l", "gentle_r1", "gentle_r2", "gentle_l1", "gentle_l2", "long_r1", "long_l1", "steep_r1", "steep_l1", "sand", "water"}, {"spikes", "lava", "water", "sand"}, {"grass", "flower", "bush", "fence", "torch", "crystal", "cable", "screen"}};
     private final Adventure adv; private Level level; private int area, layer; private Tool tool = Tool.BRUSH; private String item = "t:ground"; private int tab = 1;
     private boolean three; private float turn; // 0 flat, 1 all the way round
     private float cx = 12, cy = 8, zoom = 9, yaw = -.5f, pitch = -.42f, dist = 30;
@@ -75,6 +75,13 @@ public final class EditView extends View {
             case "platform" -> w = Math.max(1, s.num("w")); case "zone" -> { return new float[]{s.x, s.y, s.x + Math.max(1, s.num("w")), s.y + Math.max(1, s.num("h"))}; }
             case "loop" -> { float r = s.num("size"); return new float[]{s.x - r, s.y, s.x + r, s.y + 2 * r}; }
             case "hill", "rail" -> { float[] p = s.points(); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } return new float[]{s.x + x0, s.y + y0 - .4f, s.x + x1, s.y + y1 + .2f}; }
+            case "leave", "logic", "blocks" -> { return s.type.equals("logic") && !s.get("kind").matches("zone|beaten") ? new float[]{s.x, s.y, s.x + 1, s.y + 1} : new float[]{s.x, s.y, s.x + Math.max(1, s.num("w")), s.y + Math.max(1, s.num("h"))}; }
+            case "box", "chunk" -> { w = Math.max(1, s.num("w")); h = Math.max(1, s.num("h")); }
+            case "seesaw", "turner" -> { float r = Math.max(1, s.num("w")) / 2; return new float[]{s.x - r, s.y - 1, s.x + r, s.y + .4f}; }
+            case "rope" -> { return new float[]{s.x - .4f, s.y - Math.max(1, s.num("len")), s.x + .4f, s.y + .3f}; }
+            case "peekring" -> { float r = s.num("size"); return new float[]{s.x - r, s.y - r, s.x + r, s.y + r}; }
+            case "blob_water" -> { float a = s.num("w") / 2, b = s.num("h") / 2; return new float[]{s.x - a, s.y - b, s.x + a, s.y + b}; }
+            case "stack" -> h = Math.max(1, s.num("n")) * .9f; case "roller", "urchin" -> w = h = Math.max(.5f, s.num("size"));
             default -> { if (s.is("big")) { w *= 2; h *= 2; } }
         }
         return new float[]{s.x - w / 2, s.y, s.x + w / 2, s.y + h};
@@ -238,7 +245,7 @@ public final class EditView extends View {
     private static String title(String it) { if (it.startsWith("m:")) return it.substring(2).replace("minecraft:", "").replace('_', ' '); if (it.startsWith("e:")) return Thing.of(it.substring(2)).title; return switch (it.substring(2)) { case "prize" -> "Prize block"; case "hidden" -> "Hidden block"; case "donut" -> "Falling block"; case "note" -> "Bouncy note block"; case "slime" -> "Slime: throws you back up"; case "red" -> "Red: solid while the switch is on"; case "blue" -> "Blue: solid while the switch is off"; case "slope_r" -> "Slope up"; case "slope_l" -> "Slope down"; case "gentle_r1" -> "Gentle slope up (both halves)"; case "gentle_r2" -> "Gentle slope up, second half"; case "gentle_l1" -> "Gentle slope down (both halves)"; case "gentle_l2" -> "Gentle slope down, second half"; case "long_r1" -> "Very gentle slope up (4 wide)"; case "long_l1" -> "Very gentle slope down (4 wide)"; case "steep_r1" -> "Steep slope up (2 high)"; case "steep_l1" -> "Steep slope down (2 high)"; case "sand" -> "Quicksand"; case "beat_a", "beat_b" -> "Beat block: takes turns with the other kind"; case "boom" -> "Boom block: everything you see tumbles"; case "flip" -> "Flip switch: bricks are coins for a while, and coins are bricks"; case "dash_l", "dash_r" -> "Dash pad"; case "belt_l", "belt_r" -> "Conveyor belt"; case "cloud", "plank" -> "Jump up through it"; case "cracked" -> "Cracked: bombs and big pounds break it"; default -> Character.toUpperCase(it.charAt(2)) + it.substring(3).replace('_', ' '); }; }
     private List<String> list() {
         List<String> l = new ArrayList<>();
-        if (tab < 4) for (String s : TILES[tab]) l.add("t:" + s); else if (tab < 9) for (Thing t : Thing.in(TABS[tab])) l.add("e:" + t.id); else { if (!find.equals(foundFor)) { foundFor = find; found = app.host.blocks(find); } for (String s : found) l.add("m:" + s); }
+        if (tab < 4) for (String s : TILES[tab]) l.add("t:" + s); else if (tab < 10) for (Thing t : Thing.in(TABS[tab])) l.add("e:" + t.id); else { if (!find.equals(foundFor)) { foundFor = find; found = app.host.blocks(find); } for (String s : found) l.add("m:" + s); }
         return l;
     }
     private void panels(Gfx g, float t) {
@@ -254,7 +261,7 @@ public final class EditView extends View {
         // ---------------- what to build with
         g.fill(0, 22, 96, H - 22, 0xF0182042); float y = 26;
         d = u.pick("tab", 3, y, 90, "", TABS[tab], "Kinds of things"); if (d != 0) { tab = Math.floorMod(tab + d, TABS.length); palScroll = 0; } y += 19;
-        if (tab == 9) { find = u.field("find", 3, y, 90, find, "Find a block", 40); y += 18; }
+        if (tab == 10) { find = u.field("find", 3, y, 90, find, "Find a block", 40); y += 18; }
         List<String> l = list(); int col = 4; float s = 21; float most = Math.max(0, (l.size() + col - 1) / col * s - (H - y - 34)); palScroll = Math.min(palScroll, most);
         g.clip(0, y, 96, H - y - 32); String look = item;
         for (int i = 0; i < l.size(); i++) { float px = 6 + i % col * s, py = y + i / col * s - palScroll; if (py < y - s || py > H - 32) continue; boolean me = l.get(i).equals(item); int q = py < y - 8 || py > H - 46 ? 0 : u.spot("i" + i, px, py, s - 2, s - 2); g.fill(px, py, s - 2, s - 2, me ? Ui.SUN : q > 0 ? 0xFF43538F : 0xFF252F5C); shape(g, l.get(i), px + 1.5f, py + 1.5f, 16); if (q >= 1) look = l.get(i); if (q == 2) { item = l.get(i); if (tool != Tool.BOX && tool != Tool.FILL) tool = Tool.BRUSH; app.sound("tick"); if (pal) pal = false; } }
@@ -271,9 +278,10 @@ public final class EditView extends View {
     private int step(Gfx g, String id, float x, String text, float w, String tip) { Ui u = app.ui; g.fill(x, 3, w, 16, 0xFF222B54); int a = u.spot(id + "-", x, 3, w / 2, 16), b = u.spot(id + "+", x + w / 2, 3, w / 2, 16); g.text("<", x + 2, 7, a > 0 ? Ui.SUN : Ui.SOFT, 1, false); g.text(">", x + w - 7, 7, b > 0 ? Ui.SUN : Ui.SOFT, 1, false); g.mid(text, x + w / 2, 7, Ui.CREAM, 1, false); if (a == 1 || b == 1) u.tip(tip); return a == 2 ? -1 : b == 2 ? 1 : 0; }
     private void inspect(Gfx g, Ui u, float W, float H) {
         Spawn s = picked; Thing th = Thing.of(s.type); float x = W - 129, w = 126, y = 27; g.fill(W - 132, 22, 132, H - 22, 0xF0182042); g.text(u.fit(th.title, 100), x + 2, y, Ui.SUN, 1, false); y += 11; for (String l : u.wrap(th.about, w - 4)) { g.text(l, x + 2, y, Ui.SOFT, .9f, false); y += 9; } y += 4;
-        for (String k : th.defaults.keySet()) {
+        List<String> keys = new ArrayList<>(th.defaults.keySet()); if (!th.tab.equals("Scenery") && !th.tab.equals("Warps")) { if (!s.type.equals("hub")) keys.add("link"); if (!th.tab.equals("Works")) keys.add("when"); if (s.type.matches("platform|box|chunk|hub|jet|blocks|scroller|leave|turner") && !keys.contains("on")) keys.add("on"); }
+        for (String k : keys) {
             if (k.equals("points")) continue; String v = s.get(k); if (y > H - 60) break;
-            boolean warp = k.equals("to") && !s.type.equals("hop"); String[] c = Thing.CHOICES.get(k); String id = "p" + k;
+            boolean warp = k.equals("to") && !s.type.equals("hop"); String[] c = Thing.choices(s.type, k); String id = "p" + k;
             if (warp) { if (u.button(id, x, y, w - 20, 17, v.isEmpty() ? "Link to..." : "Leads to " + v, Ui.MINT, true, "Then click another pipe or door")) { linking = true; linkFrom = s; linkArea = area; } if (!v.isEmpty() && u.button(id + "x", x + w - 18, y, 18, 17, "x", Ui.CORAL)) { change(); s.p.put("to", ""); } y += 20; continue; }
             if (k.equals("id")) { g.text("Its name: " + v, x + 2, y + 2, 0xFF6673A6, 1, false); y += 12; continue; }
             if (c != null) { boolean yes = c.length == 2 && c[0].equals("0"); int i = Math.max(0, Arrays.asList(c).indexOf(v)), d = u.pick(id, x, y, w, nice(k), yes ? i == 1 ? "Yes" : "No" : nice(c[i]), null); if (d != 0) { change(); s.with(k, c[Math.floorMod(i + d, c.length)]); } y += 17; continue; }

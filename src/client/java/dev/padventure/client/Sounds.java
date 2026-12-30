@@ -18,8 +18,9 @@ import org.lwjgl.system.MemoryUtil;
 
 /** Plays through Minecraft's own sound device, but by itself: the game's sounds stand still while its world is paused, and ours shouldn't. */
 final class Sounds {
-    private record Pcm(short[] s, int channels, int rate) {}
+    private record Pcm(short[] s, int channels, int rate, int loop) {}
     private final Map<String, Pcm> ready = new ConcurrentHashMap<>(); private final Map<String, Integer> buffers = new HashMap<>(); private final Map<String, Boolean> asked = new ConcurrentHashMap<>(); private final Map<String, Long> played = new HashMap<>();
+    private final java.util.List<String> own = new java.util.ArrayList<>();
     private final int[] src = new int[16]; private int next, tune; private boolean made, dead; private String want = "", now = ""; private float level, music = .6f, fx = .8f;
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "Padventure sounds"); t.setDaemon(true); return t; });
 
@@ -37,6 +38,7 @@ final class Sounds {
     private static String[] names() { try (InputStream in = Sounds.class.getResourceAsStream("/assets/padventure/sound/list.txt")) { return new String(in.readAllBytes()).split("\n"); } catch (Exception e) { return new String[0]; } }
     private void load(String n) {
         if (asked.putIfAbsent(n, true) != null) return;
+        if (n.startsWith("music/own:")) { String[] q = n.split(":", 3); dev.padventure.view.Art a = dev.padventure.view.Art.now; if (a == null || q.length < 3) return; try { dev.padventure.wii.Brstm b = a.song(q[2]); if (b != null) ready.put(n, new Pcm(b.pcm, b.channels, b.rate, b.loop)); } catch (RuntimeException | OutOfMemoryError e) { Padventure.LOG.warn("Can't read the music {}: {}", q[2], e.toString()); } return; }
         ByteBuffer raw = null; ShortBuffer pcm = null;
         try (InputStream in = Sounds.class.getResourceAsStream("/assets/padventure/sound/" + n + ".ogg"); MemoryStack st = MemoryStack.stackPush()) {
             if (in == null) return;
@@ -47,14 +49,20 @@ final class Sounds {
                 STBVorbis.stb_vorbis_get_info(v, f); int c = f.channels(); pcm = MemoryUtil.memAllocShort(STBVorbis.stb_vorbis_stream_length_in_samples(v) * c);
                 int got = STBVorbis.stb_vorbis_get_samples_short_interleaved(v, c, pcm), all = got;
                 while (got > 0 && all * c < pcm.capacity()) { pcm.position(all * c); got = STBVorbis.stb_vorbis_get_samples_short_interleaved(v, c, pcm); all += got; }
-                pcm.position(0).limit(all * c); short[] s = new short[all * c]; pcm.get(s); pcm.clear(); ready.put(n, new Pcm(s, c, f.sample_rate()));
+                pcm.position(0).limit(all * c); short[] s = new short[all * c]; pcm.get(s); pcm.clear(); ready.put(n, new Pcm(s, c, f.sample_rate(), -1));
             } finally { STBVorbis.stb_vorbis_close(v); }
         } catch (Exception e) { Padventure.LOG.warn("Can't read the sound {}: {}", n, e.toString()); } finally { if (raw != null) MemoryUtil.memFree(raw); if (pcm != null) MemoryUtil.memFree(pcm); }
     }
     private int buffer(String n) {
         Integer b = buffers.get(n); if (b != null) return b;
         Pcm p = ready.get(n); if (p == null) { if (!asked.containsKey(n)) io.execute(() -> load(n)); return 0; }
-        ShortBuffer s = MemoryUtil.memAllocShort(p.s.length); s.put(p.s).flip(); int i = AL10.alGenBuffers(); AL10.alBufferData(i, p.channels == 2 ? AL10.AL_FORMAT_STEREO16 : AL10.AL_FORMAT_MONO16, s, p.rate); MemoryUtil.memFree(s); buffers.put(n, i); return i;
+        ShortBuffer s = MemoryUtil.memAllocShort(p.s.length); s.put(p.s).flip(); int i = AL10.alGenBuffers(); AL10.alBufferData(i, p.channels == 2 ? AL10.AL_FORMAT_STEREO16 : AL10.AL_FORMAT_MONO16, s, p.rate); MemoryUtil.memFree(s); buffers.put(n, i);
+        if (n.startsWith("music/own:")) {
+            // these are long: only the last few stay, and they start over from the middle
+            ready.remove(n); asked.remove(n); int all = p.s.length / Math.max(1, p.channels); if (p.loop > 0 && p.loop < all - 1000 && AL10.alIsExtensionPresent("AL_SOFT_loop_points")) { org.lwjgl.openal.AL11.alBufferiv(i, 0x2015, new int[]{p.loop, all}); AL10.alGetError(); }
+            own.add(n); while (own.size() > 3) { String o = own.remove(0); if (o.equals(n) || ("music/" + now).equals(o) || ("music/" + want).equals(o)) { own.add(o); if (own.size() <= 4) break; continue; } Integer b2 = buffers.remove(o); if (b2 != null) { AL10.alDeleteBuffers(b2); AL10.alGetError(); } }
+        }
+        return i;
     }
     void play(String n, float v, float pitch) {
         if (fx <= 0 || !up()) return;

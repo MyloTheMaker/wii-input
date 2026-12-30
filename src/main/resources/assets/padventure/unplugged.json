@@ -17,7 +17,8 @@
     { "id": "hut", "kind": "hut", "x": 9, "y": 11, "name": "Prize hut" },
     { "id": "badge", "kind": "badge", "x": 9, "y": 15, "level": "trial_float", "prize": "badge:FLOAT" },
     { "id": "n4", "kind": "level", "x": 20, "y": 11, "level": "treetop" },
-    { "id": "fort", "kind": "fort", "x": 27, "y": 12, "level": "fuse", "before": "fuse", "after": "fused" },
+    { "id": "fort", "kind": "fort", "x": 24, "y": 12, "level": "fuse" },
+    { "id": "boss", "kind": "boss", "x": 29, "y": 12, "level": "fuse_boss", "before": "fuse", "after": "fused" },
     { "id": "bonus", "kind": "level", "x": 20, "y": 5, "level": "bonus" },
     { "id": "warp", "kind": "pipe", "x": 26, "y": 4, "to": "3:warp", "name": "To Static Peaks" },
     { "id": "attic", "kind": "pipe", "x": 5, "y": 11, "to": "8:start", "name": "The Attic", "medals": 80 },
@@ -34,7 +35,8 @@
     { "a": "hut", "b": "badge", "by": "free" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
@@ -50,8 +52,9 @@
     { "id": "n3", "kind": "level", "x": 19, "y": 13, "level": "dunes" },
     { "id": "badge", "kind": "badge", "x": 19, "y": 8, "level": "trial_dash", "prize": "badge:DASH" },
     { "id": "n4", "kind": "level", "x": 25, "y": 13, "level": "tomb" },
-    { "id": "fort", "kind": "fort", "x": 25, "y": 7, "level": "dustfort", "before": "dustfort", "after": "dug" },
-    { "id": "out", "kind": "pipe", "x": 31, "y": 7, "to": "2:start", "name": "To Bubble Reef" }
+    { "id": "fort", "kind": "fort", "x": 25, "y": 7, "level": "dustfort" },
+    { "id": "boss", "kind": "boss", "x": 29, "y": 7, "level": "dustfort_boss", "before": "dustfort", "after": "dug" },
+    { "id": "out", "kind": "pipe", "x": 33, "y": 7, "to": "2:start", "name": "To Bubble Reef" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -62,13 +65,14 @@
     { "a": "n3", "b": "badge", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
    "name": "Bubble Reef",
    "theme": "deep",
-   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~,......,~~~,...,.~~~~~~~~~~~~~~~~~", "~,........,~.,,..**.~~~~~~~,....,~~~", "~,......,..,........,~~~~~,,..*..,~~", "~,..............*....~~~~~..,...,,~~", "~~..*.....,.......,.*~~~~~,,......~~", "~~,,....,,~...,.....,~~~~,...*.,..,~", "~~~~,.,,~,~,,.....,.~~~~~*......*,,~", "~~~~~~~~~,~~~,.,..,~~~~~~,.,..*...,~", "~~~~~,...,,~~~~~~~,,...,,,,.......~~", "~~~,......,*,~~~~,.,......,,.....~~~", "~~,...,,.....,~~,*..*......,,,,,~~~~", "~~..*.,.......~~,..,*.,.....~~,~~~~~", "~~.*..........,,,...........,,,~~~~~", "~~,...,.,....,~~,.,*.,.....,~~~~~~~~", "~~~,.....,..,~~~~,........,~~~~~~~~~", "~~~~~,..,,,~~~~~~~~,..,,,~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~,......,~~~,...,.~~~~~~~~~~~~~~~~~", "~,........,~.,,..**.~~~~~~~,....,~~~", "~,......,..,........,~~~~~,,..*..,~~", "~,..............*....~~~~~..,...,,~~", "~~..*.....,.......,.*~~~~~,,......~~", "~~,,....,,~...,.....,~~~~,...*.,..,~", "~~~~,.,,~,~,,.....,.~~~~~*......*,,~", "~~~~~~~~~,~~~,.,..,~~~~~~,.,..*...,~", "~~~~~,...,,~~~~~~~,,...,,,,.......~~", "~~~,......,*,~~~~,.,......,,.....~~~", "~~,...,,.....,~~,*..*......,,,,,~~~~", "~~..*.,.......~~,..,*.,.....,,,,~~~~", "~~.*..........,,,...........~~~~~~~~", "~~,...,.,....,~~,.,*.,.....,~~~~~~~~", "~~~,.....,..,~~~~,........,~~~~~~~~~", "~~~~~,..,,,~~~~~~~~,..,,,~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
    "places": [
     { "id": "start", "kind": "pipe", "x": 4, "y": 5, "to": "1:out", "name": "To Dustdrive Desert" },
     { "id": "n1", "kind": "level", "x": 8, "y": 5, "level": "deep", "before": "reef" },
@@ -77,7 +81,8 @@
     { "id": "n3", "kind": "level", "x": 9, "y": 14, "level": "docks" },
     { "id": "badge", "kind": "badge", "x": 5, "y": 14, "level": "trial_guard", "prize": "badge:GUARD" },
     { "id": "n4", "kind": "level", "x": 22, "y": 14, "level": "wreck" },
-    { "id": "fort", "kind": "fort", "x": 30, "y": 10, "level": "drain", "before": "drain", "after": "drained" },
+    { "id": "fort", "kind": "fort", "x": 27, "y": 13, "level": "drain" },
+    { "id": "boss", "kind": "boss", "x": 31, "y": 10, "level": "drain_boss", "before": "drain", "after": "drained" },
     { "id": "out", "kind": "pipe", "x": 31, "y": 5, "to": "3:start", "name": "To Static Peaks" }
    ],
    "paths": [
@@ -88,13 +93,14 @@
     { "a": "n3", "b": "badge", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
    "name": "Static Peaks",
    "theme": "snow",
-   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~ooooooooooo~~~~~~~~~~~~", "~~~~~~~~~oooooooo*^oooooo~~~~~~~~~~~", "~~~~~~~~oooooooooooooooo^o~~~~~~~~~~", "~~~~~~o*ooooooooooooooooo^ooo~~~~~~~", "~~~oooooooooooooo^*o^oo*ooooooo~~~~~", "~~ooooooooooooo^oo^o^ooo*ooooo*o~~~~", "~~ooooooooooooooooo*o*oooooooooo~~~~", "~~ooo^oo^*ooo^^ooooooooooooooo^o~~~~", "~~oooooooooooooo^oooooooooooo*oo~~~~", "~oooooooo^oo*oooooooooooo^oooooo~~~~", "~oo^ooooooooooooooooooo*ooooooooo~~~", "~oooooooooooooooooo^ooooo^oooooo~~~~", "~~oooooooo*^ooo^oooooooooooooooo~~~~", "~~~~ooooooooo*ooooo^ooooooooooo~~~~~", "~~~~~~ooo*oo*o^ooooooooooooo~~~~~~~~", "~~~~~~~oo*oo*^*oooooooo*ooo~~~~~~~~~", "~~~~~~~~oo^o*ooo^oooo**ooo~~~~~~~~~~", "~~~~~~~~~~oo~oooo^oooooo~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~ooooooooooo~~~~~~~~~~~~", "~~~~~~~~~oooooooo*^oooooo~~~~~~~~~~~", "~~~~~~~~oooooooooooooooo^o~~~~~~~~~~", "~~~~~~o*ooooooooooooooooo^ooo~~~~~~~", "~~~oooooooooooooo^*o^oooooooooo~~~~~", "~~ooooooooooooo^oo^o^ooo*ooooo*o~~~~", "~~ooooooooooooooooo*o*oo*ooooooo~~~~", "~~ooo^oo^*ooo^^ooooooooooooooo^o~~~~", "~~oooooooooooooo^oooooooooooo*oo~~~~", "~oooooooo^oo*oooooooooooo^oooooo~~~~", "~oo^ooooooooooooooooooo*ooooooooo~~~", "~oooooooooooooooooo^ooooo^oooooo~~~~", "~~oooooooo*^ooo^oooooooooooooooo~~~~", "~~~~ooooooooo*ooooo^ooooooooooo~~~~~", "~~~~~~ooo*oo*o^ooooooooooooo~~~~~~~~", "~~~~~~~oo*oo*^*oooooooo*ooo~~~~~~~~~", "~~~~~~~~oo^o*ooo^oooo**ooo~~~~~~~~~~", "~~~~~~~~~~oo~oooo^oooooo~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
    "places": [
     { "id": "start", "kind": "pipe", "x": 5, "y": 5, "to": "2:out", "name": "To Bubble Reef" },
     { "id": "n1", "kind": "level", "x": 10, "y": 5, "level": "frost", "before": "frost" },
@@ -104,8 +110,9 @@
     { "id": "n3", "kind": "level", "x": 17, "y": 13, "level": "icicles" },
     { "id": "rush", "kind": "rush", "x": 17, "y": 9, "level": "rush2", "prize": "trail:2" },
     { "id": "n4", "kind": "level", "x": 24, "y": 13, "level": "lifts" },
-    { "id": "fort", "kind": "fort", "x": 27, "y": 7, "level": "icefort", "before": "icefort", "after": "thawed" },
-    { "id": "out", "kind": "pipe", "x": 22, "y": 6, "to": "4:start", "name": "To Copper Caverns" }
+    { "id": "fort", "kind": "fort", "x": 27, "y": 9, "level": "icefort" },
+    { "id": "boss", "kind": "boss", "x": 27, "y": 5, "level": "icefort_boss", "before": "icefort", "after": "thawed" },
+    { "id": "out", "kind": "pipe", "x": 21, "y": 5, "to": "4:start", "name": "To Copper Caverns" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -116,13 +123,14 @@
     { "a": "n3", "b": "rush", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
    "name": "Copper Caverns",
    "theme": "cave",
-   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~..~~~~~~~~~~~~~...~~~~~~~~~~", "~~~~........~~~~~~~~~.........~~~~~~", "~~~......#..~~~~~~~..#...#..#...~~~~", "~~~.......#..~~~~..............#.~~~", "~~.........#..~~..#.........#....~~~", "~............#...............#....~~", "~........#..............#...#....#.~", "~..........###....##...#...........~", "~........#......#.....#.........#..~", "~...........#......................~", "~.........#........#........##..#..~", "~......#...#......#..........#.#.#.~", "~..#.............................#~~", "~~............~~.............#.#.~~~", "~~~........#.~~~~............##..~~~", "~~~.........~~~~~~~.....#.......~~~~", "~~~~........~~~~~~~~~.........~~~~~~", "~~~~~~~~..~~~~~~~~~~~~~...~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~..~~~~~~~~~~~~~...~~~~~~~~~~", "~~~~........~~~~~~~~~.........~~~~~~", "~~~......#..~~~~~~~..#...#..#...~~~~", "~~~.......#..~~~~..............#.~~~", "~~.........#..~~..#.........#....~~~", "~............#.......#...#...#....~~", "~........#..............#...#....#.~", "~..........###....##...#...........~", "~........#......#.....#.........#..~", "~...........#......................~", "~.........#........#........##..#..~", "~......#...#......#..........#.#.#.~", "~..#.............................#~~", "~~............~~.............#.#.~~~", "~~~........#.~~~~............##..~~~", "~~~.........~~~~~~~.....#.......~~~~", "~~~~........~~~~~~~~~.........~~~~~~", "~~~~~~~~..~~~~~~~~~~~~~...~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
    "places": [
     { "id": "start", "kind": "pipe", "x": 4, "y": 7, "to": "3:out", "name": "To Static Peaks" },
     { "id": "n1", "kind": "level", "x": 8, "y": 7, "level": "crystal", "before": "caves" },
@@ -132,8 +140,9 @@
     { "id": "n3", "kind": "level", "x": 20, "y": 13, "level": "boom" },
     { "id": "n4", "kind": "level", "x": 26, "y": 13, "level": "dark", "before": "dark" },
     { "id": "hut", "kind": "hut", "x": 30, "y": 13, "name": "Prize hut" },
-    { "id": "fort", "kind": "fort", "x": 26, "y": 6, "level": "gearfort", "before": "gearfort", "after": "ungeared" },
-    { "id": "out", "kind": "pipe", "x": 19, "y": 6, "to": "5:start", "name": "To Midnight Gardens" }
+    { "id": "fort", "kind": "fort", "x": 26, "y": 9, "level": "gearfort" },
+    { "id": "boss", "kind": "boss", "x": 26, "y": 5, "level": "gearfort_boss", "before": "gearfort", "after": "ungeared" },
+    { "id": "out", "kind": "pipe", "x": 19, "y": 5, "to": "5:start", "name": "To Midnight Gardens" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -144,13 +153,14 @@
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "hut", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
    "name": "Midnight Gardens",
    "theme": "night",
-   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~...........~~~~~~~~~~~~~~~", "~~~~~~~~~........*^.......~~~~~~~~~~", "~~~~~~~~........*.^...^..*.~~~~~~~~~", "~~~~~~..........*.^..*.*....~~~~~~~~", "~~~....*............*^........~~~~~~", "~~.*....*.**......**.........*..~~~~", "~~..*...*.*..^...^*.^...*....*...~~~", "~~....*....*..^.*..*..*.......^..~~~", "~~..*....*...*......^............~~~", "~~...*...^^*....................~~~~", "~~.^.....^*............*...*.....~~~", "~~...*..^.*^..........^....*.....~~~", "~~..*^..*...*.....^.*^^.......*.~~~~", "~~~.....*.............^.**.*...~~~~~", "~~~~~....*.....................~~~~~", "~~~~~~~~..^........*....*..~~~~~~~~~", "~~~~~~~~~.*.^.***.*.......~~~~~~~~~~", "~~~~~~~~~~...........~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~...........~~~~~~~~~~~~~~~", "~~~~~~~~~........*^.......~~~~~~~~~~", "~~~~~~~~........*.^...^..*.~~~~~~~~~", "~~~~~~..........*.^..*.*....~~~~~~~~", "~~~....*......................~~~~~~", "~~.*....*.**......**.........*..~~~~", "~~..*...*.*..^...^*.^...*....*...~~~", "~~....*....*..^.*..*..*.......^..~~~", "~~..*....*...*......^............~~~", "~~...*...^^*....................~~~~", "~~.^.....^*............*...*.....~~~", "~~...*..^.*^..........^....*.....~~~", "~~..*^..*...*.....^.*^^.......*.~~~~", "~~~.....*.............^.**.*...~~~~~", "~~~~~....*.....................~~~~~", "~~~~~~~~..^........*....*..~~~~~~~~~", "~~~~~~~~~.*.^.***.*.......~~~~~~~~~~", "~~~~~~~~~~...........~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
    "places": [
     { "id": "start", "kind": "pipe", "x": 30, "y": 15, "to": "4:out", "name": "To Copper Caverns" },
     { "id": "n1", "kind": "level", "x": 25, "y": 15, "level": "odd", "before": "odd" },
@@ -159,8 +169,9 @@
     { "id": "n3", "kind": "level", "x": 19, "y": 10, "level": "clock" },
     { "id": "rush", "kind": "rush", "x": 25, "y": 10, "level": "rush3", "prize": "hat:6" },
     { "id": "n4", "kind": "level", "x": 12, "y": 10, "level": "mirror" },
-    { "id": "fort", "kind": "fort", "x": 12, "y": 5, "level": "manor", "before": "manor", "after": "lit" },
-    { "id": "out", "kind": "pipe", "x": 19, "y": 4, "to": "6:start", "name": "To Cloud Nine" }
+    { "id": "fort", "kind": "fort", "x": 12, "y": 5, "level": "manor" },
+    { "id": "boss", "kind": "boss", "x": 17, "y": 5, "level": "manor_boss", "before": "manor", "after": "lit" },
+    { "id": "out", "kind": "pipe", "x": 23, "y": 5, "to": "6:start", "name": "To Cloud Nine" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -170,13 +181,14 @@
     { "a": "n3", "b": "rush", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
    "name": "Cloud Nine",
    "theme": "sky",
-   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~........~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~....o...~~......~~~~", "~~~~~~~~~~~~~~~~o.......~........~~~", "~~~~~~~~~~~...........o...........~~", "~~~~~~~~~~o.....o....~~...........~~", "~~~~~~~~~....o..o..~~~~.......o....~", "~~~~~~~~~..........~~~~........o...~", "~~~~~~~~~..............~.........o~~", "~~~~~.~~~..........~~~.~........o.~~", "~~.o......................oo.....~~~", "~..................o............~~~~", "~.......o..~~.~~~..........~~.~~~~~~", "~.............~~~........o....~~~~~~", "~~......o..~~~~~~..........~~~~~~~~~", "~~.....o..~~~~~~~~........~~~~~~~~~~", "~~~~...~~~~~~~~~~~~~~~..~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~....~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~........~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~....o...~~......~~~~", "~~~~~~~~~~~~~~~~o................~~~", "~~~~~~~~~~~...........o~..........~~", "~~~~~~~~~~o.....o....~~...........~~", "~~~~~~~~~....o..o..~~~~.......o....~", "~~~~~~~~~..........~~~~........o...~", "~~~~~~~~~..............~.........o~~", "~~~~~.~~~..........~~~.~........o.~~", "~~.o......................oo.....~~~", "~..................o............~~~~", "~.......o..~~.~~~..........~~.~~~~~~", "~.............~~~........o....~~~~~~", "~~......o..~~~~~~..........~~~~~~~~~", "~~.....o..~~~~~~~~........~~~~~~~~~~", "~~~~...~~~~~~~~~~~~~~~..~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
    "places": [
     { "id": "start", "kind": "pipe", "x": 4, "y": 14, "to": "5:out", "name": "To Midnight Gardens" },
     { "id": "n1", "kind": "level", "x": 8, "y": 14, "level": "cloud", "before": "sky" },
@@ -185,8 +197,9 @@
     { "id": "n3", "kind": "level", "x": 22, "y": 14, "level": "storm" },
     { "id": "shop", "kind": "shop", "x": 25, "y": 16, "name": "Medal shop" },
     { "id": "n4", "kind": "level", "x": 29, "y": 10, "level": "cannons" },
-    { "id": "fort", "kind": "fort", "x": 30, "y": 5, "level": "windfort", "before": "windfort", "after": "calm" },
-    { "id": "out", "kind": "pipe", "x": 20, "y": 4, "to": "7:start", "name": "To the Motherboard" }
+    { "id": "fort", "kind": "fort", "x": 30, "y": 5, "level": "windfort" },
+    { "id": "boss", "kind": "boss", "x": 24, "y": 4, "level": "windfort_boss", "before": "windfort", "after": "calm" },
+    { "id": "out", "kind": "pipe", "x": 18, "y": 4, "to": "7:start", "name": "To the Motherboard" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -196,7 +209,8 @@
     { "a": "n3", "b": "shop", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
     { "a": "n4", "b": "fort", "by": "normal" },
-    { "a": "fort", "b": "out", "by": "normal" }
+    { "a": "fort", "b": "boss", "by": "normal" },
+    { "a": "boss", "b": "out", "by": "normal" }
    ]
   },
   {
@@ -212,7 +226,8 @@
     { "id": "rush", "kind": "rush", "x": 27, "y": 15, "level": "rush4", "prize": "trail:5" },
     { "id": "hut", "kind": "hut", "x": 28, "y": 11, "name": "Prize hut" },
     { "id": "n4", "kind": "level", "x": 22, "y": 9, "level": "gauntlet" },
-    { "id": "fort", "kind": "fort", "x": 17, "y": 5, "level": "outlet", "before": "outlet", "after": "ending" }
+    { "id": "fort", "kind": "fort", "x": 17, "y": 5, "level": "outlet" },
+    { "id": "boss", "kind": "boss", "x": 10, "y": 5, "level": "outlet_boss", "before": "outlet", "after": "ending" }
    ],
    "paths": [
     { "a": "start", "b": "n1", "by": "free" },
@@ -222,7 +237,8 @@
     { "a": "n3", "b": "rush", "by": "normal" },
     { "a": "rush", "b": "hut", "by": "normal" },
     { "a": "n3", "b": "n4", "by": "normal" },
-    { "a": "n4", "b": "fort", "by": "normal" }
+    { "a": "n4", "b": "fort", "by": "normal" },
+    { "a": "fort", "b": "boss", "by": "normal" }
    ]
   },
   {
@@ -1168,8 +1184,8 @@
       { "type": "check", "x": 78.5, "y": 18 },
       { "type": "medal", "x": 89, "y": 22, "n": "2" },
       { "type": "spiker", "x": 98, "y": 18 },
-      { "type": "pipe", "x": 106, "y": 20, "color": "gold", "dir": "up", "id": "s", "len": "2", "to": "2:s" },
-      { "type": "door", "x": 114.5, "y": 18, "id": "b", "to": "1:b" },
+      { "type": "pipe", "x": 106, "y": 20, "color": "gold", "dir": "up", "id": "s", "len": "2", "to": "1:s" },
+      { "type": "door", "x": 114.5, "y": 18, "ends": "1", "id": "b" },
       { "type": "bigcrystal", "x": 6, "y": 7, "layer": 1 },
       { "type": "gear", "x": 20, "y": 7, "layer": 1 },
       { "type": "bigcrystal", "x": 34, "y": 7, "layer": 1 },
@@ -1178,21 +1194,6 @@
       { "type": "gear", "x": 76, "y": 7, "layer": 1 },
       { "type": "bigcrystal", "x": 90, "y": 7, "layer": 1 },
       { "type": "gear", "x": 104, "y": 7, "layer": 1 }
-     ]
-    },
-    {
-     "name": "Boss",
-     "theme": "deep",
-     "w": 34,
-     "h": 22,
-     "layers": [
-      [ "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*18 plank*3 water*9 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*10 plank*3 water*17 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*34", "ground*34", "ground*34" ]
-     ],
-     "wet": [ "103+1 134+1 137+1 168+1 171+1 202+1 205+1 236+1 239+1 250+3 270+1 273+1 304+1 307+1 338+1 341+1 372+1 375+1 394+3 406+1 409+1 440+1 443+1 474+1 477+1 508+1 511+1 542+1" ],
-     "inside": [],
-     "things": [
-      { "type": "door", "x": 4.5, "y": 3, "id": "b" },
-      { "type": "clog", "x": 24, "y": 7 }
      ]
     },
     {
@@ -1207,6 +1208,28 @@
      "things": [
       { "type": "pipe", "x": 5, "y": 5, "color": "gold", "dir": "up", "id": "s", "len": "2", "to": "0:s" },
       { "type": "medal", "x": 22, "y": 4, "n": "3" }
+     ]
+    }
+   ]
+  },
+  "drain_boss": {
+   "name": "Captain Clog",
+   "time": 300,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Boss",
+     "theme": "deep",
+     "w": 34,
+     "h": 22,
+     "layers": [
+      [ "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*18 plank*3 water*9 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*10 plank*3 water*17 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*2 water*30 ground*2", "ground*34", "ground*34", "ground*34" ]
+     ],
+     "wet": [ "103+1 134+1 137+1 168+1 171+1 202+1 205+1 236+1 239+1 250+3 270+1 273+1 304+1 307+1 338+1 341+1 372+1 375+1 394+3 406+1 409+1 440+1 443+1 474+1 477+1 508+1 511+1 542+1" ],
+     "inside": [],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 3 },
+      { "type": "clog", "x": 24, "y": 7 }
      ]
     }
    ]
@@ -1294,7 +1317,7 @@
       { "type": "medal", "x": 96, "y": 11, "n": "2" },
       { "type": "tosser", "x": 101.5, "y": 7 },
       { "type": "medal", "x": 116, "y": 1.2, "n": "3" },
-      { "type": "door", "x": 124.5, "y": 4, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 124.5, "y": 4, "ends": "1", "id": "b" },
       { "type": "sign", "x": 121.5, "y": 4, "text": "WET FLOOR. (It isn't.)" },
       { "type": "gear", "x": 6, "y": 6, "layer": 1 },
       { "type": "rock", "x": 18, "y": 6, "layer": 1 },
@@ -1307,18 +1330,27 @@
       { "type": "gear", "x": 102, "y": 6, "layer": 1 },
       { "type": "rock", "x": 114, "y": 6, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "dustfort_boss": {
+   "name": "Dusty Driller",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Boss",
      "theme": "desert",
      "w": 32,
      "h": 20,
      "layers": [
-      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
+      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 prize air*27 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "driller", "x": 20, "y": 4 }
      ]
     }
@@ -1426,7 +1458,7 @@
       { "type": "medal", "x": 110.5, "y": 5, "n": "2" },
       { "type": "wheel", "x": 122.5, "y": 12, "arms": "1", "size": "3", "speed": "-2" },
       { "type": "medal", "x": 117.5, "y": 15, "n": "3" },
-      { "type": "door", "x": 141.5, "y": 7, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 141.5, "y": 7, "ends": "1", "id": "b" },
       { "type": "sign", "x": 137.5, "y": 7, "text": "DANGER: HIGH VOLTAGE. (He's proud of that sign.)" },
       { "type": "gear", "x": 13, "y": 9, "layer": 1 },
       { "type": "gear", "x": 27, "y": 9, "layer": 1 },
@@ -1440,18 +1472,27 @@
       { "type": "gear", "x": 139, "y": 9, "layer": 1 },
       { "type": "gear", "x": 153, "y": 9, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "fuse_boss": {
+   "name": "Surge",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "The fuse box",
      "theme": "castle",
      "w": 30,
      "h": 18,
      "layers": [
-      [ "ground*30", "ground*30", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*6 torch air*12 torch air*6 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*8 plank*3 air*4 plank*3 air*8 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*30", "ground*30", "ground*30", "ground*30" ]
+      [ "ground*30", "ground*30", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*6 torch air*12 torch air*6 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*8 plank*3 air*4 plank*3 air*8 ground*2", "ground*2 prize air*25 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*30", "ground*30", "ground*30", "ground*30" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "surge", "x": 21, "y": 4 }
      ]
     }
@@ -1552,7 +1593,7 @@
       { "type": "tosser", "x": 100, "y": 14 },
       { "type": "roly", "x": 108, "y": 10 },
       { "type": "medal", "x": 104, "y": 19, "n": "3" },
-      { "type": "door", "x": 122.5, "y": 10, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 122.5, "y": 10, "ends": "1", "id": "b" },
       { "type": "sign", "x": 117.5, "y": 10, "text": "Do not feed the Fizzlers after midnight." },
       { "type": "gear", "x": 6, "y": 8, "layer": 1 },
       { "type": "gear", "x": 16, "y": 8, "layer": 1 },
@@ -1567,18 +1608,27 @@
       { "type": "gear", "x": 106, "y": 8, "layer": 1 },
       { "type": "gear", "x": 116, "y": 8, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "gearfort_boss": {
+   "name": "Gearhead",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Boss",
      "theme": "cave",
      "w": 32,
      "h": 20,
      "layers": [
-      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
+      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 prize air*27 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "gearhead", "x": 20, "y": 4 }
      ]
     }
@@ -1679,7 +1729,7 @@
       { "type": "saw", "x": 66, "y": 4, "points": "0,0;8,0" },
       { "type": "wheel", "x": 100.5, "y": 17, "arms": "2", "size": "3" },
       { "type": "medal", "x": 108, "y": 14, "n": "3" },
-      { "type": "door", "x": 122.5, "y": 6, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 122.5, "y": 6, "ends": "1", "id": "b" },
       { "type": "sign", "x": 118.5, "y": 6, "text": "Please close the door. You weren't born in a cinema." },
       { "type": "gear", "x": 6, "y": 6, "layer": 1 },
       { "type": "bigcrystal", "x": 20, "y": 6, "layer": 1 },
@@ -1691,18 +1741,27 @@
       { "type": "bigcrystal", "x": 104, "y": 6, "layer": 1 },
       { "type": "gear", "x": 118, "y": 6, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "icefort_boss": {
+   "name": "Frostbyte",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Boss",
      "theme": "snow",
      "w": 32,
      "h": 20,
      "layers": [
-      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
+      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 prize air*27 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "frostbyte", "x": 20, "y": 4 }
      ]
     }
@@ -1913,7 +1972,7 @@
       { "type": "wheel", "x": 88.5, "y": 14, "arms": "1", "size": "4" },
       { "type": "key", "x": 97.5, "y": 14 },
       { "type": "medal", "x": 107, "y": 14, "n": "3" },
-      { "type": "door", "x": 114.5, "y": 6, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 114.5, "y": 6, "ends": "1", "id": "b" },
       { "type": "sign", "x": 110.5, "y": 6, "text": "Madame receives nobody. Madame means it." },
       { "type": "lamp", "x": 6, "y": 7, "layer": 1 },
       { "type": "tv", "x": 19, "y": 7, "layer": 1 },
@@ -1925,18 +1984,27 @@
       { "type": "tv", "x": 97, "y": 7, "layer": 1 },
       { "type": "lamp", "x": 110, "y": 7, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "manor_boss": {
+   "name": "Madame Blackout",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Boss",
      "theme": "night",
      "w": 32,
      "h": 20,
      "layers": [
-      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
+      [ "ground*32", "ground*32", "ground*32", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*2 torch air*22 torch air*2 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*5 plank*3 air*12 plank*3 air*5 ground*2", "ground*2 prize air*27 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*2 air*28 ground*2", "ground*32", "ground*32", "ground*32", "ground*32" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "blackout", "x": 20, "y": 4 }
      ]
     }
@@ -2222,22 +2290,31 @@
       { "type": "medal", "x": 62, "y": 5, "n": "2" },
       { "type": "saw", "x": 90, "y": 4, "points": "0,0;9,0", "speed": ".08" },
       { "type": "medal", "x": 92.5, "y": 14, "n": "3" },
-      { "type": "door", "x": 110.5, "y": 4, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 110.5, "y": 4, "ends": "1", "id": "b" },
       { "type": "sign", "x": 105.5, "y": 4, "text": "Last door. He heard you coming." }
      ]
-    },
+    }
+   ]
+  },
+  "outlet_boss": {
+   "name": "Lord Unplug",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Outlet",
      "theme": "castle",
      "w": 34,
      "h": 22,
      "layers": [
-      [ "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*4 torch air*20 torch air*4 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*5 plank*3 air*14 plank*3 air*5 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*34", "ground*34", "ground*34", "ground*34" ],
+      [ "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*4 torch air*20 torch air*4 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*5 plank*3 air*14 plank*3 air*5 ground*2", "ground*2 prize air*29 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*34", "ground*34", "ground*34", "ground*34" ],
       [ "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "unplug", "x": 23, "y": 4 },
       { "type": "zone", "x": 2, "y": 4, "h": "10", "kind": "talk", "text": "unplug: You again! Do you know how LONG it took me to pull all those cords?|unplug: No more games. For anybody. Ever.|dot: You could've just asked for a turn...|unplug: ...|unplug: TOO LATE!", "w": "10" },
       { "type": "gear", "x": 9, "y": 10, "layer": 1 },
@@ -3058,7 +3135,7 @@
       { "type": "medal", "x": 90, "y": 18, "n": "3" },
       { "type": "roly", "x": 104, "y": 14 },
       { "type": "blaster", "x": 110.5, "y": 14 },
-      { "type": "door", "x": 120.5, "y": 14, "id": "b", "to": "1:b" },
+      { "type": "door", "x": 120.5, "y": 14, "ends": "1", "id": "b" },
       { "type": "sign", "x": 115.5, "y": 14, "text": "Forecast: him, with a chance of more him." },
       { "type": "gear", "x": 6, "y": 8, "layer": 1 },
       { "type": "gear", "x": 19, "y": 8, "layer": 1 },
@@ -3071,18 +3148,27 @@
       { "type": "gear", "x": 110, "y": 8, "layer": 1 },
       { "type": "gear", "x": 123, "y": 8, "layer": 1 }
      ]
-    },
+    }
+   ]
+  },
+  "windfort_boss": {
+   "name": "Major Gust",
+   "time": 300,
+   "blocks": [],
+   "areas": [
     {
      "name": "Boss",
      "theme": "sky",
      "w": 34,
      "h": 22,
      "layers": [
-      [ "ground*34", "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*4 plank*3 air*16 plank*3 air*4 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*34", "ground*34", "ground*34", "ground*34" ]
+      [ "ground*34", "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*4 plank*3 air*16 plank*3 air*4 ground*2", "ground*2 prize air*29 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*34", "ground*34", "ground*34", "ground*34" ]
      ],
-     "inside": [],
+     "inside": [
+      [ 0, 2, 7, "heart" ]
+     ],
      "things": [
-      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "start", "x": 4.5, "y": 4 },
       { "type": "gust", "x": 17, "y": 4 }
      ]
     }

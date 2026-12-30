@@ -27,13 +27,14 @@ public class PlayView extends View {
     private Sim.Back back; private int kept;
     @Override public void shown() { if (sim == null) start(); paused = false; }
     private void start() {
+        who.app.art(who.adv); if (Art.now != null) Art.now.ready(level);
         sim = who.start(level, back); bits.clear(); over = -1;
         // medals from before the checkpoint stay
         sim.medals = kept; if (kept != 0) for (Ent e : sim.ents()) if (e.type.equals("medal") && (kept >> e.from.whole("n") - 1 & 1) != 0) e.gone = true;
         coins = sim.coins; score = sim.score;
     }
     @Override protected boolean menus() { return paused || sim != null && sim.done != null && sim.doneT > 150; }
-    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return sim.boss.type; String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
+    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return sim.boss.type; if (Stage.skinned(sim.here()) && Art.now.sings(sim.here().skin.song)) { String n = sim.here().skin.song; return "own:" + Art.round + ":" + (level.time > 0 && sim.clock < 100 && Art.now.sings(n + "_F") ? n + "_F" : n); } String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
     @Override public void back() { if (sim.done != null) return; if (paused) { paused = false; app.sound("back"); } else pause(); }
     protected void pause() { if (sim.done == null && !sim.lost) { paused = true; app.ui.focus = "go"; app.sound("pause"); } }
     @Override public boolean key(int k, int mods) { if (k == -1) return !paused; if (k == 256) { back(); return true; } return paused; }
@@ -182,14 +183,14 @@ public class PlayView extends View {
     }
     private void done(Gfx g, float a) {
         float t = sim.doneT + a; if (t < 40) return;
-        big(g, level.rush > 0 ? sim.coinsGot >= level.rush ? "RICH!" : "TIME'S UP!" : sim.height < 0 ? "PLUGGED IN!" : "ALL CLEAR!", g.h() * .24f - Math.max(0, 60 - (t - 40) * 4), 3, t, new int[]{Ui.CORAL, Ui.SUN, Ui.MINT, Ui.SKY, Ui.GRAPE});
+        big(g, level.rush > 0 ? sim.coinsGot >= level.rush ? "RICH!" : "TIME'S UP!" : sim.height == -2 ? "CASTLE CLEARED!" : sim.height < 0 ? "PLUGGED IN!" : "ALL CLEAR!", g.h() * .24f - Math.max(0, 60 - (t - 40) * 4), 3, t, new int[]{Ui.CORAL, Ui.SUN, Ui.MINT, Ui.SKY, Ui.GRAPE});
         if (t < 80) return;
         float w = 190, x = g.w() / 2f - w / 2, y = g.h() * .42f; app.ui.panel(x, y, w, 78, sim.done.equals("secret") ? Ui.CORAL : Ui.MINT);
         g.text(sim.done.equals("secret") ? "Secret way out!" : level.name, x + 10, y + 9, sim.done.equals("secret") ? Ui.CORAL : Ui.CREAM, 1, false);
         Mesh m = app.hud.clear();
         for (int i = 0; i < 3; i++) if (t > 90 + i * 14) { boolean got = ((sim.medals | hadMedals) >> i & 1) != 0; float k = Math.min(1, (t - 90 - i * 14) / 10); m.push().move(x + w - 58 + i * 20, -(y + 13), 0).ry((1 - k) * 6); m.thick("medal", 0, 0, 0, 17 * (2 - k), 2.4f, got ? -1 : 0xFF2A3566); m.pop(); }
         g.mesh(m, flat(g).matrix());
-        String[] n = {level.rush > 0 ? "Coins for the prize" : sim.height >= 0 ? "Beacon height" : "Boss beaten", "Coins found", "Knocked over", "Score"}, v = {sim.height >= 8 ? "Top! +1 life" : sim.height >= 0 ? String.valueOf(500 * (sim.height + 1)) : level.rush > 0 ? String.valueOf(level.rush) : "Yes!", String.valueOf(sim.coinsGot), String.valueOf(sim.beaten), String.valueOf(sim.score)};
+        String[] n = {level.rush > 0 ? "Coins for the prize" : sim.height >= 0 ? "Beacon height" : sim.height == -2 ? "Next up" : "Boss beaten", "Coins found", "Knocked over", "Score"}, v = {sim.height >= 8 ? "Top! +1 life" : sim.height >= 0 ? String.valueOf(500 * (sim.height + 1)) : level.rush > 0 ? String.valueOf(level.rush) : sim.height == -2 ? "The boss!" : "Yes!", String.valueOf(sim.coinsGot), String.valueOf(sim.beaten), String.valueOf(sim.score)};
         for (int i = 0; i < n.length; i++) if (t > 96 + i * 10) { g.text(n[i], x + 10, y + 26 + i * 12, Ui.SOFT, 1, false); g.text(v[i], x + w - 10 - g.width(v[i]), y + 26 + i * 12, Ui.CREAM, 1, false); }
         if (t > 170 && (int) (t / 20) % 2 == 0) g.mid(app.pads.prompt(9), g.w() / 2f, y + 84, Ui.SUN);
     }

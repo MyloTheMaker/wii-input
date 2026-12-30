@@ -2,6 +2,7 @@ package dev.padventure.view;
 
 import dev.padventure.game.Area;
 import dev.padventure.game.Ent;
+import dev.padventure.game.Foe;
 import dev.padventure.game.Gadget;
 import dev.padventure.game.Player;
 import dev.padventure.game.Sim;
@@ -107,6 +108,8 @@ public final class Stage {
             case WATER -> { boolean top = !water(l, x, y + 1) && !tile(l, x, y + 1).solid; float h0 = top ? .82f + .06f * (float) Math.sin(t * .05f + x * .8f) : 1, h1 = top ? .82f + .06f * (float) Math.sin(t * .05f + (x + 1) * .8f) : 1; float[] f = Sheet.at("water" + (int) (t / 14) % 4); int q = 0xE0FFFFFF; m.quad(0, 0, .9f, 1, 0, .9f, 1, h1, .9f, 0, h0, .9f, f[0], f[1], f[2], f[3], q); if (top) { float[] w = Sheet.at("white"); m.quad(0, h0, .9f, 1, h1, .9f, 1, h1, -.9f, 0, h0, -.9f, w[0], w[1], w[2], w[3], 0x9080D0FF); m.quad(0, h0 - .07f, .92f, 1, h1 - .07f, .92f, 1, h1, .92f, 0, h0, .92f, w[0], w[1], w[2], w[3], 0xB0FFFFFF); } }
             case SAND -> { boolean top = tile(l, x, y + 1) != Tile.SAND; m.box(0, 0, -.8f, 1, top ? .85f + .03f * (float) Math.sin(t * .06f + x) : 1, .8f, "sand", Mesh.shade(c, .95f)); }
             case VINE -> m.flat("vine", .5f, 0, 0, 1, 1, c);
+            case NET -> { m.flat("net", .5f, 0, -.3f, 1, 1, c); if (tile(l, x, y + 1) != Tile.NET) m.box(0, .9f, -.4f, 1, 1, -.2f, "metal", c); }
+            case HALF -> m.box(0, 0, -.7f, 1, .5f, .7f, "slab_half", c);
             case COIN -> { m.push().move(.5f, .5f, 0).ry(t * .06f + (editing ? 0 : 0)); Models.coin(m, c); m.pop(); }
             case HIDDEN -> { if (editing) m.box(.02f, .02f, -.48f, .98f, .98f, .48f, "hidden", 0xC0FFFFFF); }
             case RED, BLUE -> { boolean solid = (k == Tile.RED) == (sim == null ? on : sim.on); String n = k == Tile.RED ? "red" : "blue"; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, c); else m.box(.02f, .02f, -.46f, .98f, .98f, .46f, n + "_off", 0xB0FFFFFF); }
@@ -118,7 +121,7 @@ public final class Stage {
             case SLIME -> { m.box(0, 0, -.5f, 1, 1, .5f, "slime", 0xE0FFFFFF); m.cube(.5f, .5f, 0, .5f, .5f, .5f, "leaf", c); }
             case GRASS, BUSH, CRYSTAL, CABLE -> { float w = k == Tile.BUSH ? 1.5f : 1.05f; String n = k.id(); int q = k == Tile.GRASS || k == Tile.BUSH ? Mesh.mul(c, leafy()) : c; m.flat(n, .5f, -.03f, .55f, w, w, q); m.flat(n, .5f, -.03f, -.45f, w, w, Mesh.shade(q, .84f)); }
             case FLOWER, TORCH, FENCE, SCREEN -> { m.flat(k.id(), .5f, k == Tile.SCREEN ? 0 : -.02f, k == Tile.TORCH ? .3f : .5f, 1, 1, c); if (k == Tile.TORCH) m.flat("halo", .5f, -.7f, .35f, 2.6f, 2.6f, Mesh.fade(0xFFFFB84A, .42f + .08f * (float) Math.sin(t * .3f + x))); }
-            default -> { String n = k.id(); if (Sheet.has(n)) m.box(0, 0, -.5f, 1, 1, .5f, n, c); }
+            default -> { String n = k == Tile.ICE ? "ice_block" : k.id(); if (Sheet.has(n)) m.box(0, 0, -.5f, 1, 1, .5f, n, c); }
         }
     }
     private int leafy() { return switch (theme) { case "desert" -> 0xFFFFE08A; case "snow" -> 0xFFE8F8FF; case "night" -> 0xFF8FC8E8; case "deep" -> 0xFF8FFFE8; case "castle" -> 0xFFC8A8D8; case "volcano" -> 0xFFFF9A6A; case "neon" -> 0xFF7FF0FF; default -> -1; }; }
@@ -159,10 +162,49 @@ public final class Stage {
         m.pop();
     }
 
+    // ---------------------------------------------------------------- levels that brought their own pictures
+    public static boolean skinned(Area a) { return a.skin != null && Art.now != null; }
+    /** One of the level's own squares, with its bottom left corner there. False while there's no picture for it. */
+    boolean square(int k, float x, float y, float z, int c) { int t = Art.now.square(a.skin, k, this.t); if (t == 0) return false; float[] f = Art.now.uv(); m.tex(t).quad(x, y, z, x + 1, y, z, x + 1, y + 1, z, x, y + 1, z, f[0], f[1], f[2], f[3], Mesh.fade(c, .97f)); m.tex(0); return true; }
+    private static int common(Tile k) { return switch (k) { case PRIZE -> 0x31; case BRICK, CRACKED -> 0x30; case USED -> 0x32; case COIN -> 0x1E; case STONE -> 0x34; case WOOD -> 0x33; case DONUT -> 0x35; case HARD -> 0x32; default -> 0; }; }
+    /** pic: 0 in front, 1 the middle, 2 behind */
+    void squares(int pic, int x0, int x1, int y0, int y1, float z, int c) {
+        int[] p = a.skin.pic[pic]; for (int y = Math.max(0, y0); y <= Math.min(a.h - 1, y1); y++) for (int x = Math.max(0, x0); x <= Math.min(a.w - 1, x1); x++) {
+            int i = y * a.w + x, k = p[i]; float up = 0;
+            if (pic == 1) {
+                int was = a.tiles[0][i], is = grid.at(0, x, y); Tile n = Tile.of(is); if (sim != null) { for (Sim.Bump b : sim.bumps) if (b.x == x && b.y == y) up = (float) Math.sin(b.t / 14f * Math.PI) * .42f; Integer l = sim.looks.isEmpty() ? null : sim.looks.get(Sim.key(sim.area, x, y)); if (l != null) { square(l, x, y, z, c); continue; } }
+                if (is != was && n != Tile.PIPE && !(n == Tile.WATER && was == 0)) k = common(n); else if (k == 0 && is != 0) k = common(n);
+                if (is != 0 && k == 0 && n != Tile.GROUND && !n.slope && n != Tile.PIPE && n != Tile.WATER && n != Tile.HIDDEN && n != Tile.NET && n != Tile.LAVA) { m.push().move(x, y + up, z); light = c; draw(0, x, y, is, n); m.pop(); continue; }
+            }
+            if (k != 0) square(k, x, y + up, z, c);
+        }
+    }
+    /** water and lava, in front of everything */
+    private void wet(int x0, int x1, int y0, int y1, float z) { m.stage(6).tex(0); float[] w = Sheet.at("white"); for (int x = Math.max(0, x0); x <= Math.min(a.w - 1, x1); x++) for (int y = Math.max(0, y0); y <= Math.min(a.h - 1, y1); y++) { Tile k = tile(0, x, y); boolean lava = k == Tile.LAVA, sand = k == Tile.SAND && a.skin.pic[1][y * a.w + x] == 0; if (!lava && !sand && !water(0, x, y)) continue; boolean top = lava ? tile(0, x, y + 1) != Tile.LAVA : sand ? tile(0, x, y + 1) != Tile.SAND : !water(0, x, y + 1) && !tile(0, x, y + 1).solid; float h0 = top ? .8f + .07f * (float) Math.sin(t * .05f + x * .9f) : 1, h1 = top ? .8f + .07f * (float) Math.sin(t * .05f + (x + 1) * .9f) : 1; int c = lava ? 0xF0E8501C : sand ? 0xE0E0B060 : a.weather.contains("poison") ? 0x90903CC8 : 0x603C8CE8; m.free(new float[]{x, y, z, x + 1, y, z, x + 1, y + h1, z, x, y + h0, z}, new float[]{w[0], w[1], w[0], w[1], w[0], w[1], w[0], w[1]}, same(c)); if (lava) { float[] f = Sheet.at("lava" + (int) (t / 10) % 4); m.quad(x, y, z + .01f, x + 1, y, z + .01f, x + 1, y + h1, z + .01f, x, y + h0, z + .01f, f[0], f[1], f[2], f[3], 0xC0FFFFFF); } if (top) m.quad(x, y + h0 - .1f, z + .02f, x + 1, y + h1 - .1f, z + .02f, x + 1, y + h1, z + .02f, x, y + h0, z + .02f, w[0], w[1], w[2], w[3], lava ? 0xFFFFE060 : 0xB0E8F8FF); } m.stage(0); }
+    private static void back(Gfx g, Sim s, Cam c, float t) {
+        Area a = s.here(); g.fill(0, 0, g.w(), g.h(), 0xFF000000 | (a.skin.back[1].isEmpty() && a.skin.back[0].isEmpty() ? 0x101018 : 0x6890D8)); if (!a.skin.back[1].isEmpty() && Art.now.missing(a.skin.back[1])) { int[] q = sky(a.theme); g.grad(0, 0, g.w(), g.h(), q[0], q[1]); }
+        for (int k = 1; k >= 0; k--) { Art.Back b = Art.now.back(a.skin.back[k]); if (b == null) continue; float[] r = a.skin.roll[k]; float z = Math.max(.25f, r[4]); Cam q = new Cam(); q.deep = 1100; q.wide = c.wide; q.flat = c.flat * 16 / z; if (b.still.mesh.solid.isEmpty() && b.still.mesh.glass.isEmpty()) continue; float base = Math.min(a.h / 2f, s.high()); q.y = ((c.y - base) * r[1] - r[3]) * 16 / z; float x = (c.x * r[0] - r[2]) * 16 / z, half = q.flat * q.wide; int n0 = (int) Math.floor((x - half + b.wide / 2) / b.wide), n1 = (int) Math.floor((x + half + b.wide / 2) / b.wide); for (int n = n0; n <= n1; n++) { q.x = x - n * b.wide; g.still(b.still, q.matrix(), a.dark ? 0xFF787890 : -1); } }
+    }
+    private static void wii(Mesh m, Gfx g, Sim s, Cam c, float a, boolean slim) {
+        float t = s.time + a; Area ar = s.here(); back(g, s, c, t); Stage st = new Stage(m, g, ar, s::at, t, i -> s.level.block(i)); st.sim = s; float hh = c.flat + 1, hw = c.flat * c.wide + 1; int x0 = (int) Math.floor(c.x - hw), x1 = (int) Math.ceil(c.x + hw), y0 = (int) Math.floor(c.y - hh), y1 = (int) Math.ceil(c.y + hh); boolean shadow = s.effect("shadow"); int color = ar.dark ? 0xFFB0B0C0 : -1;
+        m.stage(1); st.squares(2, x0, x1, y0, y1, -20, color); m.stage(2); st.squares(1, x0, x1, y0, y1, 0, color); m.stage(4); st.squares(0, x0, x1, y0, y1, 22, color); m.stage(0);
+        for (Spawn d : ar.things) if (dev.padventure.game.Thing.of(d.type).tab.equals("Scenery") && Math.abs(d.x - c.x) < hw + 8) Skins.scene(m, d, t, color, st);
+        for (Ent e : s.ents()) if (!e.type.equals("zone") && Math.abs(e.x - c.x) < hw + (e.type.equals("hill") || e.type.equals("goal") ? 60 : e.type.equals("chunk") ? 34 : 9) && Math.abs(e.y - c.y) < hh + (e.type.matches("hill|goal|chunk|stomper") ? 40 : 10)) { float z = e.type.matches("platform|box|chunk|jet|stomper|hill|goal|check|door|pipe|gear") ? e.type.equals("chunk") ? -2 : e.type.matches("goal|check|door") ? -4 : 1.5f : e instanceof Foe ? 6 : 4; if (Skins.ent(m, e, a, z, t, color, st)) continue; if (e.type.equals("hill")) { m.push().move(0, 0, -1); st.hill((Gadget) e, c.x - hw, c.x + hw, color); m.pop(); continue; } if (e.type.matches("logic|blocks|scroller|leave|hub")) continue; m.stage(3); Models.ent(m, e, a, e.type.equals("eel") ? z - 9 : z, t, color); m.stage(0).tex(0); }
+        for (Player p : s.players) { float z = p.mode == Player.Mode.WARP ? -9 : 11 + p.slot * 2; if (!Skins.player(m, p, a, z, t, color)) { m.stage(3); Models.player(m, p, a, z, t, slim, color); m.stage(0).tex(0); } }
+        st.wet(x0, x1, y0, y1, 30); weather(m, ar, c, t);
+    }
+    /** what's in the air */
+    private static void weather(Mesh m, Area a, Cam c, float t) {
+        if (a.weather.isEmpty()) return; String w = a.weather; boolean snow = w.contains("snow"), leaf = w.contains("leaves"), rose = w.contains("petals"), dust = w.contains("dust"); if (!snow && !leaf && !rose && !dust) return; m.stage(7).tex(0); float hw = c.flat * c.wide + 1, hh = c.flat + 1;
+        for (int i = 0; i < 60; i++) { float v = .035f + i % 7 * .006f, px = i * 7.31f + (float) Math.sin(t * .02f + i) * 1.2f + t * (dust ? .01f : .018f), py = dust ? i * 3.7f + (float) Math.sin(t * .01f + i) : -t * v + i * 5.3f, x = c.x - hw + (float) Math.floorMod((long) ((px - c.x * .4f) * 100), (long) (hw * 200)) / 100, y = c.y - hh + (float) Math.floorMod((long) ((py - c.y * .4f) * 100), (long) (hh * 200)) / 100, s = snow ? .16f + i % 3 * .05f : .28f; m.push().move(x, y, 34).rz(snow ? 0 : t * .03f + i).flat(snow ? "puff" : dust ? "shine" : "leaf", 0, -s / 2, 0, s, s, snow ? 0xE0FFFFFF : rose ? 0xE0FFB0D0 : dust ? 0xC0FFF0A0 : i % 3 == 0 ? 0xFFE08030 : i % 3 == 1 ? 0xFFD05020 : 0xFFE8B030); m.pop(); }
+        m.stage(0);
+    }
+
     // ---------------------------------------------------------------- all of a game that's running
     public static void look(Cam c, Sim s, float a, float wide) {
         float x = s.oldX + (s.camX - s.oldX) * a, y = s.oldY + (s.camY - s.oldY) * a, l = s.oldZ + (s.camZ - s.oldZ) * a;
         c.wide = wide; c.fov = 40; c.flat = 0; c.yaw = 0;
+        if (skinned(s.here())) { c.flat = s.high(); c.pitch = 0; c.x = x; c.y = y; c.z = 0; c.roll = 0; if (s.shake > 0) { c.x += (float) Math.sin(s.time * 2.1f) * s.shake * .012f; c.y += (float) Math.cos(s.time * 2.7f) * s.shake * .012f; } return; }
         float d = Sim.HIGH / (float) Math.tan(Math.toRadians(20)) + 1;
         c.pitch = -.12f;
         c.x = x; c.y = y + d * .12f; c.z = z(l) + d;
@@ -173,6 +215,7 @@ public final class Stage {
     public static void play(Mesh m, Gfx g, Sim s, Cam c, float a, boolean slim) {
         float t = s.time + a, odd = s.oddT > 0 ? Math.min(1, s.oddT / 60f) : 0;
         Area ar = s.here();
+        if (skinned(ar)) { wii(m, g, s, c, a, slim); return; }
         backdrop(m, g, ar.theme, c.x, c.y, t, odd);
         Stage st = new Stage(m, g, ar, s::at, t, i -> s.level.block(i)); st.sim = s;
         float at = s.oldZ + (s.camZ - s.oldZ) * a;

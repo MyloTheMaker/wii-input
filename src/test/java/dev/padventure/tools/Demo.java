@@ -214,7 +214,7 @@ final class Demo {
         for (Pen p : List.of(press(), copper(), hills(), scenes(), fuse(), bonus(), frost(), deep(), odd(), cloud(), outlet(), Lands.treetop(), Lands.quarry(), Lands.dunes(), Lands.tomb(), Lands.dustfort(), Lands.reef(), Lands.docks(), Lands.wreck(), Lands.drain(), Lands.avalanche(), Lands.icicles(), Lands.lifts(), Lands.icefort(), Lands.crystal(), Lands.carts(), Lands.boom(), Lands.dark(), Lands.gearfort(), Lands.lanterns(), Lands.clock(), Lands.mirror(), Lands.manor(), Lands.updraft(), Lands.storm(), Lands.cannons(), Lands.windfort(), Lands.melt(), Lands.circuit(), Lands.memory(), Lands.gauntlet(), Lands.attic1(), Lands.attic2(), Lands.attic3())) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
         for (Pen p : Lands.trials()) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
         for (Pen p : Story.rushes()) a.levels.put(p.level.id, p.level);
-        Story.toys(LEVELS); Story.build(a);
+        Story.toys(LEVELS); for (Pen p : List.copyOf(LEVELS)) { Pen b = p.split(); if (b != null) { LEVELS.add(b); a.levels.put(b.level.id, b.level); } } Story.build(a);
         for (var w : a.worlds) for (var n : w.nodes) { if (!n.level.isEmpty() && !a.levels.containsKey(n.level)) throw new IllegalStateException("No level " + n.level); if (!n.prize.isEmpty() && dev.padventure.game.Unlock.of(n.prize) == null) throw new IllegalStateException("No prize " + n.prize); if (!n.to.isEmpty()) { String[] c = n.to.split(":"); if (a.worlds.get(Integer.parseInt(c[0])).node(c[1]) == null) throw new IllegalStateException("No place " + n.to); } }
         return a;
     }

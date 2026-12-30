@@ -63,11 +63,12 @@ final class Story {
             hut hut 9 11 | name=Prize hut
             badge badge 9 15 | level=trial_float | prize=badge:FLOAT
             n4 level 20 11 | level=treetop
-            fort fort 27 12 | level=fuse | before=fuse | after=fused
+            fort fort 24 12 | level=fuse
+            boss boss 29 12 | level=fuse_boss | before=fuse | after=fused
             bonus level 20 5 | level=bonus
             warp pipe 26 4 | to=3:warp | name=To Static Peaks
             attic pipe 5 11 | to=8:start | name=The Attic | medals=80
-            out pipe 29 8 | to=1:start | name=To Dustdrive Desert""", "start-n1 start-attic n1>n2 n2>n3 n2!bonus bonus>warp n3>hut hut-badge n3>n4 n4>fort fort>out");
+            out pipe 29 8 | to=1:start | name=To Dustdrive Desert""", "start-n1 start-attic n1>n2 n2>n3 n2!bonus bonus>warp n3>hut hut-badge n3>n4 n4>fort fort>boss boss>out");
         world(a, "Dustdrive Desert", "desert", ",,,#", 9, "10,11,9,7;25,9,10,8", """
             start pipe 4 11 | to=0:out | name=To Button Meadow
             n1 level 8 11 | level=scenes | before=desert
@@ -77,8 +78,9 @@ final class Story {
             n3 level 19 13 | level=dunes
             badge badge 19 8 | level=trial_dash | prize=badge:DASH
             n4 level 25 13 | level=tomb
-            fort fort 25 7 | level=dustfort | before=dustfort | after=dug
-            out pipe 31 7 | to=2:start | name=To Bubble Reef""", "start-n1 n1>shop n1>n2 n2>rush n2>n3 n3>badge n3>n4 n4>fort fort>out");
+            fort fort 25 7 | level=dustfort
+            boss boss 29 7 | level=dustfort_boss | before=dustfort | after=dug
+            out pipe 33 7 | to=2:start | name=To Bubble Reef""", "start-n1 n1>shop n1>n2 n2>rush n2>n3 n3>badge n3>n4 n4>fort fort>boss boss>out");
         world(a, "Bubble Reef", "deep", "..,,*", 13, "6,5,5,3.5;16,6,5,4;8,14,6,4;22,14,6,4;30,8,4.5,5", """
             start pipe 4 5 | to=1:out | name=To Dustdrive Desert
             n1 level 8 5 | level=deep | before=reef
@@ -87,8 +89,9 @@ final class Story {
             n3 level 9 14 | level=docks
             badge badge 5 14 | level=trial_guard | prize=badge:GUARD
             n4 level 22 14 | level=wreck
-            fort fort 30 10 | level=drain | before=drain | after=drained
-            out pipe 31 5 | to=3:start | name=To Static Peaks""", "start-n1 n1>n2 n2>hut n2>n3 n3>badge n3>n4 n4>fort fort>out");
+            fort fort 27 13 | level=drain
+            boss boss 31 10 | level=drain_boss | before=drain | after=drained
+            out pipe 31 5 | to=3:start | name=To Static Peaks""", "start-n1 n1>n2 n2>hut n2>n3 n3>badge n3>n4 n4>fort fort>boss boss>out");
         world(a, "Static Peaks", "snow", "oo*^", 9, "17,10,15,8.5", """
             start pipe 5 5 | to=2:out | name=To Bubble Reef
             n1 level 10 5 | level=frost | before=frost
@@ -98,8 +101,9 @@ final class Story {
             n3 level 17 13 | level=icicles
             rush rush 17 9 | level=rush2 | prize=trail:2
             n4 level 24 13 | level=lifts
-            fort fort 27 7 | level=icefort | before=icefort | after=thawed
-            out pipe 22 6 | to=4:start | name=To Copper Caverns""", "start-n1 n1-warp n1>n2 n2>badge n2>n3 n3>rush n3>n4 n4>fort fort>out");
+            fort fort 27 9 | level=icefort
+            boss boss 27 5 | level=icefort_boss | before=icefort | after=thawed
+            out pipe 21 5 | to=4:start | name=To Copper Caverns""", "start-n1 n1-warp n1>n2 n2>badge n2>n3 n3>rush n3>n4 n4>fort fort>boss boss>out");
         world(a, "Copper Caverns", "cave", "..##", 21, "8,10,7,8;25,10,10,8", """
             start pipe 4 7 | to=3:out | name=To Static Peaks
             n1 level 8 7 | level=crystal | before=caves
@@ -109,8 +113,9 @@ final class Story {
             n3 level 20 13 | level=boom
             n4 level 26 13 | level=dark | before=dark
             hut hut 30 13 | name=Prize hut
-            fort fort 26 6 | level=gearfort | before=gearfort | after=ungeared
-            out pipe 19 6 | to=5:start | name=To Midnight Gardens""", "start-n1 n1>shop n1>n2 n2>badge n2>n3 n3>n4 n4>hut n4>fort fort>out");
+            fort fort 26 9 | level=gearfort
+            boss boss 26 5 | level=gearfort_boss | before=gearfort | after=ungeared
+            out pipe 19 5 | to=5:start | name=To Midnight Gardens""", "start-n1 n1>shop n1>n2 n2>badge n2>n3 n3>n4 n4>hut n4>fort fort>boss boss>out");
         world(a, "Midnight Gardens", "night", ".**^", 27, "17,10,15,8.5", """
             start pipe 30 15 | to=4:out | name=To Copper Caverns
             n1 level 25 15 | level=odd | before=odd
@@ -119,8 +124,9 @@ final class Story {
             n3 level 19 10 | level=clock
             rush rush 25 10 | level=rush3 | prize=hat:6
             n4 level 12 10 | level=mirror
-            fort fort 12 5 | level=manor | before=manor | after=lit
-            out pipe 19 4 | to=6:start | name=To Cloud Nine""", "start-n1 n1>n2 n2>badge n2>n3 n3>rush n3>n4 n4>fort fort>out");
+            fort fort 12 5 | level=manor
+            boss boss 17 5 | level=manor_boss | before=manor | after=lit
+            out pipe 23 5 | to=6:start | name=To Cloud Nine""", "start-n1 n1>n2 n2>badge n2>n3 n3>rush n3>n4 n4>fort fort>boss boss>out");
         world(a, "Cloud Nine", "sky", "..o.", 33, "6,14,5,3.5;14,9,5,4;22,14,5,3.5;29,8,5.5,5;20,4,4,2.6", """
             start pipe 4 14 | to=5:out | name=To Midnight Gardens
             n1 level 8 14 | level=cloud | before=sky
@@ -129,8 +135,9 @@ final class Story {
             n3 level 22 14 | level=storm
             shop shop 25 16 | name=Medal shop
             n4 level 29 10 | level=cannons
-            fort fort 30 5 | level=windfort | before=windfort | after=calm
-            out pipe 20 4 | to=7:start | name=To the Motherboard""", "start-n1 n1>n2 n2>badge n2>n3 n3>shop n3>n4 n4>fort fort>out");
+            fort fort 30 5 | level=windfort
+            boss boss 24 4 | level=windfort_boss | before=windfort | after=calm
+            out pipe 18 4 | to=7:start | name=To the Motherboard""", "start-n1 n1>n2 n2>badge n2>n3 n3>shop n3>n4 n4>fort fort>boss boss>out");
         world(a, "The Motherboard", "neon", "..#.", 41, "17,10,15.5,8.5", """
             start pipe 5 15 | to=6:out | name=To Cloud Nine
             n1 level 9 15 | level=melt | before=board
@@ -140,7 +147,8 @@ final class Story {
             rush rush 27 15 | level=rush4 | prize=trail:5
             hut hut 28 11 | name=Prize hut
             n4 level 22 9 | level=gauntlet
-            fort fort 17 5 | level=outlet | before=outlet | after=ending""", "start-n1 n1>n2 n2>badge n2>n3 n3>rush rush>hut n3>n4 n4>fort");
+            fort fort 17 5 | level=outlet
+            boss boss 10 5 | level=outlet_boss | before=outlet | after=ending""", "start-n1 n1>n2 n2>badge n2>n3 n3>rush rush>hut n3>n4 n4>fort fort>boss");
         world(a, "The Attic", "castle", "..#.", 47, "17,10,13,7", """
             start pipe 7 10 | to=0:attic | name=To Button Meadow
             n1 level 13 10 | level=attic1 | before=attic

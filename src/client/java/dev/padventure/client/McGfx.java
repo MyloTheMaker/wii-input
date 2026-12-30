@@ -45,7 +45,17 @@ final class McGfx implements Gfx {
     @Override public int w() { return (int) Math.ceil(mc.getWindow().getWidth() / s); }
     @Override public int h() { return (int) Math.ceil(mc.getWindow().getHeight() / s); }
     @Override public boolean slim() { return skin.model() == PlayerSkin.Model.SLIM; }
-    private ResourceLocation tex(int t) { return t == YOU ? skin.texture() : TEX[t]; }
+    private final java.util.List<net.minecraft.client.renderer.texture.DynamicTexture> own = new java.util.ArrayList<>(); private int round = -1;
+    /** the pictures an imported adventure brought, put on the card the first time they're needed */
+    private int own(int t) {
+        if (round != dev.padventure.view.Art.round) { round = dev.padventure.view.Art.round; for (var d : own) if (d != null) d.close(); own.clear(); }
+        while (own.size() <= t) own.add(null); var d = own.get(t); if (d == null) {
+            dev.padventure.wii.Pic p = dev.padventure.view.Art.PICS.get(t); var n = new com.mojang.blaze3d.platform.NativeImage(p.w, p.h, false); for (int y = 0; y < p.h; y++) for (int x = 0; x < p.w; x++) { int c = p.px[y * p.w + x]; n.setPixelRGBA(x, y, c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255); }
+            d = new net.minecraft.client.renderer.texture.DynamicTexture(n); d.setFilter(true, false); d.bind(); if (p.clampX) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, 0x812F); if (p.clampY) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, 0x812F); own.set(t, d);
+        }
+        return d.getId();
+    }
+    private void bind(int t) { if (t >= 4) RenderSystem.setShaderTexture(0, own(t - 4)); else RenderSystem.setShaderTexture(0, t == YOU ? skin.texture() : TEX[t]); }
 
     @Override public void mesh(Mesh m, float[] v) {
         g.flush();
@@ -54,18 +64,23 @@ final class McGfx implements Gfx {
         Matrix4fStack ms = RenderSystem.getModelViewStack(); ms.pushMatrix(); ms.identity(); RenderSystem.applyModelViewMatrix();
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.enableDepthTest(); RenderSystem.depthFunc(GL11.GL_LEQUAL); RenderSystem.depthMask(true); RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.disableCull(); RenderSystem.setShaderColor(1, 1, 1, 1);
-        for (int i = 0; i < Mesh.TEX; i++) pile(m.solid[i], i);
-        for (int i = 0; i < Mesh.TEX; i++) pile(m.glass[i], i);
+        for (Mesh.Pile q : m.solid) pile(q); for (Mesh.Pile q : m.glass) pile(q);
         RenderSystem.enableCull();
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         ms.popMatrix(); RenderSystem.applyModelViewMatrix(); RenderSystem.restoreProjectionMatrix();
     }
-    private void pile(Mesh.Pile p, int t) {
+    @Override public void still(Still s, float[] v, int tint) {
+        g.flush(); Matrix4f p = new Matrix4f(v[0], v[4], v[8], v[12], v[1], v[5], v[9], v[13], v[2], v[6], v[10], v[14], v[3], v[7], v[11], v[15]);
+        if (!(s.kept instanceof java.util.List)) { java.util.List<Object[]> l = new java.util.ArrayList<>(); for (int k = 0; k < 2; k++) for (Mesh.Pile q : k == 0 ? s.mesh.solid : s.mesh.glass) { if (q.n == 0) continue; var b = new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.STATIC); b.bind(); b.upload(corners(q)); com.mojang.blaze3d.vertex.VertexBuffer.unbind(); l.add(new Object[]{b, q.tex}); } s.kept = l; }
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX); RenderSystem.enableDepthTest(); RenderSystem.depthFunc(GL11.GL_LEQUAL); RenderSystem.depthMask(true); RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.disableCull(); RenderSystem.setShaderColor((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, 1);
+        for (Object o : (java.util.List<?>) s.kept) { Object[] q = (Object[]) o; RenderSystem.setShader(GameRenderer::getPositionTexColorShader); bind((Integer) q[1]); var b = (com.mojang.blaze3d.vertex.VertexBuffer) q[0]; b.bind(); b.drawWithShader(new Matrix4f(), p, RenderSystem.getShader()); com.mojang.blaze3d.vertex.VertexBuffer.unbind(); }
+        RenderSystem.setShaderColor(1, 1, 1, 1); RenderSystem.enableCull(); RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+    }
+    private static com.mojang.blaze3d.vertex.MeshData corners(Mesh.Pile p) { BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR); for (int i = 0, o = 0; i < p.n; i++, o += 5) b.addVertex(p.v[o], p.v[o + 1], p.v[o + 2]).setUv(p.v[o + 3], p.v[o + 4]).setColor(p.c[i]); return b.buildOrThrow(); }
+    private void pile(Mesh.Pile p) {
         if (p.n == 0) return;
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader); RenderSystem.setShaderTexture(0, tex(t));
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        for (int i = 0, o = 0; i < p.n; i++, o += 5) b.addVertex(p.v[o], p.v[o + 1], p.v[o + 2]).setUv(p.v[o + 3], p.v[o + 4]).setColor(p.c[i]);
-        BufferUploader.drawWithShader(b.buildOrThrow());
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader); bind(p.tex);
+        BufferUploader.drawWithShader(corners(p));
     }
     @Override public void fill(float x, float y, float w, float h, int c) { grad(x, y, w, h, c, c); }
     @Override public void grad(float x, float y, float w, float h, int top, int bottom) {

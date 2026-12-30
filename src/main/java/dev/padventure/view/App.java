@@ -88,6 +88,9 @@ public final class App {
     public Adventure demo() { if (demo == null) try (InputStream in = App.class.getResourceAsStream("/assets/padventure/unplugged.json")) { demo = Adventure.read("unplugged", new String(in.readAllBytes(), StandardCharsets.UTF_8)); } catch (IOException e) { throw new IllegalStateException(e); } return demo; }
     /** somebody dropped files on the window */
     public void dropped(List<Path> l) { if (busy() || top() == null || l.isEmpty()) return; if (top() instanceof ImportView v) { v.read(l); return; } if (top() instanceof TitleView || top() instanceof BrowseView) { ImportView v = new ImportView(); go(() -> { open(v); v.read(l); }); } else toast("Go to My adventures first to import levels"); }
+    /** the pictures an imported adventure brought with it */
+    public Path pack(String id) { return folder().resolve(id + ".pack"); }
+    public void art(Adventure a) { Art.use(a.id.equals("unplugged") ? null : pack(a.id)); }
     public Path folder() { return host.dir().resolve("adventures"); }
     public List<String> mine() {
         List<String> l = new ArrayList<>();
@@ -95,7 +98,9 @@ public final class App {
         l.sort(String::compareToIgnoreCase);
         return l;
     }
-    public Adventure load(String id) { if (id.equals("unplugged")) return demo(); try { return Adventure.read(id, Files.readString(folder().resolve(id + ".json"))); } catch (IOException | RuntimeException e) { host.log("Can't read " + id + ": " + e); toast("Couldn't read \"" + id + "\": " + e.getMessage()); return null; } }
+    /** big ones take a moment to read, so they're kept until their file changes */
+    private final java.util.Map<String, Object[]> big = new java.util.HashMap<>();
+    public Adventure load(String id) { if (id.equals("unplugged")) return demo(); try { Path f = folder().resolve(id + ".json"); long at = Files.getLastModifiedTime(f).toMillis(); Object[] k = big.get(id); if (k != null && (Long) k[0] == at) return (Adventure) k[1]; Adventure a = Adventure.read(id, Files.readString(f)); if (Files.size(f) > 1 << 20) big.put(id, new Object[]{at, a}); return a; } catch (IOException | RuntimeException e) { host.log("Can't read " + id + ": " + e); toast("Couldn't read \"" + id + "\": " + e.getMessage()); return null; } }
     private java.util.TreeSet<String> won;
     /** what's been won so far, in any save */
     public java.util.TreeSet<String> won() {
@@ -106,8 +111,13 @@ public final class App {
     public void keepWon() { try { Config.write(host.dir().resolve("won.json"), J.write(new ArrayList<Object>(won()))); } catch (IOException e) { toast("Saving didn't work: " + e.getMessage()); } }
     /** Looks what's new, and shows it. */
     public void prizes(Save s, String extra) { List<dev.padventure.game.Unlock> l = s.adventure.equals("unplugged") ? dev.padventure.game.Unlock.look(s, won()) : new ArrayList<>(); if (extra != null && dev.padventure.game.Unlock.of(extra) != null && won().add(extra)) l.add(dev.padventure.game.Unlock.of(extra)); if (l.isEmpty()) return; keepWon(); open(new PrizeView(l)); }
+    /** which of an imported adventure's files go with it */
+    public boolean store(Adventure a, dev.padventure.wii.Find.Packer p) { try { if (p != null && !p.empty()) p.write(pack(a.id)); } catch (IOException e) { host.log("Can't keep the pictures: " + e); toast("Saving didn't work: " + e.getMessage()); return false; } return store(a); }
     public boolean store(Adventure a) { try { Config.write(folder().resolve(a.id + ".json"), a.write()); return true; } catch (IOException e) { host.log("Can't save: " + e); toast("Saving didn't work: " + e.getMessage()); return false; } }
     public String fresh(String name) { String b = name.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", ""); if (b.isEmpty()) b = "adventure"; if (b.equals("unplugged")) b = "my-unplugged"; String s = b; for (int i = 2; Files.exists(folder().resolve(s + ".json")); i++) s = b + "-" + i; return s; }
+    public Path own(String id) { return host.dir().resolve("saves").resolve("own-" + id + ".json"); }
+    public Save saveOf(String id) { try { Save s = Files.exists(own(id)) ? Save.from(J.read(Files.readString(own(id)))) : null; return s != null && s.adventure.equals(id) ? s : null; } catch (IOException | RuntimeException e) { return null; } }
+    public void saveOf(String id, Save s) { try { Config.write(own(id), J.write(s.json())); } catch (IOException e) { toast("Saving didn't work: " + e.getMessage()); } }
     private Path slot(int i) { return host.dir().resolve("saves").resolve("slot" + (i + 1) + ".json"); }
     public Save save(int i) { try { return Files.exists(slot(i)) ? Save.from(J.read(Files.readString(slot(i)))) : null; } catch (IOException | RuntimeException e) { return null; } }
     public void save(int i, Save s) { if (i < 0) return; try { if (s == null) Files.deleteIfExists(slot(i)); else Config.write(slot(i), J.write(s.json())); } catch (IOException e) { toast("Saving didn't work: " + e.getMessage()); } }

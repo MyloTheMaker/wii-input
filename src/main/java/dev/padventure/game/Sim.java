@@ -33,29 +33,42 @@ public final class Sim implements Serializable {
     public final List<Player> players = new ArrayList<>();
     public List<Fx> fx = new ArrayList<>();
     public final List<Bump> bumps = new ArrayList<>();
-    public float camX, camY, camZ, oldX, oldY, oldZ, scroll;
+    public float camX, camY, camZ, oldX, oldY, oldZ, scroll, scrollY;
     public boolean dark;
     public Foe boss; public String bossName;
     public Random dice = new Random(7);
     /** half of what can be seen */
     public static final float WIDE = 13.5f, HIGH = 7.6f;
+    public float high() { return zoom; }
+    public float wide() { return zoom * WIDE / HIGH; }
+    /** half of the height that shows right now */
+    public float zoom = HIGH; private float tall() { Area a = here(); return a.high > 0 ? a.high / 2 : HIGH; }
+    /** what's been switched on, for each group of rooms; what waits for that; and squares that look like something else now */
+    public final boolean[][] sig; private final List<List<Spawn>> waits = new ArrayList<>(); public final java.util.TreeMap<Long, Integer> looks = new java.util.TreeMap<>();
+    public static long key(int area, int x, int y) { return (long) area << 40 | (long) y << 20 | x; }
+    public boolean on(int n) { return n <= 0 || n < 128 && sig[here().group & 7][n]; }
+    public void sets(int n, boolean v) { if (n > 0 && n < 128) sig[here().group & 7][n] = v; }
+    public int blue, fruit; public String weather = "";
+
 
     private transient int[][][] grid; private transient boolean[][] own;
     private final List<List<Ent>> all = new ArrayList<>();
     private final List<Ent> fresh = new ArrayList<>();
-    private transient List<Ent> hills, floors;
+    private transient List<Ent> hills, floors, blobs = List.of();
     private final java.util.TreeMap<Long, int[]> many = new java.util.TreeMap<>(), donuts = new java.util.TreeMap<>();
     private Gadget way; private Spawn exit; private int exitArea, ids;
 
     public Sim(Level l, Back b, int players) {
-        level = l; clock = l.time;
+        level = l; clock = l.time; sig = new boolean[8][128]; for (boolean[] q : sig) q[127] = true; for (int a = 0; a < l.areas.size(); a++) for (int k = 0; k < 64; k++) if ((l.areas.get(a).signals >> k & 1) != 0) sig[l.areas.get(a).group & 7][k + 1] = true;
         grid = new int[l.areas.size()][][]; own = new boolean[grid.length][];
         for (int a = 0; a < grid.length; a++) { Area q = l.areas.get(a); grid[a] = q.tiles.clone(); own[a] = new boolean[q.layers]; }
         for (int a = 0; a < grid.length; a++) {
             area = a;
             List<Ent> es = new ArrayList<>();
             all.add(es);
-            for (Spawn s : l.areas.get(a).things) { Ent e = make(s); if (e == null) continue; e.id = ids++; e.at(s.x, s.y, s.layer); es.add(e); }
+            List<Spawn> late = new ArrayList<>(); waits.add(late);
+            for (Spawn s : l.areas.get(a).things) { if (s.whole("when") > 0) { late.add(s); continue; } Ent e = make(s); if (e == null) continue; e.id = ids++; e.at(s.x, s.y, s.layer); es.add(e); }
+            for (Ent e : es) tie(e, es);
         }
         Spawn s = null; area = 0;
         for (int a = 0; a < l.areas.size() && s == null; a++) for (Spawn q : l.areas.get(a).things) if (q.type.equals("start")) { s = q; area = a; break; }
@@ -65,10 +78,16 @@ public final class Sim implements Serializable {
         solo = players < 2;
         look(true);
     }
+    private static void tie(Ent e, List<Ent> es) { if (e.from == null || e.from.get("link").isEmpty()) return; for (Ent q : es) if (q.type.equals("hub") && q.from.get("id").equals(e.from.get("link"))) { e.hub = q; e.offX = e.from.x - q.from.x; e.offY = e.from.y - q.from.y; return; } }
+    /** things that only turn up once something is switched on */
+    private void late() {
+        List<Spawn> l = waits.get(area); if (l.isEmpty()) return;
+        for (int i = 0; i < l.size(); i++) { Spawn s = l.get(i); if (!on(s.whole("when"))) continue; int n = s.whole("again"); if (n > 0) { if (time % n != 0) continue; int k = 0; for (Ent e : ents()) if (e.from == s) k++; if (k >= 4) continue; } else l.remove(i--); Ent e = make(s); if (e == null) continue; e.id = ids++; e.at(s.x, s.y, s.layer); tie(e, ents()); fresh.add(e); fx("puffsmoke", s.x, s.y + .4f, s.layer); }
+    }
     private Ent make(Spawn s) {
         Thing t = Thing.of(s.type);
         if (t == null || s.type.equals("start") || t.tab.equals("Scenery")) return null;
-        if (t.tab.equals("Enemies")) { if (s.type.equals("blaster")) set(s.layer, (int) Math.floor(s.x), (int) Math.floor(s.y), Tile.HARD.ordinal()); return new Foe(s.type, s); }
+        if (t.tab.equals("Enemies") || s.type.equals("cargo")) { if (s.type.equals("blaster")) set(s.layer, (int) Math.floor(s.x), (int) Math.floor(s.y), Tile.HARD.ordinal()); return new Foe(s.type, s); }
         if (t.tab.equals("Items")) return new Item(s.type, s);
         if (s.type.equals("pipe")) for (int[] c : pipe(s)) set(s.layer, c[0], c[1], Tile.PIPE.ordinal());
         return new Gadget(s);
@@ -87,7 +106,7 @@ public final class Sim implements Serializable {
             ByteArrayOutputStream b = new ByteArrayOutputStream(1 << 15);
             try (ObjectOutputStream o = new ObjectOutputStream(b)) { o.writeObject(this); }
             Sim s = (Sim) new ObjectInputStream(new ByteArrayInputStream(b.toByteArray())).readObject();
-            s.level = level; s.grid = new int[grid.length][][]; s.own = new boolean[own.length][];
+            s.level = level; s.blobs = List.of(); s.grid = new int[grid.length][][]; s.own = new boolean[own.length][];
             for (int a = 0; a < grid.length; a++) { s.grid[a] = grid[a].clone(); own[a] = new boolean[own[a].length]; s.own[a] = new boolean[own[a].length]; }
             return s;
         } catch (IOException | ClassNotFoundException e) { throw new IllegalStateException(e); }
@@ -97,7 +116,7 @@ public final class Sim implements Serializable {
     public Area here() { return level.areas.get(area); }
     public int at(int l, int x, int y) { Area a = here(); if (y >= a.h && Tile.of(l < 0 || l >= a.layers || x < 0 || x >= a.w ? 0 : grid[area][l][(a.h - 1) * a.w + x]).solid) y = a.h - 1; /* walls that reach the top go on: no climbing over the edge of the world */ return l < 0 || l >= a.layers || x < 0 || y < 0 || x >= a.w || y >= a.h ? 0 : grid[area][l][y * a.w + x]; }
     /** water, with or without something in it */
-    public boolean wet(int l, int x, int y) { return tile(l, x, y) == Tile.WATER || here().wet(l, x, y) && !solid(l, x, y); }
+    public boolean wet(int l, int x, int y) { if (!blobs.isEmpty()) for (Ent e : blobs) if (e.layer == l && ((Gadget) e).within(x + .5f, y + .5f)) return true; return tile(l, x, y) == Tile.WATER || here().wet(l, x, y) && !solid(l, x, y); }
     public Tile tile(int l, int x, int y) { return Tile.of(at(l, x, y)); }
     public void set(int l, int x, int y, int t) {
         Area a = here();
@@ -117,11 +136,12 @@ public final class Sim implements Serializable {
     public static final int LATE = 18;
     public static final int BEAT = 110;
     /** is there something to stand on right under that point? */
-    public boolean ground(int l, float x, float y) { int c = (int) Math.floor(x), r = (int) Math.floor(y - .1f); if (solid(l, c, r) || tile(l, c, r).oneway || tile(l, c, r).slope || tile(l, c, r + 1).slope) return true; for (Ent e : hills()) if (e.layer == l) { float h = e.height(x); if (!Float.isNaN(h) && Math.abs(h - y) < .6f) return true; } for (Ent e : floors()) if (e.layer == l && Math.abs(e.x - x) < e.hw && Math.abs(e.y + e.h - y) < .3f) return true; return false; }
+    public boolean ground(int l, float x, float y) { int c = (int) Math.floor(x), r = (int) Math.floor(y - .1f); if (solid(l, c, r) || tile(l, c, r).oneway || tile(l, c, r).slope || tile(l, c, r + 1).slope) return true; for (Ent e : hills()) if (e.layer == l) { float h = e.height(x); if (!Float.isNaN(h) && Math.abs(h - y) < .6f) return true; } for (Ent e : floors()) if (e.layer == l) { float[] b = e.solids(); for (int i = 0; i < b.length; i += 4) if (x > e.x + b[i] && x < e.x + b[i + 2] && Math.abs(e.y + b[i + 3] - y) < .3f) return true; } return false; }
 
+    private List<Ent> es0() { return ents(); }
     public List<Ent> ents() { return all.get(area); }
     public void add(Ent e) { e.id = ids++; fresh.add(e); }
-    List<Ent> hills() { if (hills == null) { hills = new ArrayList<>(); for (Ent e : ents()) if (e.type.equals("hill")) hills.add(e); } return hills; }
+    List<Ent> hills() { if (hills == null) { hills = new ArrayList<>(); for (Ent e : ents()) if (e.type.matches("hill|seesaw|turner")) hills.add(e); } return hills; }
     List<Ent> floors() { if (floors == null) { floors = new ArrayList<>(); for (Ent e : ents()) if (e.stand()) floors.add(e); } return floors; }
     public void fx(String what, float x, float y, int layer) { if (fx.size() < 200) fx.add(new Fx(what, x, y, layer)); }
     public Player leader() { Player b = null; for (Player p : players) if (p.live() && (b == null || p.slot < b.slot)) b = p; return b; }
@@ -134,6 +154,7 @@ public final class Sim implements Serializable {
     private void bumped(int l, int x, int y) { Bump b = new Bump(); b.layer = l; b.x = x; b.y = y; b.tile = at(l, x, y); bumps.add(b); }
     void nudge(Player p) { bumped(p.layer, (int) Math.floor(p.x), (int) Math.floor(p.y - .5f)); }
     /** somebody's head hits a block */
+    void started(int t) { if (flip == 0) swap(); flip = t; blue = t; fx("switch", camX, camY, 0); }
     void bump(Body b, int x, int y) { if (b instanceof Player p) hit(p.layer, x, y, p, false); }
     /** a rolling ball hits a block from the side */
     void side(Foe f, int wall) { int x = (int) Math.floor(f.x + wall * (f.hw + .2f)), y = (int) Math.floor(f.y + .3f); Tile t = tile(f.layer, x, y); if (t == Tile.BRICK || t == Tile.PRIZE || t == Tile.SWITCH || t == Tile.BOOM || t == Tile.FLIP) hit(f.layer, x, y, null, false); }
@@ -173,13 +194,14 @@ public final class Sim implements Serializable {
     /** a boom block: everything on the ground you can see tumbles, and the coins come down to you */
     void boom(float x, float y, int l) {
         fx("blast", x, y, l); shake = 26;
-        for (Ent e : ents()) if (e instanceof Foe f && f.layer == l && f.dying == 0 && Math.abs(f.x - camX) < WIDE + 1 && Math.abs(f.y - camY) < HIGH + 2 && f.held == null) { if (f.boss()) { if (!f.away) f.vy = .2f; } else if (!f.type.matches("wheel|saw|blaster|pounder")) { score += 200; f.die(this, f.x < x ? -1 : 1); } }
+        for (Ent e : ents()) if (e instanceof Foe f && f.layer == l && f.dying == 0 && Math.abs(f.x - camX) < wide() + 1 && Math.abs(f.y - camY) < high() + 2 && f.held == null) { if (f.boss()) { if (!f.away) f.vy = .2f; } else if (!f.type.matches("wheel|saw|blaster|pounder")) { score += 200; f.die(this, f.x < x ? -1 : 1); } }
         Player p = leader();
-        if (p != null) for (int c = (int) (camX - WIDE); c <= camX + WIDE; c++) for (int r = (int) (camY - HIGH); r <= camY + HIGH; r++) if (tile(l, c, r) == Tile.COIN) { set(l, c, r, 0); Item i = new Item("rain", null); i.at(c + .5f, r, l); add(i); }
+        if (p != null) for (int c = (int) (camX - wide()); c <= camX + wide(); c++) for (int r = (int) (camY - high()); r <= camY + high(); r++) if (tile(l, c, r) == Tile.COIN) { set(l, c, r, 0); Item i = new Item("rain", null); i.at(c + .5f, r, l); add(i); }
     }
     public void shatter(int l, int x, int y) { set(l, x, y, 0); score += 50; fx("shatter", x + .5f, y + .5f, l); }
     void crush(int l, int x, int y) { String in = within(l, x, y); Tile t = tile(l, x, y); if (t == Tile.PRIZE || t == Tile.BRICK && in != null) { Player p = leader(); if (p != null) coin(p, x + .5f, y + 1); } shatter(l, x, y); }
     void unlock(int l, int x, int y) { if (tile(l, x, y) != Tile.LOCK) return; set(l, x, y, 0); fx("unlock", x + .5f, y + .5f, l); unlock(l, x + 1, y); unlock(l, x - 1, y); unlock(l, x, y + 1); unlock(l, x, y - 1); }
+    void pop(Gadget g, String what, Player p) { if (what.isEmpty()) return; int l = g.layer, x = (int) Math.floor(g.x), y = (int) Math.round(g.y); if (what.equals("coin") || what.equals("coins")) { if (p != null) coin(p, g.x, g.y + 1.4f); Item i = new Item("spark", null); i.at(g.x, g.y + 1, l); i.vy = .25f; add(i); return; } if (Power.by(what) != null && Power.by(what) != Power.MINI && p != null && p.power == Power.SMALL && solo) what = "heart"; Item i = new Item(what, null); i.at(g.x, g.y + g.h - .8f, l); i.rise = .9f; add(i); fx("sprout", g.x, g.y + 1, l); }
     private void pop(int l, int x, int y, String what, Player p, boolean down) {
         long key = (long) area << 40 | (long) l << 32 | (long) y * here().w + x;
         if (what.equals("coin") || what.equals("coins")) {
@@ -212,7 +234,7 @@ public final class Sim implements Serializable {
     void check(Gadget g) { back = new Back(area, g.x, g.y, g.layer); }
     void finish(String how, int high) {
         done = how; doneT = 0; height = high;
-        int bonus = high >= 8 ? 10000 : 500 * (high + 1);
+        int bonus = high >= 8 ? 10000 : high == -2 ? 2000 : 500 * (high + 1);
         score += bonus + (int) clock * 10;
         if (high >= 8) lives++;
         for (Player p : players) if (p.live()) { p.mode = Player.Mode.WIN; p.modeT = 0; p.roll = p.crouch = p.pound = false; p.vx = 0; if (p.holds != null) { p.holds.held = null; p.holds = null; } }
@@ -246,7 +268,7 @@ public final class Sim implements Serializable {
         if (s == null || warpT > 0) { if (s == null) fx("locked", g.x, g.y + 1, g.layer); return; }
         way = g; exit = s; exitArea = w[0]; warpT = 1;
         fx(g.type.equals("pipe") ? "pipe" : "door", g.x, g.y, g.layer);
-        for (Player q : players) if (q.mode != Player.Mode.DEAD && q.mode != Player.Mode.BUBBLE) { q.mode = Player.Mode.WARP; q.modeT = 0; q.vx = q.vy = 0; q.roll = q.pound = q.crouch = false; q.grounded = false; q.drop(this, false); if (q != p) q.at(p.x, p.y, p.layer); }
+        for (Player q : players) if (q.mode != Player.Mode.DEAD && q.mode != Player.Mode.BUBBLE) { q.mode = Player.Mode.WARP; q.modeT = 0; q.vx = q.vy = 0; q.roll = q.pound = q.crouch = false; if (q.mount != null) { q.mount.rider = null; q.mount.used = false; q.mount = null; } q.grounded = false; q.drop(this, false); if (q != p) q.at(p.x, p.y, p.layer); }
     }
     private static float[] into(Spawn s) { return !s.type.equals("pipe") ? new float[]{0, 0} : switch (s.get("dir")) { case "up" -> new float[]{0, -1}; case "down" -> new float[]{0, 1}; case "left" -> new float[]{1, 0}; default -> new float[]{-1, 0}; }; }
     private void warping() {
@@ -261,7 +283,7 @@ public final class Sim implements Serializable {
                 if (side) p.left = d[0] > 0;
             } else if (warpT > 44 && exit.type.equals("pipe")) { p.x -= d[0] * .06f; p.y -= d[1] * .065f; }
         }
-        if (warpT == 40) { if (flip > 0) { flip = 0; swap(); } area = exitArea; hills = floors = null; bumps.clear(); boss = null; look(true); fx(exit.type.equals("pipe") ? "pipe" : "door", exit.x, exit.y, exit.layer); }
+        if (warpT == 40) { if (flip > 0) { flip = 0; swap(); } area = exitArea; hills = floors = null; scrollY = 0; bumps.clear(); boss = null; look(true); fx(exit.type.equals("pipe") ? "pipe" : "door", exit.x, exit.y, exit.layer); }
         if (warpT >= 74) { warpT = 0; for (Player p : players) if (p.mode == Player.Mode.WARP) { p.mode = Player.Mode.PLAY; p.safe = Math.max(p.safe, 40); if (exit.type.equals("pipe")) { if (exit.get("dir").equals("up")) p.y = exit.y + .02f; else if (exit.get("dir").equals("down")) p.y = exit.y - p.h - .05f; else p.x = exit.x + (exit.get("dir").equals("left") ? -.45f : .45f); } p.keep(); p.vy = 0; } }
         look(false);
     }
@@ -297,13 +319,16 @@ public final class Sim implements Serializable {
         if (done != null) doneT++;
         else if (level.time > 0) { clock -= 1 / 40f; if (clock <= 0) { clock = 0; if (level.rush > 0) finish("normal", -1); else for (Player p : players) p.die(this); } }
         if (flip > 0) { if (--flip == 0) { swap(); fx("switch", camX, camY, 0); } else if (flip < 200 && flip % 20 == 0 || flip % 40 == 0) fx("tick", camX, camY, 0); }
+        blobs = new ArrayList<>(); for (Ent e : es0()) if (e.type.equals("blob_water")) blobs.add(e);
+        late(); if (blue > 0 && --blue == 0) fx("switch", camX, camY, 0);
         if (oddT > 0) { oddT--; oddities(); if (oddT == 0) fx("oddend", camX, camY, 0); }
         List<Ent> es = ents();
         for (Ent e : es) e.keep();
         for (Player p : players) p.keep();
-        for (int i = 0; i < es.size(); i++) { Ent e = es.get(i); if (e.gone) continue; if (e.stand() || e.type.equals("platform")) e.tick(this); }
-        for (int i = 0; i < es.size(); i++) { Ent e = es.get(i); if (e.gone || e.stand() || e.type.equals("platform")) continue; if (e.always() || e instanceof Foe f && (f.boss() || f.held != null || f.dying > 0) || seen(e)) e.tick(this); }
-        floors = null;
+        for (int i = 0; i < es.size(); i++) { Ent e = es.get(i); if (e.type.equals("hub")) e.tick(this); } for (Ent e : es) if (e.hub != null) ((Gadget) e.hub).carry(e);
+        for (int i = 0; i < es.size(); i++) { Ent e = es.get(i); if (e.gone || e.type.equals("hub")) continue; if (e.stand() || e.type.equals("platform")) e.tick(this); }
+        for (int i = 0; i < es.size(); i++) { Ent e = es.get(i); if (e.gone || e.stand() || e.type.equals("platform") || e.type.equals("hub")) continue; if (e.always() || e instanceof Foe f && (f.boss() || f.held != null || f.dying > 0 || f.type.matches("thrower|roller")) || seen(e)) e.tick(this); }
+        floors = null; Works.push(this, es);
         for (Player p : players) {
             p.tick(this);
             if (p.mode == Player.Mode.PLAY) for (Ent e : es) if (e instanceof Gadget g) {
@@ -334,14 +359,17 @@ public final class Sim implements Serializable {
         }
     }
     private void zones(List<Ent> es) {
-        dark = boss != null && boss.type.equals("blackout") && boss.hp <= 3 && boss.dying == 0;
+        float want = tall(); weather = here().weather;
+        dark = here().dark || boss != null && boss.type.equals("blackout") && boss.hp <= 3 && boss.dying == 0;
         for (Ent e : es) if (e instanceof Gadget g && g.type.equals("zone")) for (Player p : players) if (p.live() && inside(g, p)) switch (g.from.get("kind")) {
             case "dark" -> dark = true;
+            case "zoom" -> want = g.from.num("push") / 2;
             case "talk" -> { if (!g.used) { g.used = true; for (String t : g.from.get("text").split("\\|")) { int c = t.indexOf(':'); say(c > 0 && c < 11 ? t.substring(0, c).trim() : "dot", c > 0 && c < 11 ? t.substring(c + 1).trim() : t); } } }
-            case "spawn" -> { if (time % 110 == 0) { String who = Thing.of(g.from.get("text")) == null ? "stump" : g.from.get("text"); int n = 0; for (Ent q : es) if (q.type.equals(who) && Math.abs(q.x - g.x - g.from.num("w") / 2) < g.from.num("w") / 2 + 6 && q.layer == g.layer) n++; if (n < (who.equals("fizz") ? 1 : 3)) { Foe f = new Foe(who, null); f.at(Math.min(g.x + g.from.num("w"), camX + WIDE + 1), g.y + g.from.num("h"), g.layer); add(f); } } }
-            case "scroll" -> { float v = g.from.num("push"); if (scroll == 0) scroll = camX; scroll = Math.max(scroll + v / Math.max(1, players.size()), g.x); }
+            case "spawn" -> { if (time % 110 == 0) { String who = Thing.of(g.from.get("text")) == null ? "stump" : g.from.get("text"); int n = 0; for (Ent q : es) if (q.type.equals(who) && Math.abs(q.x - g.x - g.from.num("w") / 2) < g.from.num("w") / 2 + 6 && q.layer == g.layer) n++; if (n < (who.equals("fizz") ? 1 : 3)) { Foe f = new Foe(who, null); f.at(Math.min(g.x + g.from.num("w"), camX + wide() + 1), g.y + g.from.num("h"), g.layer); add(f); } } }
+            case "scroll" -> { float v = g.from.num("push"); if (scroll == 0) scroll = camX; if (on(g.from.whole("on"))) scroll = Math.max(scroll + v / Math.max(1, players.size()), g.x); }
             default -> { }
         }
+        zoom += Math.max(-.06f, Math.min(.06f, want - zoom));
     }
     private void sands() {
         for (Player p : players) if (p.grounded && p.floor == Tile.DONUT.ordinal()) for (int c = (int) Math.floor(p.x - p.hw + .05f); c <= (int) Math.floor(p.x + p.hw - .05f); c++) { int r = (int) Math.floor(p.y - .5f); if (tile(p.layer, c, r) == Tile.DONUT) { long k = (long) area << 40 | (long) p.layer << 32 | (long) r * here().w + c; int[] n = donuts.computeIfAbsent(k, q -> new int[]{0, 0}); n[0] += 2; if (n[0] > 90) { set(p.layer, c, r, 0); n[1] = 260; fx("creak", c + .5f, r + .5f, p.layer); } } }
@@ -349,8 +377,8 @@ public final class Sim implements Serializable {
     }
     private void oddities() {
         switch (odd) {
-            case "rain" -> { if (oddT % 7 == 0) { Item i = new Item("rain", null); Player l = leader(); i.at(camX + (dice.nextFloat() - .5f) * WIDE * 2, camY + HIGH + 1, l == null ? 0 : l.layer); add(i); } }
-            case "stampede" -> { if (oddT % 26 == 0 && oddT > 200) { Player l = leader(); if (l != null) { Foe f = new Foe(dice.nextInt(4) == 0 ? "roly" : "stump", null); f.at(Math.min(here().w - 1, camX + WIDE + 1), camY + 5, l.layer); f.wings = dice.nextInt(4) == 0; add(f); } } }
+            case "rain" -> { if (oddT % 7 == 0) { Item i = new Item("rain", null); Player l = leader(); i.at(camX + (dice.nextFloat() - .5f) * wide() * 2, camY + high() + 1, l == null ? 0 : l.layer); add(i); } }
+            case "stampede" -> { if (oddT % 26 == 0 && oddT > 200) { Player l = leader(); if (l != null) { Foe f = new Foe(dice.nextInt(4) == 0 ? "roly" : "stump", null); f.at(Math.min(here().w - 1, camX + wide() + 1), camY + 5, l.layer); f.wings = dice.nextInt(4) == 0; add(f); } } }
             case "waves" -> { for (Player p : players) if (p.grounded && p.mode == Player.Mode.PLAY && wave(p.x) > .85f) { p.vy = .3f; p.grounded = false; p.y += .05f; fx("boing", p.x, p.y, p.layer); } for (Ent e : ents()) if (e instanceof Foe f && f.grounded && !f.boss() && wave(f.x) > .85f) { f.vy = .22f; f.y += .05f; } }
             default -> { }
         }
@@ -368,16 +396,16 @@ public final class Sim implements Serializable {
         float tx = x, ty = y + 2.2f;
         if (!now && Math.abs(ty - camY) < (q.grounded || q.swim || q.mode != Player.Mode.PLAY ? .4f : 3.2f)) ty = camY;
         if (effect("moon") || q.vy < -.2f) ty = Math.min(ty, y + 1.5f);
-        float z = q.mode == Player.Mode.HOP ? q.z : q.layer;
-        if (scroll > 0) { tx = scroll; for (Player p : players) if (p.live()) { if (p.x < camX - WIDE + p.hw) { p.x = camX - WIDE + p.hw; if (solid(p.layer, (int) Math.floor(p.x + p.hw), (int) Math.floor(p.y + .3f))) p.die(this); } if (p.x > camX + WIDE - p.hw) p.x = camX + WIDE - p.hw; } }
-        for (Ent e : ents()) if (e.type.equals("zone") && e.from.get("kind").equals("camera") && inside(e, q)) { float w = e.from.num("w"), h = e.from.num("h"); tx = w <= WIDE * 2 ? e.x + w / 2 : Math.max(e.x + WIDE, Math.min(e.x + w - WIDE, tx)); ty = h <= HIGH * 2 ? e.y + h / 2 : Math.max(e.y + HIGH, Math.min(e.y + h - HIGH, ty)); }
-        tx = a.w <= WIDE * 2 ? a.w / 2f : Math.max(WIDE, Math.min(a.w - WIDE, tx));
-        ty = a.h <= HIGH * 2 ? a.h / 2f : Math.max(HIGH - .6f, Math.min(a.h - HIGH, ty));
-        if (now) { camX = oldX = tx; camY = oldY = ty; camZ = oldZ = z; scroll = 0; return; }
+        if (scrollY != 0) ty = scrollY; float z = q.mode == Player.Mode.HOP ? q.z : q.layer;
+        if (scroll > 0) { tx = scroll; for (Player p : players) if (p.live()) { if (p.x < camX - wide() + p.hw) { p.x = camX - wide() + p.hw; if (solid(p.layer, (int) Math.floor(p.x + p.hw), (int) Math.floor(p.y + .3f))) p.die(this); } if (p.x > camX + wide() - p.hw) p.x = camX + wide() - p.hw; } }
+        for (Ent e : ents()) if (e.type.equals("zone") && e.from.get("kind").equals("camera") && inside(e, q)) { float w = e.from.num("w"), h = e.from.num("h"); tx = w <= wide() * 2 ? e.x + w / 2 : Math.max(e.x + wide(), Math.min(e.x + w - wide(), tx)); ty = h <= high() * 2 ? e.y + h / 2 : Math.max(e.y + high(), Math.min(e.y + h - high(), ty)); }
+        tx = a.w <= wide() * 2 ? a.w / 2f : Math.max(wide(), Math.min(a.w - wide(), tx));
+        ty = a.h <= high() * 2 ? a.h / 2f : Math.max(high() - (a.skin != null ? 0 : .6f), Math.min(a.h - high(), ty));
+        if (now) { zoom = tall(); camX = oldX = tx; camY = oldY = ty; camZ = oldZ = z; scroll = 0; return; }
         float dx = (tx - camX) * (solo ? .09f : .07f);
         camX += scroll > 0 ? tx - camX : Math.max(-.6f, Math.min(.6f, dx));
         camY += Math.max(-.5f, Math.min(.5f, (ty - camY) * (q.vy < -.25f ? .16f : .07f)));
         camZ += (z - camZ) * .12f;
-        if (!solo && done == null) for (Player p : players) if (p.mode == Player.Mode.PLAY && p != q && (Math.abs(p.x - camX) > WIDE + 3 || p.y < camY - HIGH - 4) && q.grounded) { p.mode = Player.Mode.BUBBLE; p.modeT = 0; }
+        if (!solo && done == null) for (Player p : players) if (p.mode == Player.Mode.PLAY && p != q && (Math.abs(p.x - camX) > wide() + 3 || p.y < camY - high() - 4) && q.grounded) { p.mode = Player.Mode.BUBBLE; p.modeT = 0; }
     }
 }

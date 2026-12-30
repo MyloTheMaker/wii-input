@@ -31,6 +31,18 @@ final class Pen {
     Pen back(int y, int step, String... what) { int was = l; layer(1).box(0, 0, a.w, y, Tile.GROUND); for (int x = 6, i = 0; x < a.w - 5; x += step, i++) thing(what[i % what.length], x, y); return layer(was); }
     /** a room with a boss in it, behind a door called b */
     Pen boss(String type, String theme, int area) { cave("Boss", theme, 32, 20, 4, 17, 1).box(1, 4, 1, 13, Tile.GROUND).box(30, 4, 1, 13, Tile.GROUND).thing("door", 4.5, 4, "id", "b").thing(type, 20, 4).row(7, 8, "===").row(22, 8, "===").put(4, 12, Tile.TORCH).put(27, 12, Tile.TORCH); return to(area, 0, 15, -1); }
+    /** the boss gets a level of their own, and the door to them ends this one. Gives back that level, or null */
+    Pen split() {
+        int at = -1; Spawn who = null; for (int i = 0; i < level.areas.size(); i++) for (Spawn s : level.areas.get(i).things) if (dev.padventure.game.Foe.BOSSES.containsKey(s.type)) { at = i; who = s; }
+        if (at < 1) return null; Pen b = new Pen(level.id + "_boss", dev.padventure.game.Thing.of(who.type).title.replace(" (boss)", ""), 300); Area r = level.areas.remove(at); b.level.areas.add(r); b.a = r; b.badge = badge;
+        for (Spawn s : r.things) if (s.type.equals("door")) { r.things.set(r.things.indexOf(s), new Spawn("start", s.x, s.y, s.layer)); break; }
+        // something to hold on to, for who comes in small
+        if (r.get(0, 6, 5) == 0) { b.l = 0; b.put(2, 7, Tile.PRIZE).in(2, 7, "heart"); }
+        String to = at + ":"; for (Area q : level.areas) for (Spawn s : q.things) { String g = s.get("to"); if (g.startsWith(to)) { s.p.remove("to"); s.with("ends", 1); } else if (g.matches("\\d+:.*") && g.charAt(0) - '0' > at) s.with("to", (g.charAt(0) - '1') + g.substring(1)); }
+        for (float[] w : List.copyOf(way)) if ((int) w[0] == at) { way.remove(w); w[0] = 0; b.way.add(w); } else if (w[0] > at) w[0]--;
+        for (var l : hints.values()) for (float[] w : l) if (w[0] > at) w[0]--;
+        return b;
+    }
     Pen layer(int i) { l = i; return this; }
     Pen box(int x, int y, int w, int h, Tile t) { for (int i = 0; i < w; i++) for (int k = 0; k < h; k++) a.put(l, x + i, y + k, t.ordinal()); return this; }
     /** ground from x to x2 (not included), its top at y */

@@ -16,7 +16,7 @@ public final class Shots {
             for (int i = 0; i < f; i++) { s.players.get(0).in.next(keys, 0, 0); s.tick(); s.players.get(0).in.seen(); for (Sim.Fx e : s.fx) b.see(e.what(), e.x(), e.y(), e.layer()); s.fx.clear(); b.tick(); }
             Paint p = new Paint(480, 270, 2); Mesh m = new Mesh(); Cam cam = new Cam();
             Stage.look(cam, s, 1, 480 / 270f); Stage.play(m, p, s, cam, 1, false); b.draw(m, 1);
-            int quads = 0; for (int i = 0; i < Mesh.TEX; i++) quads += (m.solid[i].n + m.glass[i].n) / 4;
+            int quads = 0; for (Mesh.Pile zz : m.solid) quads += zz.n / 4; for (Mesh.Pile zz : m.glass) quads += zz.n / 4;
             p.mesh(m, cam.matrix()); p.save("/tmp/s" + n++ + ".png"); System.out.println(q + " " + quads + " quads");
         }
     }

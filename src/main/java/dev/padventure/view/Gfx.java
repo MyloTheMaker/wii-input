@@ -10,6 +10,10 @@ public interface Gfx {
     int h();
     /** Shows a mesh from a camera, over everything drawn so far. */
     void mesh(Mesh m, float[] view);
+    /** Shows something that never changes. Kept wherever it's quickest. */
+    void still(Still s, float[] view, int tint);
+    /** a mesh that stays as it is */
+    final class Still { public final Mesh mesh; public Object kept; public Still(Mesh m) { mesh = m; } }
     void fill(float x, float y, float w, float h, int argb);
     void grad(float x, float y, float w, float h, int top, int bottom);
     void icon(String name, float x, float y, float w, float h, int argb);

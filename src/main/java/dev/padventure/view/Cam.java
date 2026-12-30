@@ -6,6 +6,8 @@ public final class Cam {
     /** more than 0: no perspective, this many blocks from the middle to the top */
     public float flat;
     public float wide = 16 / 9f;
+    /** without perspective: how far it sees, forwards and back */
+    public float deep = 300;
 
     /** projection times view, rows first */
     public float[] matrix() {
@@ -17,7 +19,7 @@ public final class Cam {
         double[][] v = {{r2[0], r2[1], r2[2], -(r2[0] * x + r2[1] * y + r2[2] * z)}, {u2[0], u2[1], u2[2], -(u2[0] * x + u2[1] * y + u2[2] * z)}, {b[0], b[1], b[2], -(b[0] * x + b[1] * y + b[2] * z)}, {0, 0, 0, 1}};
         double near = .3, far = 400;
         double[][] p;
-        if (flat > 0) { near = -300; far = 300; p = new double[][]{{1 / (flat * wide), 0, 0, 0}, {0, 1 / flat, 0, 0}, {0, 0, -2 / (far - near), -(far + near) / (far - near)}, {0, 0, 0, 1}}; }
+        if (flat > 0) { near = -deep; far = deep; p = new double[][]{{1 / (flat * wide), 0, 0, 0}, {0, 1 / flat, 0, 0}, {0, 0, -2 / (far - near), -(far + near) / (far - near)}, {0, 0, 0, 1}}; }
         else { double f = 1 / Math.tan(Math.toRadians(fov) / 2); p = new double[][]{{f / wide, 0, 0, 0}, {0, f, 0, 0}, {0, 0, -(far + near) / (far - near), -2 * far * near / (far - near)}, {0, 0, -1, 0}}; }
         float[] m = new float[16];
         for (int i = 0; i < 4; i++) for (int k = 0; k < 4; k++) { double s = 0; for (int j = 0; j < 4; j++) s += p[i][j] * v[j][k]; m[i * 4 + k] = (float) s; }

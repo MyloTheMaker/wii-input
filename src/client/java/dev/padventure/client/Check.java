@@ -31,7 +31,7 @@ final class Check {
             case 5 -> { var p = ((PlayView) g.app.top()).sim.players.get(0); Padventure.LOG.info("CHECK walked to {} {}", p.x, p.y); shot(mc, "5-walked"); if (p.x < 8) throw new IllegalStateException("The controller didn't move anybody"); g.app.pop(); play("deep", 0, 40, 12); wait = 80; }
             case 6 -> { shot(mc, "6-water"); g.app.pop(); var v = dev.padventure.game.Adventure.read("check", g.app.demo().write()); var l = v.levels.get("scenes"); var a = l.areas.get(0); int t = l.block("minecraft:diamond_block"); for (int i = 0; i < 5; i++) a.set(0, 10 + i, 9, t); EditView e = new EditView(v, l); g.app.open(e); wait = 40; }
             case 7 -> { shot(mc, "7-edit"); g.app.top().key(258, 0); wait = 50; }
-            case 8 -> { shot(mc, "8-edit3d"); g.app.pop(); play("outlet", 1, 14, 4); wait = 110; }
+            case 8 -> { shot(mc, "8-edit3d"); g.app.pop(); play("outlet_boss", 0, 14, 4); wait = 110; }
             case 9 -> { shot(mc, "9-boss"); g.app.pop(); Padventure.LOG.info("CHECK blocks {} title {}", g.blocks("oak").size(), Shell.title()); g.app.open(new dev.padventure.view.CollectionView()); wait = 30; }
             case 10 -> { shot(mc, "10-collection"); g.app.pop(); g.system(); wait = 30; }
             case 11 -> { shot(mc, "11-settings"); must(mc, "OptionsScreen"); mc.screen.onClose(); wait = 20; }

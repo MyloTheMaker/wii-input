@@ -14,6 +14,8 @@ public abstract class Body implements Serializable {
     public int floor;
     public Ent ride;
     protected boolean drop, player;
+    /** the tilting thing under it */
+    public Ent tilts;
 
     public void keep() { px = x; py = y; pz = z; }
     public void at(float x, float y, int layer) { this.x = px = x; this.y = py = y; this.layer = layer; z = pz = layer; }
@@ -50,6 +52,9 @@ public abstract class Body implements Serializable {
             if (stop && on && r + 1 - y < .3f && !s.solid(layer, c, r + 1)) stop = false;
             if (stop) { x = d > 0 ? c - hw - .001f : c + 1 + hw + .001f; wall = d > 0 ? 1 : -1; return; }
         }
+        for (Ent e : s.floors()) if (e.full() && e.layer == layer && !e.gone && e != this && e != carrier()) {
+            float[] b = e.solids(); for (int i = 0; i < b.length; i += 4) { float l = e.x + b[i], u = e.x + b[i + 2]; if (y + .08f >= e.y + b[i + 3] || y + h - .03f <= e.y + b[i + 1]) continue; if (d > 0 && x + hw <= l + .12f && nx + hw > l) { x = l - hw - .001f; wall = 1; return; } if (d < 0 && x - hw >= u - .12f && nx - hw < u) { x = u + hw + .001f; wall = -1; return; } }
+        }
         x = nx;
     }
     private void up(Sim s, float d) {
@@ -58,6 +63,7 @@ public abstract class Body implements Serializable {
             Tile t = s.tile(layer, c, r);
             if (s.solid(layer, c, r) || t.slope || player && t == Tile.HIDDEN) if (best == Integer.MIN_VALUE || Math.abs(c + .5f - x) < Math.abs(best + .5f - x)) best = c;
         }
+        for (Ent e : s.floors()) if (e.full() && e.layer == layer && !e.gone && e != this && e != carrier()) { float[] b = e.solids(); for (int i = 0; i < b.length; i += 4) { float low = e.y + b[i + 1]; if (x + hw - .06f <= e.x + b[i] || x - hw + .06f >= e.x + b[i + 2] || y + h > low + .12f || y + h + d < low) continue; y = low - h - .001f; ceil = true; if (this instanceof Player p && e instanceof Gadget g) Works.bump(s, g, p); return; } }
         if (best == Integer.MIN_VALUE) { y += d; return; }
         // only an edge of the head: slip past it
         if (player && s.tile(layer, best, r) != Tile.HIDDEN) {
@@ -73,7 +79,7 @@ public abstract class Body implements Serializable {
         int kind = 0; Ent on = null;
         // slopes and hills count where the middle is
         int mid = (int) Math.floor(x);
-        boolean curved = false;
+        boolean curved = false; tilts = null;
         for (int r = (int) Math.floor(y + .7f); r >= (int) Math.floor(ny - snap - .01f); r--) {
             Tile t = s.tile(layer, mid, r);
             if (!t.slope) continue;
@@ -83,7 +89,7 @@ public abstract class Body implements Serializable {
         for (Ent e : s.hills()) if (e.layer == layer) {
             float top = e.height(x);
             if (Float.isNaN(top)) continue;
-            if (y >= top - .9f - Math.abs(dx) && ny <= top + snap && top > best) { best = top; lean = (e.height(x + .05f) - e.height(x - .05f)) / .1f; if (Float.isNaN(lean)) lean = 0; kind = Tile.GROUND.ordinal(); curved = true; }
+            if (y >= top - .9f - Math.abs(dx) && ny <= top + snap && top > best) { best = top; lean = (e.height(x + .05f) - e.height(x - .05f)) / .1f; if (Float.isNaN(lean)) lean = 0; kind = Tile.GROUND.ordinal(); curved = true; tilts = e.type.equals("hill") ? null : e; }
         }
         if (!curved) for (int c = (int) Math.floor(x - hw + .04f); c <= (int) Math.floor(x + hw - .04f); c++) for (int r = (int) Math.floor(y + .12f); r >= (int) Math.floor(ny - (was ? .1f : 0) - .001f) - 1; r--) {
             boolean one = s.tile(layer, c, r).oneway;
@@ -93,9 +99,11 @@ public abstract class Body implements Serializable {
             if (y >= top - (one ? .03f : was ? .32f : .1f) && ny <= top + (was ? .1f : 0) && top > best && !s.solid(layer, c, r + 1)) { best = top; lean = 0; kind = s.at(layer, c, r); }
             if (c == mid) break;
         }
-        for (Ent e : s.floors()) if (e.layer == layer && !e.gone && e != this && e != carrier() && Math.abs(e.x - x) < e.hw + hw * .7f) {
-            float top = e.y + e.h, before = e.py + e.h;
-            if (y >= Math.min(top, before) - .12f && ny <= top + (was ? .12f : 0) && top > best && !drop) { best = top; lean = 0; kind = Tile.HARD.ordinal(); on = e; }
+        for (Ent e : s.floors()) if (e.layer == layer && !e.gone && e != this && e != carrier()) {
+            float[] b = e.boxes(); if (b == null) { if (Math.abs(e.x - x) >= e.hw + hw * .7f) continue; b = new float[]{0, 0, 0, e.h}; }
+            for (int i = 0; i < b.length; i += 4) { if (b.length > 4 || e.boxes() != null) if (x + hw * .7f <= e.x + b[i] || x - hw * .7f >= e.x + b[i + 2]) continue;
+                float top = e.y + b[i + 3], before = e.py + b[i + 3];
+                if (y >= Math.min(top, before) - .12f && ny <= top + (was ? .12f : 0) && top > best && (!drop || e.full())) { best = top; lean = 0; kind = Tile.HARD.ordinal(); on = e; } }
         }
         if (best > -1e8f && ny <= best + snap) { y = best; grounded = true; slope = lean; floor = kind; ride = on; } else y = ny;
     }

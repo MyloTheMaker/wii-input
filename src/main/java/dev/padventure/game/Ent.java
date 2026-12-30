@@ -15,4 +15,12 @@ public abstract class Ent extends Body {
     /** keeps going when nobody is near */
     protected boolean always() { return false; }
     public float height(float x) { return Float.NaN; }
+    /** what it hangs on or turns around, and where it was then */
+    public Ent hub; public float offX, offY;
+    /** solid from below and from the sides too */
+    public boolean full() { return false; }
+    /** the solid parts of it, when it isn't simply a box: left, bottom, right, top of each, measured from where it stands */
+    public float[] boxes() { return null; }
+    static final float[] NOBOX = {};
+    float[] solids() { float[] b = boxes(); return b != null ? b : new float[]{-hw, 0, hw, h}; }
 }

@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 /** Draws the game into a picture without Minecraft, to look at it while working on it. */
 public final class Paint implements Gfx {
     final BufferedImage im; final int w, h, k; final int[] px; final float[] zb;
-    final BufferedImage[] tex = new BufferedImage[Mesh.TEX]; final int[][] tp = new int[Mesh.TEX][];
+    final BufferedImage[] tex = new BufferedImage[4]; final int[][] tp = new int[4][];
     final Graphics2D g;
     Paint(int w, int h, int k) throws Exception {
         this.w = w; this.h = h; this.k = k; im = new BufferedImage(w * k, h * k, BufferedImage.TYPE_INT_ARGB); px = ((java.awt.image.DataBufferInt) im.getRaster().getDataBuffer()).getData(); zb = new float[px.length];
@@ -24,7 +24,8 @@ public final class Paint implements Gfx {
         g.setFont(new Font("DejaVu Sans Mono", Font.BOLD, 1).deriveFont(8.6f));
     }
     public int w() { return w; } public int h() { return h; }
-    public void mesh(Mesh m, float[] v) { java.util.Arrays.fill(zb, 1e9f); for (int i = 0; i < Mesh.TEX; i++) if (tp[i] != null) pile(m.solid[i], v, i, false); for (int i = 0; i < Mesh.TEX; i++) if (tp[i] != null) pile(m.glass[i], v, i, true); }
+    public void mesh(Mesh m, float[] v) { java.util.Arrays.fill(zb, 1e9f); for (Mesh.Pile q : m.solid) if (q.tex > 3 || tp[q.tex] != null) pile(q, v, q.tex, false); for (Mesh.Pile q : m.glass) if (q.tex > 3 || tp[q.tex] != null) pile(q, v, q.tex, true); }
+    public void still(Still s, float[] v, int tint) { mesh(s.mesh, v); }
     private void pile(Mesh.Pile p, float[] v, int t, boolean glass) {
         float[][] c = new float[4][];
         for (int q = 0; q < p.n; q += 4) {
@@ -38,14 +39,14 @@ public final class Paint implements Gfx {
         float area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
         if (Math.abs(area) < 1e-6) return;
         int W = w * k, H = h * k, x0 = (int) Math.max(0, Math.floor(Math.min(a[0], Math.min(b[0], c[0])))), x1 = (int) Math.min(W - 1, Math.ceil(Math.max(a[0], Math.max(b[0], c[0])))), y0 = (int) Math.max(0, Math.floor(Math.min(a[1], Math.min(b[1], c[1])))), y1 = (int) Math.min(H - 1, Math.ceil(Math.max(a[1], Math.max(b[1], c[1]))));
-        int tw = tex[t].getWidth(), th = tex[t].getHeight(); int[] d = tp[t];
+        dev.padventure.wii.Pic own = t > 3 ? dev.padventure.view.Art.PICS.get(t - 4) : null; int tw = own != null ? own.w : tex[t].getWidth(), th = own != null ? own.h : tex[t].getHeight(); int[] d = own != null ? own.px : tp[t];
         for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) {
             float px_ = x + .5f, py = y + .5f, wb = ((px_ - a[0]) * (c[1] - a[1]) - (py - a[1]) * (c[0] - a[0])) / area, wc = ((b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px_ - a[0])) / area, wa = 1 - wb - wc;
             if (wa < 0 || wb < 0 || wc < 0) continue;
             float z = wa * a[2] + wb * b[2] + wc * c[2]; int i = y * W + x;
             if (z < -1 || z >= zb[i]) continue;
             float q = wa * a[3] + wb * b[3] + wc * c[3], u = (wa * a[4] + wb * b[4] + wc * c[4]) / q, v = (wa * a[5] + wb * b[5] + wc * c[5]) / q;
-            int s = d[Math.max(0, Math.min(th - 1, (int) (v * th))) * tw + Math.max(0, Math.min(tw - 1, (int) (u * tw)))];
+            int s = own != null ? own.at((int) Math.floor(u * tw), (int) Math.floor(v * th)) : d[Math.max(0, Math.min(th - 1, (int) (v * th))) * tw + Math.max(0, Math.min(tw - 1, (int) (u * tw)))];
             int col = ca == cb && cb == cc ? ca : blend(ca, cb, cc, wa, wb, wc);
             s = Mesh.mul(s, col);
             int al = s >>> 24;

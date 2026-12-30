@@ -5,24 +5,32 @@ import java.util.Arrays;
 
 /** A pile of textured quads, with a place to stand while adding them. Right is x, up is y, towards you is z. */
 public final class Mesh {
-    public static final int TEX = 4;
     /** five numbers a corner: x y z u v; and one colour */
-    public static final class Pile { public float[] v = new float[4096]; public int[] c = new int[1024]; public int n; void need() { if (n * 5 + 20 > v.length) v = Arrays.copyOf(v, v.length * 2); if (n + 4 > c.length) c = Arrays.copyOf(c, c.length * 2); } }
-    public final Pile[] solid = new Pile[TEX], glass = new Pile[TEX];
+    public static final class Pile { public float[] v = new float[1280]; public int[] c = new int[256]; public int n, tex, stage; void need() { if (n * 5 + 20 > v.length) v = Arrays.copyOf(v, v.length * 2); if (n + 4 > c.length) c = Arrays.copyOf(c, c.length * 2); } }
+    /** what's in it, in the order it has to be drawn: glass after everything solid, and the nearer stages after the others */
+    public final java.util.List<Pile> solid = new java.util.ArrayList<>(), glass = new java.util.ArrayList<>();
+    private final java.util.Map<Integer, Pile> all = new java.util.HashMap<>();
+    private Pile thick, thin; private int stage;
     private int tex;
     private float[] m = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     private final ArrayDeque<float[]> stack = new ArrayDeque<>();
     /** everything added is multiplied by this */
     public int tint = 0xFFFFFFFF;
     public boolean see;
-    public Mesh() { for (int i = 0; i < TEX; i++) { solid[i] = new Pile(); glass[i] = new Pile(); } }
-    public Mesh clear() { for (int i = 0; i < TEX; i++) solid[i].n = glass[i].n = 0; stack.clear(); m = new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}; tint = -1; see = false; tex = 0; return this; }
-    public Mesh tex(int t) { tex = t; return this; }
+    public Mesh clear() { for (Pile p : solid) p.n = 0; for (Pile p : glass) p.n = 0; solid.clear(); glass.clear(); stack.clear(); m = new float[]{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}; tint = -1; see = false; tex = stage = 0; thick = thin = null; return this; }
+    /** which picture comes next: one of the four everybody knows, or one of an imported adventure's own */
+    public Mesh tex(int t) { if (t != tex) { tex = t; thick = thin = null; } return this; }
+    /** see-through things on a later stage are drawn after those on the ones before */
+    public Mesh stage(int s) { if (s != stage) { stage = s; thin = null; } return this; }
+    private Pile solid() { if (thick == null) { thick = all.computeIfAbsent(tex, k -> { Pile p = new Pile(); p.tex = k; return p; }); if (thick.n == 0 && !solid.contains(thick)) solid.add(thick); } return thick; }
+    private Pile glass() { if (thin == null) { int s = stage; thin = all.computeIfAbsent(tex | s + 1 << 24, k -> { Pile p = new Pile(); p.tex = k & 0xFFFFFF; p.stage = s; return p; }); if (thin.n == 0 && !glass.contains(thin)) { int i = glass.size(); while (i > 0 && glass.get(i - 1).stage > s) i--; glass.add(i, thin); } } return thin; }
 
     public Mesh push() { stack.push(m.clone()); return this; }
     public Mesh pop() { m = stack.pop(); return this; }
     public Mesh move(float x, float y, float z) { for (int i = 0; i < 12; i += 4) m[i + 3] += m[i] * x + m[i + 1] * y + m[i + 2] * z; return this; }
     public Mesh scale(float x, float y, float z) { for (int i = 0; i < 12; i += 4) { m[i] *= x; m[i + 1] *= y; m[i + 2] *= z; } return this; }
+    /** stands where a joint of a model is; its places are in dots, a sixteenth of a block each */
+    public Mesh under(float[] w) { float[] o = new float[12]; for (int i = 0; i < 12; i += 4) for (int j = 0; j < 4; j++) o[i + j] = m[i] * w[j] * (j == 3 ? 1 / 16f : 1) + m[i + 1] * w[4 + j] * (j == 3 ? 1 / 16f : 1) + m[i + 2] * w[8 + j] * (j == 3 ? 1 / 16f : 1) + (j == 3 ? m[i + 3] : 0); m = o; return this; }
     public Mesh scale(float s) { return scale(s, s, s); }
     private Mesh turn(int a, int b, double r) { float c = (float) Math.cos(r), s = (float) Math.sin(r); for (int i = 0; i < 12; i += 4) { float p = m[i + a], q = m[i + b]; m[i + a] = p * c + q * s; m[i + b] = q * c - p * s; } return this; }
     public Mesh rx(double r) { return turn(1, 2, r); }
@@ -42,13 +50,15 @@ public final class Mesh {
     /** Corners go: bottom left, bottom right, top right, top left. */
     public void quad(float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float u0, float v0, float u1, float v1, int c) {
         c = mul(c, tint);
-        Pile p = (c >>> 24) < 250 || see ? glass[tex] : solid[tex];
+        Pile p = (c >>> 24) < 250 || see ? glass() : solid();
         p.need();
         corner(p, ax, ay, az, u0, v1, c); corner(p, bx, by, bz, u1, v1, c); corner(p, cx, cy, cz, u1, v0, c); corner(p, dx, dy, dz, u0, v0, c);
     }
     /** four corners, each with its own place on the picture and colour */
-    public void free(float[] xyz, float[] uv, int[] col) { Pile p = see || (col[0] >>> 24) < 250 ? glass[tex] : solid[tex]; p.need(); for (int i = 0; i < 4; i++) corner(p, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], mul(col[i], tint)); }
+    public void free(float[] xyz, float[] uv, int[] col) { Pile p = see || (col[0] >>> 24) < 250 ? glass() : solid(); p.need(); for (int i = 0; i < 4; i++) corner(p, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], mul(col[i], tint)); }
 
+    /** one three-sided piece; the last corner is there twice */
+    public void tri(float[] p, int i, float[] uv, int j, int[] col, boolean soft) { Pile q = soft || see ? glass() : solid(); q.need(); for (int k = 0; k < 4; k++) { int c = Math.min(2, k); corner(q, p[i + c * 3], p[i + c * 3 + 1], p[i + c * 3 + 2], uv[j + c * 2], uv[j + c * 2 + 1], mul(col[c], tint)); } }
     public static final float FRONT = .94f, SIDE = .76f, TOP = 1.08f, UNDER = .55f, BACK = .7f;
     /** A box from one corner to the other. */
     public void box(float x0, float y0, float z0, float x1, float y1, float z1, float[] front, float[] side, float[] top, int c) {

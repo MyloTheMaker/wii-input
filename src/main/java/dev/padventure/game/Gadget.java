@@ -5,17 +5,34 @@ public final class Gadget extends Ent {
     public int wait, got;
     public float open, turn;
     public boolean used, going;
-    private int seg; private boolean back; private float part, homeX, homeY;
+    private int seg; private boolean back; private float homeX, homeY;
+    int count; public float part, along, spin; public Player rider;
+    /** out, for the one you ride: how much longer */
+    public int tongue() { return type.equals("mount") ? count : 0; }
+    void lick() { if (count == 0) count = 30; }
 
     public Gadget(Spawn f) {
         super(f.type, f);
         Thing t = Thing.of(type);
         hw = t.w / 2; h = t.h;
         if (type.equals("platform")) { hw = Math.max(1, f.num("w")) / 2; h = .5f; }
+        if (type.matches("box|chunk|stomper|leave|logic|blocks")) { hw = Math.max(.1f, f.num("w")) / 2; h = Math.max(.1f, f.num("h")); }
+        if (type.equals("switch") && f.is("big")) { hw = 1.4f; h = 1.6f; }
         homeX = f.x; homeY = f.y;
     }
-    @Override public boolean stand() { return type.equals("platform") && !used; }
-    @Override protected boolean always() { return type.equals("platform"); }
+    @Override public boolean stand() { return type.equals("platform") && !used || full(); }
+    @Override public boolean full() { return type.equals("box") && !(from.get("kind").equals("prize") && from.is("hidden") && !used) || type.equals("chunk") && !from.get("kind").equals("ghost") || type.equals("stomper"); }
+    @Override public float[] boxes() {
+        if (type.equals("chunk")) { if (parts == null) { String[] c = from.get("parts").split(","); parts = c.length < 4 ? NOBOX : new float[c.length / 4 * 4]; for (int i = 0; i < parts.length; i++) parts[i] = Float.parseFloat(c[i]); } return parts; }
+        if (type.equals("stomper")) { int[] w = Works.way(from.get("dir")); float a = -40, b = open; return w[0] == 0 ? w[1] > 0 ? new float[]{-hw, a, hw, b} : new float[]{-hw, -b, hw, -a} : w[0] > 0 ? new float[]{a, -hw, b, hw} : new float[]{-b, -hw, -a, hw}; }
+        return null;
+    }
+    private transient float[] parts;
+    /** water that hangs in the air */
+    boolean within(float px, float py) { float a = (px - x) / Math.max(1, from.num("w") / 2), b = (py - y) / Math.max(1, from.num("h") / 2); return a * a + b * b < 1; }
+    /** takes something along that hangs on it */
+    void carry(Ent e) { float c = (float) Math.cos(turn), s = (float) Math.sin(turn); e.x = x + e.offX * c - e.offY * s; e.y = y + e.offX * s + e.offY * c; if (e.type.matches("coin|medal|heart|box|chunk") && !from.get("kind").matches("line|path")) { float m = e.h / 2, ox = e.offX, oy = e.offY + m; e.x = x + ox * c - oy * s; e.y = y + ox * s + oy * c - m; } }
+    @Override protected boolean always() { return type.matches("platform|hub|logic|blocks|scroller|chunk|leave|jet|stomper|mount") || hub != null; }
     public float angle() { float t = from.num("turn"); return from.num("aim") + (t == 0 ? 0 : (float) Math.sin(turn) * t); }
 
     // ---------------------------------------------------------------- hills
@@ -35,6 +52,7 @@ public final class Gadget extends Ent {
     }
     /** How high the ground is there, or NaN beside it. */
     @Override public float height(float at) {
+        if (type.equals("seesaw") || type.equals("turner")) { double t = Math.IEEEremainder(turn, Math.PI); if (Math.abs(t) > 1) return Float.NaN; float half = from.num("w") / 2 * (float) Math.cos(t), q = at - x; return Math.abs(q) > half ? Float.NaN : y + q * (float) Math.tan(t) + (type.equals("turner") ? .25f : 0); }
         if (!type.equals("hill")) return Float.NaN;
         if (pts == null) shape();
         float q = at - x; int n = lean.length;
@@ -58,6 +76,8 @@ public final class Gadget extends Ent {
 
     @Override protected void tick(Sim s) {
         if (wait > 0) wait--;
+        if (Thing.of(type).tab.equals("Works") || type.matches("mount|bubble|box|seesaw|turner|rope|switch|jet|stomper")) { Works.tick(s, this); return; }
+        if (type.equals("platform") && !s.on(from.whole("on"))) return;
         switch (type) {
             case "platform" -> {
                 boolean on = false; for (Player p : s.players) on |= p.ride == this && p.grounded;
@@ -78,6 +98,7 @@ public final class Gadget extends Ent {
     @Override protected void touch(Sim s, Player p) {
         if (p.mode != Player.Mode.PLAY && !(type.equals("goal") || type.equals("check"))) return;
         switch (type) {
+            case "switch", "bubble", "mount" -> Works.touch(s, this, p);
             case "spring" -> {
                 String d = from.get("dir"); float v = from.num("power");
                 if (d.equals("up") && p.vy <= 0 && p.py > y + .15f) { p.vy = v; p.y = Math.max(p.y, y + h * .6f); p.grounded = false; p.pound = p.roll = false; p.air = 8; p.coyote = 0; p.puffs = 0; p.twirl = false; }
@@ -88,7 +109,7 @@ public final class Gadget extends Ent {
             case "check" -> { if (!used) { for (Ent e : s.ents()) if (e instanceof Gadget g && g.type.equals("check")) g.used = false; used = true; s.check(this); s.fx("check", x, y + 1.4f, layer); if (p.power == Power.SMALL) p.take(s, "heart"); } }
             case "ring" -> { if (!used) { used = true; wait = 560; got = 0; s.fx("ring", x, y + 1, layer); float[] q = from.points(); for (int i = 0; i < 8; i++) { int k = Math.min(q.length / 2 - 1, i); Item c = new Item("red", null); c.still = true; c.ring = this; float cx = x + q[k * 2] + (i - k) * 1.6f, cy = y + q[k * 2 + 1]; for (int u = 0; u < 8 && (s.solid(layer, (int) Math.floor(cx), (int) Math.floor(cy + .3f)) || s.tile(layer, (int) Math.floor(cx), (int) Math.floor(cy + .3f)).slope); u++) cy++; c.at(cx, cy, layer); s.add(c); } } }
             case "goal" -> { if (s.done == null && p.mode != Player.Mode.DEAD && Math.abs(p.x - x) < .55f) { int high = Math.max(0, Math.min(8, (int) (p.y - y))); s.finish(from.get("exit").equals("secret") ? "secret" : "normal", high); p.x = x; } }
-            case "door" -> { if (p.in.hit(Ctl.UP) && p.grounded && Math.abs(p.x - x) < .55f) { if (from.is("lock") && !used) { if (s.keys <= 0) { s.fx("locked", x, y + 1, layer); return; } s.keys--; used = true; s.fx("unlock", x, y + 1, layer); } open = 1.6f; s.warp(p, this); } }
+            case "door" -> { if (p.in.hit(Ctl.UP) && p.grounded && Math.abs(p.x - x) < .55f) { if (from.is("lock") && !used) { if (s.keys <= 0) { s.fx("locked", x, y + 1, layer); return; } s.keys--; used = true; s.fx("unlock", x, y + 1, layer); } open = 1.6f; if (from.is("ends")) { if (s.done == null) { s.fx("door", x, y, layer); s.finish("normal", -2); } } else s.warp(p, this); } }
             case "hop" -> { if (p.grounded && Math.abs(p.x - x) < 1 || p.vy < 0) s.hop(p, this); }
             case "sign" -> open = Math.min(1, open + .15f);
             case "npc" -> { open = Math.min(1, open + .15f); if (p.in.hit(Ctl.UP) && p.grounded) s.say(from.get("who"), from.get("text")); }

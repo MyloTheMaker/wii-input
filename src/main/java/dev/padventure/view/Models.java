@@ -137,6 +137,8 @@ public final class Models {
     public static int rainbow(float t) { t = (t % 1 + 1) % 1 * 6; int i = (int) t; float f = t - i; int a = (int) (255 * f), b = 255 - a; return 0xFF000000 | switch (i) { case 0 -> 0xFF0000 | a << 8; case 1 -> 0x00FF00 | b << 16; case 2 -> 0x00FF00 | a; case 3 -> 0x0000FF | b << 8; case 4 -> 0x0000FF | a << 16; default -> 0xFF0000 | b; }; }
 
     // ---------------------------------------------------------------- everybody else
+    /** fire along a line that goes to the right */
+    static void flame(Mesh m, float len, float t) { for (float k = .4f; k < len; k += .36f) { float s = .5f + .22f * (float) Math.sin(t * .5f + k * 3) + k * .05f; m.push().move(k, 0, .2f).rz(t * .2f + k * 2); m.cube(0, 0, 0, s, s, s, "ember", -1); m.pop(); } }
     public static void ent(Mesh m, Ent e, float a, float z, float time, int c) {
         float x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
         m.tex(0).push().move(x, y, z);
@@ -147,11 +149,12 @@ public final class Models {
     public static void spawn(Mesh m, Spawn s, float z, float time, int c) {
         m.tex(0).push().move(s.x, s.y, z);
         dev.padventure.game.Thing t = dev.padventure.game.Thing.of(s.type);
-        if (t.tab.equals("Enemies")) { Foe f = new Foe(s.type, s); f.turn = s.type.equals("eel") ? 1 : 0; foe(m, f, time, c); } else if (t.tab.equals("Items")) item(m, s.type, time, c, false); else if (t.tab.equals("Scenery")) scenery(m, s, time, c); else gadget(m, s, null, time, c, true);
+        if (t.tab.equals("Enemies") || s.type.equals("cargo")) { Foe f = new Foe(s.type, s); f.turn = s.type.equals("eel") ? 1 : 0; foe(m, f, time, c); } else if (t.tab.equals("Items")) item(m, s.type, time, c, false); else if (t.tab.equals("Scenery")) scenery(m, s, time, c); else gadget(m, s, null, time, c, true);
         m.pop();
     }
     public static void item(Mesh m, String type, float t, int c, boolean dropped) {
         float bob = dropped ? 0 : (float) Math.sin(t * .06f) * .05f;
+        if (type.equals("coin")) { m.push().move(0, .4f, 0).ry(t * .12f); coin(m, c); m.pop(); return; }
         if (type.equals("red")) { m.push().move(0, .4f, 0).ry(t * .12f); m.thick("redcoin", 0, 0, 0, .74f, .12f, c); m.pop(); return; }
         if (type.equals("spark") || type.equals("rain")) { m.push().move(0, .4f, 0).ry(t * .22f); coin(m, c); m.pop(); return; }
         float s = type.equals("medal") ? 1.35f : type.equals("seed") || type.equals("giant") ? 1.1f : .92f;
@@ -172,6 +175,8 @@ public final class Models {
             case "bomb" -> { m.push().move(0, .25f, 0).rz(-s.x * 2); m.thick("bomb", 0, 0, 0, .75f, .4f, s.age > 50 && s.age / 4 % 2 == 0 ? 0xFFFF7A5A : c); m.pop(); }
             case "bolt" -> { int d = s.vx < 0 ? -1 : 1; m.push().ry(d < 0 ? PI : 0); m.box(-.5f, 0, -.35f, .3f, .7f, .35f, "bolt_f", "bolt_s", "bolt_s", c); m.box(.3f, .1f, -.25f, .5f, .6f, .25f, "bolt_s", c); m.box(-.62f, .06f, -.28f, -.5f, .64f, .28f, "surge_s_bolt", c); m.pop(); m.flat("puff", -d * (.8f + s.age % 8 * .05f), .1f, 0, .5f, .5f, 0x60FFFFFF); }
             case "wrench" -> { m.push().move(0, .2f, 0).rz(t * .35f); m.cube(0, 0, 0, .7f, .16f, .16f, "wrench", c); m.cube(.36f, .12f, 0, .14f, .28f, .18f, "wrench", c); m.cube(.36f, -.12f, 0, .14f, .28f, .18f, "wrench", c); m.pop(); }
+            case "flare" -> { m.push().move(0, .2f, 0).rz(t * .3f); m.cube(0, 0, 0, .4f, .4f, .4f, "flare", W); m.pop(); m.flat("halo", 0, -.4f, -.1f, 1.2f, 1.2f, 0x90FF9A3A); }
+            case "pebble", "prickle" -> { m.push().move(0, .2f, 0).rz(-s.x * 2.5f); m.cube(0, 0, 0, .4f, .4f, .4f, s.type, c); m.cube(0, 0, 0, .54f, .22f, .22f, s.type, c); m.pop(); }
             case "wave" -> { for (int i = 0; i < 4; i++) m.flat("crystal", (i - 1.5f) * .22f, -.05f, (i % 2) * .2f, .55f, .55f + .35f * (float) Math.abs(Math.sin(t * .5f + i)), 0xFFFFE066); }
             case "icicle" -> { for (int i = 0; i < 4; i++) m.cube(s.age < 24 ? (float) Math.sin(t * 1.5f) * .04f : 0, .1f + i * .2f, 0, .12f + i * .09f, .22f, .12f + i * .09f, "ice_icicle", c); }
             case "zap" -> { m.push().move(0, .2f, 0).rz(t * .5f); m.thick("shine", 0, 0, 0, 1.1f, .2f, 0xFFFFF07A); m.pop(); m.flat("halo", 0, -.6f, -.1f, 1.6f, 1.6f, 0xA0FFD23F); }
@@ -190,6 +195,7 @@ public final class Models {
         if (f.big) m.scale(2);
         float yaw = f.left ? -.95f : .95f;
         boolean walk = f.frozen == 0 && f.dying == 0;
+        if (Extras.foe(m, f, t, c, yaw, walk)) { m.pop(); return; }
         switch (f.type) {
             case "stump" -> { m.ry(yaw); feet(m, .22f, t, "stump_foot", walk, c); m.box(-.42f, .18f, -.38f, .42f, .9f, .38f, "stump_f", "stump_s", "stump_t", c); m.box(-.14f, .88f, -.1f, -.02f, 1.08f, .02f, "stump_s", c); m.cube(-.04f, 1.12f, -.04f, .26f, .14f, .2f, "leaf_stump", c); if (f.wings) wings(m, t, c); }
             case "roly" -> {
@@ -223,7 +229,7 @@ public final class Models {
             default -> m.box(-.4f, 0, -.4f, .4f, .8f, .4f, "white", c);
         }
         m.pop();
-        if (f.frozen > 0) { float w = f.hw + .12f; boolean see = m.see; m.box(-w, 0, -w, w, f.h + .1f, w, "ice", 0x90FFFFFF); m.see = see; }
+        if (f.frozen > 0) { float w = f.hw + .12f; boolean see = m.see; m.box(-w, 0, -w, w, f.h + .1f, w, "ice_block", 0x90FFFFFF); m.see = see; }
     }
     private static void dizzy(Mesh m, float t, float y) { for (int i = 0; i < 3; i++) { double q = t * .12 + i * 2.1; m.flat("shine", (float) Math.cos(q) * .9f, y + .1f, (float) Math.sin(q) * .5f, .5f, .5f, 0xFFFFE066); } }
     private static void wings(Mesh m, float t, int c) { for (int k = -1; k <= 1; k += 2) { m.push().move(k * .4f, .6f, -.1f).rz(k * (.35 + Math.sin(t * .4f) * .5)); m.box(k < 0 ? -.55f : 0, -.12f, -.05f, k < 0 ? 0 : .55f, .28f, .05f, "wing_b", c); m.pop(); } }
@@ -231,6 +237,7 @@ public final class Models {
     // ---------------------------------------------------------------- gadgets and scenery
     /** g is null in the editor */
     public static void gadget(Mesh m, Spawn s, Gadget g, float t, int c, boolean edit) {
+        if (Extras.gadget(m, s, g, t, c, edit)) return;
         switch (s.type) {
             case "start" -> { m.box(-.06f, 0, -.06f, .06f, 1.9f, .06f, "metal_start", c); m.box(.06f, 1.2f, -.03f, 1.1f, 1.85f, .03f, "leaf_start", c); }
             case "door" -> {
@@ -273,6 +280,9 @@ public final class Models {
     public static void scenery(Mesh m, Spawn s, float t, int c) {
         m.push().move(0, 0, s.is("back") ? -1.7f : 0); float sway = (float) Math.sin(t * .02f + s.x) * .05f;
         switch (s.type) {
+            case "palm" -> { float h = 3 + s.whole("size") * .5f; for (float y = 0; y < h; y += .5f) m.cube((float) Math.sin(y * .25f) * .5f, y + .25f, 0, .34f, .54f, .34f, "palm_trunk", c); m.push().move((float) Math.sin(h * .25f) * .5f + sway, h, 0); for (int i = 0; i < 6; i++) { m.push().ry(i * PI / 3).rz(-.35f); m.box(.1f, -.06f, -.22f, 1.1f, .06f, .22f, "palm_leaf", c); m.move(1.05f, 0, 0).rz(-.6f); m.box(0, -.05f, -.17f, .8f, .05f, .17f, "palm_leaf", c); m.pop(); } m.pop(); }
+            case "bush" -> { float k = 1 + s.whole("size") * .5f; m.cube(0, .35f * k, 0, 1.5f * k, .7f * k, 1, "bush_big", c); m.cube(-.4f * k, .6f * k, .1f, .8f * k, .6f * k, .8f, "bush_big", Mesh.shade(c, 1.06f)); m.cube(.4f * k, .5f * k, .15f, .7f * k, .5f * k, .8f, "bush_big", Mesh.shade(c, .95f)); }
+            case "prop" -> { if (s.get("look").equals("muncher")) { float b = (float) Math.abs(Math.sin(t * .12f)) * .08f; m.box(-.42f, 0, -.4f, .42f, .8f + b, .4f, "muncher", c); } else m.box(-.5f, 0, -.1f, .5f, 2, .1f, "wood_door", Mesh.shade(c, .7f)); }
             case "tree" -> { m.box(-.28f, 0, -.28f, .28f, 2.4f, .28f, "bark_tree", c); m.push().move(sway, 0, 0); m.cube(0, 3.2f, 0, 2.6f, 1.8f, 2.2f, "leaf_tree", c); m.cube(.2f, 4.2f, 0, 1.7f, 1, 1.5f, "leaf_tree", Mesh.shade(c, 1.1f)); m.cube(-.8f, 2.7f, .5f, 1.2f, .9f, 1.2f, "leaf_tree", Mesh.shade(c, .92f)); m.pop(); }
             case "pine" -> { m.box(-.22f, 0, -.22f, .22f, 1.4f, .22f, "bark_pine", c); for (int i = 0; i < 4; i++) { float w = 2.6f - i * .6f; m.cube(sway * i, 1.5f + i * .95f, 0, w, .8f, w, "leaf_night", c); m.cube(sway * i, 1.95f + i * .95f, 0, w * .86f, .18f, w * .86f, "leaf_snow", c); } }
             case "rock" -> { m.box(-.9f, 0, -.6f, .7f, .9f, .6f, "stone_rock", c); m.box(-.3f, .5f, -.4f, 1, 1.4f, .5f, "stone_rock", Mesh.shade(c, 1.1f)); }

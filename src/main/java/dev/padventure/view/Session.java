@@ -12,7 +12,9 @@ import dev.padventure.game.World;
 /** An adventure being played: who's in it, and how far they are. */
 public final class Session {
     public final App app; public final Adventure adv; public final Save save; public final int slot;
-    public int players = 1;
+    public int players = 1; private boolean own;
+    /** an adventure that isn't the story: it has a save of its own, next to the three */
+    public static Session own(App app, Adventure a) { Save s = app.saveOf(a.id); Session o = new Session(app, a, s == null ? new Save() : s, -1); o.own = true; return o; }
     public Session(App app, Adventure adv, Save save, int slot) { this.app = app; this.adv = adv; this.save = save; this.slot = slot; save.adventure = adv.id; save.renew(adv); }
     static <T> void at(java.util.List<T> l, int i, T v, T none) { while (l.size() <= i) l.add(none); l.set(i, v); }
     public int who(int i) { return i < save.who.size() ? save.who.get(i) : i; }
@@ -33,5 +35,5 @@ public final class Session {
         return s;
     }
     public void keep(Sim s) { save.lives = s.lives; save.coins = s.coins; save.score = s.score; if (lent == null) for (Player p : s.players) { at(save.power, p.slot, p.power.name(), "SMALL"); at(save.reserve, p.slot, p.reserve, ""); } }
-    public void store() { app.save(slot, save); }
+    public void store() { if (own) app.saveOf(adv.id, save); else app.save(slot, save); }
 }

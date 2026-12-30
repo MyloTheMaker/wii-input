@@ -1,0 +1,213 @@
+copper
+   0/23 at area 0 layer 0 x 4.8 y 5.7 PLAY BIG keys 0, 0.1s played, 0s
+   1/23 at area 0 layer 0 x 17.8 y 6.7 WARP BIG keys 0, 1.6s played, 2s
+   2/23 at area 1 layer 0 x 14.0 y 7.7 PLAY BIG keys 0, 4.0s played, 4s
+   3/23 at area 1 layer 0 x 27.1 y 4.9 PLAY BIG keys 0, 5.5s played, 6s
+   4/23 at area 1 layer 0 x 33.1 y 8.0 PLAY BIG keys 0, 6.1s played, 6s
+   5/23 at area 1 layer 0 x 42.0 y 3.0 PLAY BIG keys 0, 7.3s played, 7s
+   7/23 at area 1 layer 0 x 44.6 y 3.0 PLAY BIG keys 0, 10.9s played, 10s
+   8/23 at area 1 layer 0 x 51.1 y 3.3 PLAY BIG keys 0, 11.6s played, 10s
+   9/23 at area 1 layer 0 x 57.7 y 7.3 PLAY BIG keys 0, 12.3s played, 11s
+   10/23 at area 1 layer 0 x 62.9 y 8.0 PLAY BIG keys 0, 12.8s played, 11s
+   11/23 at area 1 layer 0 x 72.2 y 3.3 PLAY BIG keys 0, 13.7s played, 12s
+   12/23 at area 1 layer 0 x 76.1 y 3.0 PLAY BIG keys 0, 14.1s played, 12s
+   13/23 at area 1 layer 0 x 82.2 y 3.0 PLAY BIG keys 0, 14.7s played, 12s
+   14/23 at area 1 layer 0 x 94.1 y 4.2 PLAY BIG keys 0, 15.6s played, 13s
+   15/23 at area 1 layer 0 x 99.2 y 5.4 PLAY BIG keys 0, 16.0s played, 13s
+   16/23 at area 1 layer 0 x 103.2 y 12.0 PLAY BIG keys 0, 18.7s played, 16s
+   17/23 at area 1 layer 0 x 117.1 y 12.0 PLAY BIG keys 0, 20.0s played, 17s
+   18/23 at area 1 layer 0 x 127.3 y 10.3 PLAY BIG keys 0, 20.8s played, 17s
+   19/23 at area 1 layer 0 x 132.4 y 11.0 PLAY SMALL keys 0, 21.2s played, 18s
+   20/23 at area 1 layer 0 x 142.1 y 5.1 PLAY BIG keys 0, 22.1s played, 18s
+   21/23 at area 1 layer 0 x 154.3 y 7.1 PLAY BIG keys 0, 23.2s played, 19s
+   22/23 at area 1 layer 0 x 168.1 y 7.7 WARP BIG keys 0, 24.4s played, 20s
+copper: finished in 27 s
+bonus
+   0/4 at area 0 layer 0 x 4.8 y 4.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/4 at area 0 layer 0 x 40.0 y 4.0 PLAY BIG keys 0, 3.5s played, 1s
+   2/4 at area 0 layer 0 x 79.0 y 4.0 PLAY BIG keys 0, 6.5s played, 2s
+   3/4 at area 0 layer 0 x 119.7 y 5.0 PLAY BIG keys 0, 9.7s played, 2s
+bonus: finished in 11 s
+cloud
+   0/23 at area 0 layer 0 x 4.8 y 8.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/23 at area 0 layer 0 x 13.0 y 9.2 PLAY BIG keys 0, 1.1s played, 1s
+   2/23 at area 0 layer 0 x 20.9 y 11.0 PLAY BIG keys 0, 1.9s played, 1s
+   3/23 at area 0 layer 0 x 26.2 y 12.4 PLAY BIG keys 0, 2.4s played, 1s
+   4/23 at area 0 layer 0 x 38.1 y 13.2 PLAY BIG keys 0, 3.6s played, 2s
+   5/23 at area 0 layer 0 x 45.9 y 13.2 PLAY BIG keys 0, 4.4s played, 3s
+   6/23 at area 0 layer 0 x 56.5 y 11.8 PLAY BIG keys 0, 5.5s played, 3s
+   7/23 at area 0 layer 0 x 64.1 y 12.0 PLAY BIG keys 0, 6.3s played, 4s
+   8/23 at area 0 layer 0 x 77.6 y 12.0 CANNON BIG keys 0, 7.6s played, 5s
+   9/23 at area 0 layer 0 x 95.2 y 12.0 PLAY BIG keys 0, 8.4s played, 5s
+   10/23 at area 0 layer 0 x 103.0 y 13.1 PLAY BIG keys 0, 8.8s played, 5s
+   11/23 at area 0 layer 0 x 131.6 y 17.0 PLAY BIG keys 0, 10.4s played, 6s
+   12/23 at area 0 layer 0 x 137.2 y 18.3 PLAY BIG keys 0, 10.8s played, 7s
+   13/23 at area 0 layer 0 x 142.2 y 28.3 PLAY BIG keys 0, 11.2s played, 7s
+   14/23 at area 0 layer 0 x 150.8 y 24.8 PLAY BIG keys 0, 11.9s played, 7s
+   15/23 at area 0 layer 0 x 157.6 y 21.0 PLAY BIG keys 0, 12.4s played, 7s
+   16/23 at area 0 layer 0 x 164.5 y 18.6 PLAY BIG keys 0, 12.9s played, 8s
+   17/23 at area 0 layer 0 x 172.9 y 17.2 PLAY BIG keys 0, 13.6s played, 8s
+   18/23 at area 0 layer 0 x 179.8 y 17.0 PLAY BIG keys 0, 14.1s played, 8s
+   19/23 at area 0 layer 0 x 193.4 y 18.1 PLAY BIG keys 0, 15.2s played, 9s
+   20/23 at area 0 layer 0 x 198.5 y 18.0 PLAY BIG keys 0, 15.6s played, 9s
+   21/23 at area 0 layer 0 x 204.1 y 16.7 PLAY BIG keys 0, 16.0s played, 10s
+   22/23 at area 0 layer 0 x 218.2 y 17.1 PLAY BIG keys 0, 17.1s played, 10s
+cloud: finished in 17 s
+dunes
+   0/12 at area 0 layer 0 x 4.8 y 6.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/12 at area 0 layer 0 x 19.7 y 7.0 PLAY BIG keys 0, 1.7s played, 1s
+   2/12 at area 0 layer 0 x 38.1 y 6.0 PLAY BIG keys 0, 3.3s played, 2s
+   3/12 at area 0 layer 0 x 62.8 y 5.1 PLAY BIG keys 0, 4.8s played, 4s
+   4/12 at area 0 layer 0 x 99.6 y 5.4 PLAY BIG keys 0, 6.5s played, 5s
+   5/12 at area 0 layer 0 x 115.8 y 7.2 PLAY BIG keys 0, 7.2s played, 5s
+   6/12 at area 0 layer 0 x 118.7 y 9.0 PLAY BIG keys 0, 7.3s played, 5s
+   7/12 at area 0 layer 0 x 129.2 y 5.7 RAIL BIG keys 0, 7.9s played, 5s
+   8/12 at area 0 layer 0 x 156.7 y 8.0 PLAY BIG keys 0, 9.3s played, 6s
+   9/12 at area 0 layer 0 x 172.6 y 8.1 PLAY BIG keys 0, 10.4s played, 7s
+   10/12 at area 0 layer 0 x 194.8 y 6.1 PLAY BIG keys 0, 11.9s played, 8s
+   11/12 at area 0 layer 0 x 226.4 y 4.0 PLAY BIG keys 0, 13.2s played, 9s
+dunes: finished in 13 s
+docks
+   0/16 at area 0 layer 0 x 4.8 y 6.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/16 at area 0 layer 0 x 17.0 y 8.3 PLAY BIG keys 0, 1.5s played, 1s
+   2/16 at area 0 layer 0 x 26.4 y 8.9 PLAY BIG keys 0, 2.4s played, 1s
+   3/16 at area 0 layer 0 x 33.0 y 6.4 PLAY BIG keys 0, 3.1s played, 1s
+   4/16 at area 0 layer 0 x 49.3 y 7.2 PLAY BIG keys 0, 4.5s played, 2s
+   5/16 at area 0 layer 0 x 61.4 y 6.9 PLAY BIG keys 0, 5.7s played, 3s
+   6/16 at area 0 layer 0 x 72.0 y 8.2 PLAY BIG keys 0, 6.8s played, 3s
+   7/16 at area 0 layer 0 x 82.7 y 7.7 PLAY BIG keys 0, 7.9s played, 4s
+   8/16 at area 0 layer 0 x 97.9 y 8.6 PLAY BIG keys 0, 9.3s played, 4s
+   9/16 at area 0 layer 0 x 106.0 y 9.2 PLAY BIG keys 0, 10.1s played, 5s
+   10/16 at area 0 layer 0 x 114.0 y 8.0 PLAY BIG keys 0, 10.9s played, 5s
+   11/16 at area 0 layer 0 x 122.0 y 8.6 PLAY BIG keys 0, 11.7s played, 5s
+   12/16 at area 0 layer 0 x 132.7 y 9.2 PLAY BIG keys 0, 12.8s played, 6s
+   13/16 at area 0 layer 0 x 137.9 y 9.0 PLAY BIG keys 0, 13.3s played, 6s
+   14/16 at area 0 layer 0 x 144.5 y 9.2 PLAY BIG keys 0, 14.0s played, 6s
+   15/16 at area 0 layer 0 x 149.8 y 7.0 PLAY BIG keys 0, 14.5s played, 6s
+docks: finished in 15 s
+icicles
+   0/17 at area 0 layer 0 x 4.8 y 4.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/17 at area 0 layer 0 x 11.7 y 4.0 PLAY BIG keys 0, 0.9s played, 1s
+   2/17 at area 0 layer 0 x 23.5 y 4.0 PLAY BIG keys 0, 2.1s played, 1s
+   3/17 at area 0 layer 0 x 31.6 y 5.9 PLAY BIG keys 0, 2.9s played, 1s
+   4/17 at area 0 layer 0 x 36.9 y 7.0 PLAY BIG keys 0, 3.5s played, 2s
+   5/17 at area 0 layer 0 x 42.2 y 7.0 PLAY BIG keys 0, 4.0s played, 2s
+   6/17 at area 0 layer 0 x 50.1 y 8.9 PLAY BIG keys 0, 4.8s played, 2s
+   7/17 at area 0 layer 0 x 54.1 y 11.2 PLAY BIG keys 0, 5.2s played, 2s
+   8/17 at area 0 layer 0 x 60.0 y 13.0 PLAY BIG keys 0, 5.9s played, 3s
+   9/17 at area 0 layer 0 x 73.9 y 4.0 PLAY BIG keys 0, 7.6s played, 3s
+   10/17 at area 0 layer 0 x 85.6 y 4.0 PLAY BIG keys 0, 9.1s played, 4s
+   11/17 at area 0 layer 0 x 98.0 y 5.4 PLAY BIG keys 0, 10.8s played, 4s
+   12/17 at area 0 layer 0 x 102.0 y 6.9 PLAY BIG keys 0, 11.2s played, 5s
+   13/17 at area 0 layer 0 x 112.2 y 6.5 PLAY BIG keys 0, 12.1s played, 5s
+   14/17 at area 0 layer 0 x 118.8 y 5.4 PLAY BIG keys 0, 12.8s played, 5s
+   15/17 at area 0 layer 0 x 120.1 y 7.2 PLAY BIG keys 0, 13.1s played, 5s
+   16/17 at area 0 layer 0 x 123.9 y 5.0 PLAY BIG keys 0, 13.5s played, 5s
+icicles: finished in 14 s
+carts
+   0/14 at area 0 layer 0 x 4.8 y 22.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/14 at area 0 layer 0 x 17.0 y 22.0 PLAY BIG keys 0, 1.5s played, 0s
+   2/14 at area 0 layer 0 x 29.1 y 19.7 RAIL BIG keys 0, 2.5s played, 1s
+   3/14 at area 0 layer 0 x 62.2 y 11.0 PLAY BIG keys 0, 4.7s played, 1s
+   4/14 at area 0 layer 0 x 73.3 y 11.0 PLAY BIG keys 0, 5.3s played, 2s
+   5/14 at area 0 layer 0 x 84.5 y 11.4 PLAY BIG keys 0, 6.1s played, 2s
+   6/14 at area 0 layer 0 x 98.0 y 12.5 PLAY BIG keys 0, 7.1s played, 2s
+   7/14 at area 0 layer 0 x 110.9 y 11.6 PLAY BIG keys 0, 8.0s played, 3s
+   8/14 at area 0 layer 0 x 132.1 y 14.0 PLAY BIG keys 0, 9.5s played, 3s
+   9/14 at area 0 layer 0 x 144.0 y 14.0 PLAY SMALL keys 0, 10.4s played, 3s
+   10/14 at area 0 layer 0 x 160.1 y 10.4 PLAY BIG keys 0, 11.6s played, 4s
+   11/14 at area 0 layer 0 x 178.5 y 15.2 PLAY BIG keys 0, 12.8s played, 4s
+   12/14 at area 0 layer 0 x 187.4 y 12.8 RAIL BIG keys 0, 13.5s played, 4s
+   13/14 at area 0 layer 0 x 197.2 y 5.7 PLAY BIG keys 0, 14.3s played, 5s
+carts: finished in 15 s
+lanterns
+   0/14 at area 0 layer 0 x 4.8 y 4.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/14 at area 0 layer 0 x 27.5 y 5.9 PLAY BIG keys 0, 2.5s played, 1s
+   2/14 at area 0 layer 0 x 32.4 y 7.6 PLAY BIG keys 0, 2.9s played, 1s
+   3/14 at area 0 layer 0 x 37.5 y 9.6 PLAY BIG keys 0, 3.3s played, 1s
+   4/14 at area 0 layer 0 x 42.5 y 8.7 PLAY BIG keys 0, 3.7s played, 2s
+   5/14 at area 0 layer 0 x 49.3 y 5.0 PLAY BIG keys 0, 4.3s played, 2s
+   6/14 at area 0 layer 0 x 64.6 y 5.0 PLAY BIG keys 0, 5.5s played, 2s
+   7/14 at area 0 layer 0 x 69.5 y 5.0 PLAY BIG keys 0, 5.9s played, 3s
+   8/14 at area 0 layer 0 x 81.5 y 7.0 PLAY BIG keys 0, 6.8s played, 3s
+   9/14 at area 0 layer 0 x 88.3 y 6.2 PLAY BIG keys 0, 7.3s played, 3s
+   10/14 at area 0 layer 0 x 96.8 y 6.0 PLAY BIG keys 0, 8.0s played, 4s
+   11/14 at area 0 layer 0 x 110.4 y 8.0 PLAY BIG keys 0, 9.1s played, 4s
+   12/14 at area 0 layer 0 x 115.4 y 12.1 PLAY BIG keys 0, 9.5s played, 4s
+   13/14 at area 0 layer 0 x 129.8 y 6.2 PLAY BIG keys 0, 10.7s played, 5s
+lanterns: finished in 12 s
+updraft
+   0/15 at area 0 layer 0 x 4.8 y 8.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/15 at area 0 layer 0 x 13.0 y 9.9 PLAY BIG keys 0, 1.1s played, 0s
+   2/15 at area 0 layer 0 x 18.3 y 15.3 PLAY BIG keys 0, 1.6s played, 1s
+   3/15 at area 0 layer 0 x 22.2 y 18.2 PLAY BIG keys 0, 2.0s played, 1s
+   4/15 at area 0 layer 0 x 32.8 y 23.9 PLAY BIG keys 0, 3.1s played, 1s
+   5/15 at area 0 layer 0 x 39.4 y 25.0 PLAY BIG keys 0, 3.7s played, 2s
+   6/15 at area 0 layer 0 x 51.3 y 23.4 PLAY BIG keys 0, 4.9s played, 2s
+   7/15 at area 0 layer 0 x 57.9 y 23.0 PLAY BIG keys 0, 5.6s played, 2s
+   8/15 at area 0 layer 0 x 71.1 y 19.0 PLAY BIG keys 0, 6.9s played, 3s
+   9/15 at area 0 layer 0 x 80.5 y 19.0 PLAY BIG keys 0, 7.7s played, 3s
+   10/15 at area 0 layer 0 x 87.3 y 25.8 PLAY BIG keys 0, 8.3s played, 3s
+   11/15 at area 0 layer 0 x 94.1 y 29.0 PLAY BIG keys 0, 8.8s played, 4s
+   12/15 at area 0 layer 0 x 104.2 y 28.0 PLAY BIG keys 0, 9.6s played, 4s
+   13/15 at area 0 layer 0 x 111.0 y 26.3 PLAY BIG keys 0, 10.1s played, 4s
+   14/15 at area 0 layer 0 x 119.5 y 17.9 PLAY BIG keys 0, 10.9s played, 5s
+updraft: finished in 12 s
+melt
+   0/19 at area 0 layer 0 x 4.8 y 6.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/19 at area 0 layer 0 x 14.3 y 6.9 PLAY BIG keys 0, 1.2s played, 0s
+   2/19 at area 0 layer 0 x 18.3 y 8.0 PLAY BIG keys 0, 1.6s played, 1s
+   3/19 at area 0 layer 0 x 23.5 y 9.0 PLAY BIG keys 0, 2.1s played, 1s
+   4/19 at area 0 layer 0 x 28.8 y 9.0 PLAY BIG keys 0, 2.7s played, 1s
+   5/19 at area 0 layer 0 x 34.1 y 8.1 PLAY BIG keys 0, 3.2s played, 1s
+   6/19 at area 0 layer 0 x 45.9 y 8.8 PLAY BIG keys 0, 4.4s played, 2s
+   7/19 at area 0 layer 0 x 59.7 y 10.7 PLAY BIG keys 0, 5.7s played, 2s
+   8/19 at area 0 layer 0 x 65.0 y 11.4 PLAY BIG keys 0, 6.3s played, 3s
+   9/19 at area 0 layer 0 x 71.6 y 7.4 PLAY BIG keys 0, 6.9s played, 3s
+   10/19 at area 0 layer 0 x 85.2 y 8.8 PLAY BIG keys 0, 8.1s played, 4s
+   11/19 at area 0 layer 0 x 91.9 y 7.9 PLAY BIG keys 0, 8.7s played, 4s
+   12/19 at area 0 layer 0 x 97.1 y 8.0 PLAY BIG keys 0, 9.1s played, 4s
+   13/19 at area 0 layer 0 x 108.8 y 10.0 PLAY BIG keys 0, 10.0s played, 5s
+   14/19 at area 0 layer 0 x 112.4 y 11.0 PLAY BIG keys 0, 10.3s played, 5s
+   15/19 at area 0 layer 0 x 117.4 y 12.1 PLAY BIG keys 0, 10.7s played, 5s
+   16/19 at area 0 layer 0 x 122.5 y 12.0 PLAY BIG keys 0, 11.1s played, 5s
+   17/19 at area 0 layer 0 x 127.6 y 11.0 PLAY BIG keys 0, 11.5s played, 5s
+   18/19 at area 0 layer 0 x 136.1 y 8.1 PLAY BIG keys 0, 12.1s played, 6s
+melt: finished in 13 s
+attic1
+   0/18 at area 0 layer 0 x 4.8 y 5.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/18 at area 0 layer 0 x 13.0 y 6.9 PLAY BIG keys 0, 1.1s played, 0s
+   2/18 at area 0 layer 0 x 17.0 y 9.3 PLAY BIG keys 0, 1.5s played, 0s
+   3/18 at area 0 layer 0 x 20.9 y 11.2 PLAY BIG keys 0, 1.9s played, 1s
+   4/18 at area 0 layer 0 x 24.9 y 12.6 PLAY BIG keys 0, 2.3s played, 1s
+   5/18 at area 0 layer 0 x 28.8 y 12.7 PLAY BIG keys 0, 2.7s played, 1s
+   6/18 at area 0 layer 0 x 34.1 y 14.0 PLAY BIG keys 0, 3.2s played, 1s
+   7/18 at area 0 layer 0 x 38.1 y 14.9 PLAY BIG keys 0, 3.6s played, 1s
+   8/18 at area 0 layer 0 x 42.0 y 15.8 PLAY BIG keys 0, 4.0s played, 1s
+   9/18 at area 0 layer 0 x 46.0 y 15.0 PLAY BIG keys 0, 4.4s played, 2s
+   10/18 at area 0 layer 0 x 51.3 y 14.7 PLAY BIG keys 0, 4.9s played, 2s
+   11/18 at area 0 layer 0 x 59.2 y 14.8 PLAY BIG keys 0, 5.7s played, 2s
+   12/18 at area 0 layer 0 x 68.4 y 13.9 PLAY BIG keys 0, 6.7s played, 2s
+   13/18 at area 0 layer 0 x 73.7 y 12.0 PLAY BIG keys 0, 7.2s played, 3s
+   14/18 at area 0 layer 0 x 85.7 y 9.0 PLAY BIG keys 0, 8.1s played, 3s
+   15/18 at area 0 layer 0 x 98.3 y 12.9 PLAY BIG keys 0, 8.9s played, 3s
+   16/18 at area 0 layer 0 x 106.8 y 8.9 PLAY BIG keys 0, 9.6s played, 4s
+   17/18 at area 0 layer 0 x 117.0 y 10.0 PLAY BIG keys 0, 10.4s played, 4s
+attic1: finished in 10 s
+trial_dash
+   0/5 at area 0 layer 0 x 3.8 y 6.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/5 at area 0 layer 0 x 28.1 y 6.0 PLAY BIG keys 0, 2.1s played, 0s
+   2/5 at area 0 layer 0 x 42.9 y 6.0 PLAY BIG keys 0, 3.2s played, 1s
+   3/5 at area 0 layer 0 x 60.3 y 6.0 PLAY BIG keys 0, 4.4s played, 1s
+   4/5 at area 0 layer 0 x 75.6 y 6.9 PLAY BIG keys 0, 5.5s played, 1s
+trial_dash: finished in 5 s
+trial_magnet
+   0/2 at area 0 layer 0 x 3.8 y 6.0 PLAY BIG keys 0, 0.1s played, 0s
+   1/2 at area 0 layer 0 x 40.2 y 7.0 PLAY BIG keys 0, 3.7s played, 1s
+trial_magnet: finished in 5 s
+outlet_boss
+   0/1 at area 0 layer 0 x 4.8 y 5.7 PLAY BIG keys 0, 0.1s played, 0s
+outlet_boss: finished in 25 s
+gearfort_boss
+   0/1 at area 0 layer 0 x 4.8 y 4.0 PLAY BIG keys 0, 0.1s played, 0s
+gearfort_boss: finished in 43 s

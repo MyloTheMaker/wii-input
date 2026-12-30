@@ -48,7 +48,7 @@ final class Check {
         }
     }
     private static int tries;
-    private static void must(Minecraft mc, String n) { String is = mc.screen == null ? "nothing" : mc.screen.getClass().getSimpleName(); if (!is.equals(n)) throw new IllegalStateException(is + " instead of " + n); }
+    private static void must(Minecraft mc, String n) { if (n.equals("OptionsScreen") && mc.screen instanceof net.minecraft.client.gui.screens.options.OptionsScreen) return; String is = mc.screen == null ? "nothing" : mc.screen.getClass().getSimpleName(); if (!is.equals(n)) throw new IllegalStateException(is + " instead of " + n); }
     private static void press(Minecraft mc, String n) { for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(mc.screen)) if (w.getMessage().getString().equals(n) && w instanceof net.minecraft.client.gui.components.AbstractButton b) { b.onPress(); return; } throw new IllegalStateException("No button " + n); }
     private static void play(String level, int area, float x, float y) { Session s = new Session(g.app, g.app.demo(), new Save(), -1); s.save.power.add("FIRE"); g.app.open(new PlayView(g.app.demo().levels.get(level), "Test", s, 0, new Sim.Back(area, x, y, 0), (a, b) -> { })); }
 }

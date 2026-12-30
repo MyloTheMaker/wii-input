@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.0]
+- **Every path on the map can be taken.** Where two paths started out in the same direction, one of them couldn't be used. Now each has a direction of its own, and small arrows show which. Mods' maps say themselves which path goes where; import a mod again to use exactly that.
+- **The story in Mario's looks:** *Options > Mario's looks* plays Padventure's own story with Mario's blocks, as Mario, Luigi or a Toad, or both. It needs something imported, because it all comes from your own files. Import again to get Luigi and the Toads.
+- Player two is Luigi in newly imported levels, and the portraits in the corner show who's playing.
+- Ice Mario keeps his eyes open.
+
 ## [3.1.0]
 Imported levels play much more like the original. **Import your game or mod again** to get the hills.
 

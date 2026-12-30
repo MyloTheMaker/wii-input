@@ -23,7 +23,7 @@ final class Check {
     private static void tick(Minecraft mc) throws Exception {
         if (wait-- > 0) return;
         switch (step++) {
-            case 0 -> { if (!(mc.screen instanceof TitleScreen)) { step = 0; wait = 20; return; } shot(mc, "0-minecraft"); PadClient.open(mc.screen); g = (GameScreen) mc.screen; wait = 100; }
+            case 0 -> { if (!(mc.screen instanceof TitleScreen) || mc.getOverlay() != null) { step = 0; wait = 20; return; } shot(mc, "0-minecraft"); PadClient.open(mc.screen); g = (GameScreen) mc.screen; wait = 100; }
             case 1 -> { shot(mc, "1-title"); g.app.open(new PadsView()); file(mc, "pad-go"); wait = 90; }
             case 2 -> { shot(mc, "2-controllers"); g.app.pop(); Session s = new Session(g.app, g.app.demo(), new Save(), -1); s.save.seen.add("intro"); g.app.open(new MapView(s)); wait = 50; }
             case 3 -> { shot(mc, "3-map"); g.app.pop(); play("press", 0, 6, 4); wait = 70; }

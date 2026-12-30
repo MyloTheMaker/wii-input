@@ -20,7 +20,7 @@ public final class Look {
     static void draw(String name) { try { Paint p = new Paint(480, 270, 2); app.draw(p, 1); if (name != null) { p.save(out + "/" + name + ".png"); System.out.println(name + " " + app.top().getClass().getSimpleName()); } } catch (Exception e) { throw new RuntimeException(e); } }
     public static void main(String[] a) throws Exception {
         out = a[0]; Files.createDirectories(Path.of(out)); pads = new Pads(); app = new App(new Fake(), pads); one = new Pad("wii#0", Layout.WII, "Wii Remote"); two = new Pad("gc#0", Layout.GAMECUBE, "GameCube controller"); one.battery = 80;
-        app.open(new TitleView()); step(120); draw("title");
+        app.open(new TitleView()); step(120); draw("title"); for (int i = 0; i < 260; i++) { step(17); draw(null); }
         press(Btn.SOUTH); step(40); draw("slots"); press(Btn.SOUTH); step(60); draw(null);
         press(Btn.SOUTH); two.set(new TreeSet<>(List.of(Btn.SOUTH)), 0, 0, 0, 0); step(3); two.set(new TreeSet<>(), 0, 0, 0, 0); step(10); draw("roster");
         two.set(new TreeSet<>(List.of(Btn.SOUTH)), 0, 0, 0, 0); step(3); two.set(new TreeSet<>(), 0, 0, 0, 0);

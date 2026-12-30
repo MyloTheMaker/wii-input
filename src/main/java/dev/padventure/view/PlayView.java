@@ -89,7 +89,7 @@ public class PlayView extends View {
         if (sim.dark) night(g, c, a);
         if (sim.effect("moon")) g.fill(0, 0, g.w(), g.h(), 0x182A3CFF);
         if (sim.warpT > 0) iris(g, c, a);
-        words(g, c, a);
+        if (robot == null) words(g, c, a);
         if (robot == null) hud(g, t, a);
         if (intro > 0 && robot == null) card(g, a);
         if (sim.done != null && robot == null) done(g, a);

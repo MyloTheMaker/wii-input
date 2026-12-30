@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PGP", "PRP", "PPP"], "key": { "P": { "tag": "minecraft:planks" }, "G": { "item": "minecraft:glass_pane" }, "R": { "item": "minecraft:redstone" } }, "result": { "id": "padventure:arcade", "count": 1 } }

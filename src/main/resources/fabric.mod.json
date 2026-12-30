@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "padventure",
+  "version": "${version}",
+  "name": "Padventure",
+  "description": "A whole 2.5D platformer inside Minecraft, for one to four players with nearly any controller: Wii Remotes, Joy-Cons, GameCube, PlayStation, Xbox, old ones on adapters. With a story, overworlds, and a 2D and 3D editor. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+  "authors": ["MyloTheMaker"],
+  "license": "All Rights Reserved",
+  "icon": "assets/padventure/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.padventure.Padventure"], "client": ["dev.padventure.client.PadClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21" }
+}

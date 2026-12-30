@@ -1,0 +1,42 @@
+package dev.padventure.view;
+
+import dev.padventure.game.J;
+import dev.padventure.pad.CubeAdapter;
+import dev.padventure.pad.Pads;
+import dev.padventure.pad.SwitchPad;
+import dev.padventure.pad.WiiPad;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Settings that stay. */
+public final class Config {
+    public float music = .6f, sounds = .8f;
+    public boolean shake = true, buzz = true, timer = true, hints = true, direct = true;
+    public String author = "";
+    private final Path file;
+    public Config(Path dir, Pads pads) {
+        file = dir.resolve("settings.json");
+        try {
+            if (!Files.exists(file)) return;
+            Map<String, Object> m = J.map(J.read(Files.readString(file)));
+            music = (float) J.num(m.get("music"), .6); sounds = (float) J.num(m.get("sounds"), .8); shake = J.yes(m.get("shake"), true); buzz = J.yes(m.get("buzz"), true); timer = J.yes(m.get("timer"), true); hints = J.yes(m.get("hints"), true); direct = J.yes(m.get("direct"), true); author = J.str(m.get("author"), "");
+            WiiPad.hold = J.str(m.get("wii"), "sideways"); SwitchPad.together = J.yes(m.get("joycons"), false); CubeAdapter.bongos = J.whole(m.get("bongos"), 0); pads.read(J.map(m.get("buttons")));
+        } catch (IOException | RuntimeException e) { /* a broken file: start fresh */ }
+    }
+    public void save(Pads pads) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("music", music); m.put("sounds", sounds); m.put("shake", shake); m.put("buzz", buzz); m.put("timer", timer); m.put("hints", hints); m.put("direct", direct); m.put("author", author); m.put("wii", WiiPad.hold); m.put("joycons", SwitchPad.together); m.put("bongos", CubeAdapter.bongos); m.put("buttons", pads.json());
+        try { write(file, J.write(m)); } catch (IOException e) { /* next time */ }
+    }
+    /** All or nothing: a crash halfway must not eat somebody's level. */
+    public static void write(Path f, String s) throws IOException {
+        Files.createDirectories(f.getParent());
+        Path t = f.resolveSibling(f.getFileName() + ".new");
+        Files.writeString(t, s);
+        try { Files.move(t, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { Files.move(t, f, StandardCopyOption.REPLACE_EXISTING); }
+    }
+}

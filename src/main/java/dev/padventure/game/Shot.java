@@ -1,0 +1,38 @@
+package dev.padventure.game;
+
+/** Things that fly: thrown by players and by enemies. */
+public final class Shot extends Ent {
+    public final int owner;
+    public Shot(String type, Player by) { super(type, null); owner = by == null ? -1 : by.slot; hw = .2f; h = .4f; if (type.equals("bolt")) { hw = .45f; h = .7f; } if (type.equals("blast")) { hw = 1.7f; h = 3.4f; } if (type.equals("wave")) { hw = .4f; h = .8f; } }
+    private static boolean bad(String t) { return t.equals("bolt") || t.equals("wrench") || t.equals("wave") || t.equals("zap") || t.equals("blast"); }
+    @Override protected void tick(Sim s) {
+        age++;
+        switch (type) {
+            case "ember", "frost" -> {
+                vy = Math.max(-.22f, vy - .016f); step(s);
+                if (grounded) vy = .15f;
+                if (wall != 0 || age > 150 || y < -2) { gone = true; s.fx(type.equals("ember") ? "puffsmoke" : "chips", x, y + .2f, layer); return; }
+                for (Ent e : s.ents()) if (e instanceof Foe f && !f.gone && f.hits(this) && f.held == null) { if (f.type.equals("peeker")) continue; gone = true; if (type.equals("ember")) f.burn(s, this); else f.freeze(s); return; }
+            }
+            case "bomb" -> {
+                vy = Math.max(-.3f, vy - .014f); step(s);
+                if (grounded) vx *= .93f;
+                if (age > 75 || wall != 0 && age > 75) { gone = true; s.blast(x, y + .2f, layer, true); }
+            }
+            case "blast" -> { if (age > 12) gone = true; }
+            case "bolt" -> { x += vx; if (s.solid(layer, (int) Math.floor(x + Math.signum(vx) * hw), (int) Math.floor(y + .4f)) && age > 20) { gone = true; s.fx("puffsmoke", x, y + .3f, layer); } if (age > 400) gone = true; }
+            case "wrench" -> { vy -= .012f; x += vx; y += vy; if (y < -3) gone = true; }
+            case "wave" -> { vy = -.1f; step(s); if (wall != 0 || age > 140 || !grounded && age > 10) gone = true; }
+            case "zap" -> { x += vx; y += vy; if (age > 240) gone = true; }
+            default -> { }
+        }
+    }
+    @Override protected boolean always() { return true; }
+    @Override protected void touch(Sim s, Player p) {
+        if (!bad(type)) return;
+        if (p.mighty()) { if (!type.equals("blast")) gone = true; return; }
+        if (type.equals("bolt") && p.vy < 0 && p.py > y + h * .4f && !p.swim) { gone = true; p.vy = p.in.has(Ctl.JUMP) ? .33f : .2f; s.fx("stomp", x, y + .4f, layer); s.score += 100; return; }
+        if (type.equals("wave") && !p.grounded) return;
+        p.hurt(s);
+    }
+}

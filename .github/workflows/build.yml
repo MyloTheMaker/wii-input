@@ -1,0 +1,55 @@
+# Builds the jar on every push. A new mod_version with a CHANGELOG.md section also becomes a release.
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: build }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, and check the controllers
+        run: set -o pipefail; ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Can every level be finished?
+        run: set -o pipefail; ./gradlew levelTests --no-daemon -q 2>&1 | grep -v Picked | tee levels.log
+      - name: Start a server with it
+        run: |
+          mkdir -p srv/mods && cd srv
+          curl -sSLo installer.jar https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.3/fabric-installer-1.0.3.jar
+          java -jar installer.jar server -mcversion 1.21.1 -loader 0.16.14 -downloadMinecraft
+          curl -sSLo mods/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.4%2B1.21.1/fabric-api-0.116.4%2B1.21.1.jar"
+          cp $(ls ../build/libs/padventure-*.jar | grep -v sources) mods/
+          echo eula=true > eula.txt; printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > server.properties
+          { sleep 45; echo "forceload add 0 0"; sleep 2; echo "setblock 0 100 0 padventure:arcade"; sleep 2; echo stop; } | timeout 240 java -Xmx2G -jar fabric-server-launch.jar nogui 2>&1 | tee ../server.log
+          grep -q "Changed the block" ../server.log
+          ! grep -E "padventure.*(rror|xception)|Couldn't parse" ../server.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: padventure
+          path: |
+            build/libs/padventure-*.jar
+            !build/libs/*-sources.jar
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notes.md 2>/dev/null || true
+          if [ ! -s notes.md ]; then echo "No changelog for $V: no release"; exit 0; fi
+          JAR=build/libs/padventure-$V.jar
+          printf '\n---\n**Minecraft 1.21.1, Fabric.** Needs Fabric API.\n' >> notes.md
+          if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" "$JAR" --clobber; gh release edit "v$V" --notes-file notes.md
+          else gh release create "v$V" "$JAR" --title "Padventure $V" --notes-file notes.md; fi
+      - name: Logs on a throwaway branch
+        if: always()
+        run: |
+          mkdir out; cp build.log server.log levels.log out/ 2>/dev/null || true; echo "${{ job.status }} $GITHUB_SHA" > out/status.txt
+          cd out && git init -q -b ci-log && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "Build log"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD

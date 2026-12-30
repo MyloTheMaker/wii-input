@@ -1,0 +1,41 @@
+plugins { id 'fabric-loom' version '1.13-SNAPSHOT' }
+
+version = mod_version
+group = 'dev.padventure'
+base { archivesName = 'padventure' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenCentral() }
+
+loom {
+    // the server never sees client code: anything that mixes them up fails to compile
+    splitEnvironmentSourceSets()
+    mods { padventure { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21; options.compilerArgs += ['-Xmaxerrs', '400'] }
+
+// the game and the controllers know nothing about Minecraft, so they can be checked without it
+tasks.register('padTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.PadTests' }
+tasks.register('levelTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.Make'; args 'solve', 'all', '40' }
+check.dependsOn 'padTests'
+test.enabled = false
+
+// the jar people install, in the real game
+tasks.register('packedClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    useXVFB = false
+    runDir = file('run')
+    if (project.hasProperty('demo')) { jvmArgs.add '-Dpadventure.demo=true'; programArgs.addAll '--username', 'Tester', '--width', '1280', '--height', '720' }
+}

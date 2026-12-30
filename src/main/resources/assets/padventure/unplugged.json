@@ -1,0 +1,845 @@
+{
+ "padventure": 1,
+ "name": "Unplugged",
+ "author": "Padventure",
+ "intro": "intro",
+ "ending": "ending",
+ "worlds": [
+  {
+   "name": "Button Meadow",
+   "theme": "meadow",
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~,,..,,,,,,,~~~~~~~~~~~", "~~~~~~~,,,..*...*.*...*.,,~~~~~~~~", "~~~~~,.............*........,~~~~~", "~~~~~,......*..........*.....,~~~~", "~~~~,................*.......,~~~~", "~~~~,*..........*..*.........,~~~~", "~~~,*...*..*......**..........,~~~", "~~,,....*.......*.......*.*...,~~~", "~~,,.**...*.....*...........*.*,~~", "~~~,..........................#~~~", "~~~~,...*...*.........*..#....#~~~", "~~~~~,.*..*.*.......*....#....#~~~", "~~~~~,...........***.....######~~~", "~~~~~~..........*.......*######~~~", "~~~~~~~,,,**..........*.,,,~~~~~~~", "~~~~~~~~~~~~,..*,,,**,,~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "places": [
+    { "id": "start", "kind": "dot", "x": 5, "y": 6 },
+    { "id": "n1", "kind": "level", "x": 9, "y": 6, "level": "press" },
+    { "id": "n2", "kind": "level", "x": 14, "y": 6, "level": "copper", "before": "copper" },
+    { "id": "n3", "kind": "level", "x": 14, "y": 11, "level": "hills" },
+    { "id": "hut", "kind": "hut", "x": 9, "y": 11, "name": "Prize hut" },
+    { "id": "n4", "kind": "level", "x": 20, "y": 11, "level": "scenes" },
+    { "id": "fort", "kind": "fort", "x": 27, "y": 12, "level": "fuse", "before": "fuse", "after": "fused" },
+    { "id": "bonus", "kind": "level", "x": 20, "y": 4, "level": "bonus" },
+    { "id": "warp", "kind": "pipe", "x": 26, "y": 4, "to": "1:warp", "name": "To Static Peaks" },
+    { "id": "out", "kind": "pipe", "x": 27, "y": 8, "to": "1:start", "name": "To Static Peaks" }
+   ],
+   "paths": [
+    { "a": "start", "b": "n1", "by": "free" },
+    { "a": "n1", "b": "n2", "by": "normal" },
+    { "a": "n2", "b": "n3", "by": "normal" },
+    { "a": "n2", "b": "bonus", "by": "secret" },
+    { "a": "bonus", "b": "warp", "by": "normal" },
+    { "a": "n3", "b": "hut", "by": "normal" },
+    { "a": "n3", "b": "n4", "by": "normal" },
+    { "a": "n4", "b": "fort", "by": "normal" },
+    { "a": "fort", "b": "out", "by": "normal" }
+   ]
+  },
+  {
+   "name": "Static Peaks",
+   "theme": "snow",
+   "land": [ "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~,,,~~~~~~~~~~~~~~~~", "~~~~~~~~~~,,,,,oooo,,,,,~~~~~~~~~~", "~~~~~~~~,,o*^ooooooooooo,~~~~~~~~~", "~~~~~~~,oooooo^*oooooooooo,~~~~~~~", "~~~~~oooooooooooooooooooooo,,,~~~~", "~~~,,^*o^oo*ooooooooooooooooo^,~~~", "~~,,oo^o^ooo*ooooo*oooooooooooo~~~", "~~,,oooo*oooo*oooooooo^oo^*^oo,~~~", "~~,,^^ooooooo~~~~~ooo^oooooooo,~~~", "~~,ooooo^oooo~~~~~ooo*oooooooo^,~~", "~~,oo*ooooooo,,,,,ooooooo^ooo^o,~~", "~~,oooooooooo~~~~~ooooooooooooo,~~", "~~~,,oooooooo~~~~~ooooo^ooooo,,~~~", "~~~~~~,oooooo*^ooo^oooooooooo~~~~~", "~~~~~~~,o*oooooooooooo*ooo,~~~~~~~", "~~~~~~~~,oo^ooooooooo*oo*,~~~~~~~~", "~~~~~~~~~,,,,,o^oooo,,,,,~~~~~~~~~", "~~~~~~~~~~~~~~~,,,~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" ],
+   "places": [
+    { "id": "start", "kind": "pipe", "x": 5, "y": 5, "to": "0:out", "name": "To Button Meadow" },
+    { "id": "n1", "kind": "level", "x": 10, "y": 5, "level": "frost", "before": "frost" },
+    { "id": "n2", "kind": "level", "x": 10, "y": 11, "level": "deep" },
+    { "id": "n3", "kind": "level", "x": 20, "y": 14, "level": "odd", "before": "odd" },
+    { "id": "n4", "kind": "level", "x": 24, "y": 9, "level": "cloud" },
+    { "id": "fort", "kind": "fort", "x": 24, "y": 4, "level": "outlet", "before": "outlet", "after": "ending" },
+    { "id": "hut", "kind": "hut", "x": 28, "y": 14, "name": "Prize hut", "medals": 12 },
+    { "id": "warp", "kind": "pipe", "x": 16, "y": 3, "to": "0:warp", "name": "To Button Meadow" }
+   ],
+   "paths": [
+    { "a": "start", "b": "n1", "by": "free" },
+    { "a": "n1", "b": "n2", "by": "normal", "way": "10,8" },
+    { "a": "n2", "b": "n3", "by": "normal" },
+    { "a": "n3", "b": "n4", "by": "normal" },
+    { "a": "n4", "b": "fort", "by": "normal" },
+    { "a": "n3", "b": "hut", "by": "normal" },
+    { "a": "n1", "b": "warp", "by": "free" }
+   ]
+  }
+ ],
+ "levels": {
+  "bonus": {
+   "name": "Bonus Round",
+   "time": 120,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Party",
+     "theme": "night",
+     "w": 150,
+     "h": 20,
+     "layers": [
+      [ "air*150", "air*150", "air*150", "air*150", "air*150", "air*150", "air*150", "air*150", "air*25 coin*3 air*9 coin*3 air*9 coin*3 air*9 coin*3 air*9 coin*3 air*4 cloud*2 air*3 coin*3 air*9 coin*3 air*9 coin*3 air*9 coin*3 air*9 coin*3 air*14", "air*24 coin air*3 coin air*7 coin air*3 coin air*3 cloud*2 air*2 coin air*3 coin air*7 coin air*3 coin air*7 coin air*3 coin air*7 coin air*3 coin air*7 coin air*3 coin air*7 coin air*3 coin air*3 cloud*2 air*2 coin air*3 coin air*7 coin air*3 coin air*13", "air*23 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*5 coin air*12", "air*76 cloud*2 air*72", "air*18 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*7 brick prize*3 brick air*19", "air*150", "air*150", "air*2 flower air*4 grass*2 flower air*2 grass flower air*2 grass air*2 grass*3 air flower air*2 grass air*3 flower air*3 grass*2 flower air*3 grass flower air flower air*2 flower air*4 grass air*2 grass air*4 grass air*4 flower air*4 grass air grass air*2 grass*2 air*3 grass flower air*2 grass air*4 flower*2 air*2 flower grass air*2 grass air*6 flower air grass air*2 flower air*5 grass flower air*2 flower air*3 flower air*3 grass air*5 flower*2 air grass air grass*3 air*10", "ground*150", "ground*150", "ground*150", "ground*150" ]
+     ],
+     "inside": [
+      [ 0, 19, 7, "coins" ],
+      [ 0, 20, 7, "coin" ],
+      [ 0, 21, 7, "coin" ],
+      [ 0, 31, 7, "coins" ],
+      [ 0, 32, 7, "coin" ],
+      [ 0, 33, 7, "coin" ],
+      [ 0, 43, 7, "coins" ],
+      [ 0, 44, 7, "coin" ],
+      [ 0, 45, 7, "coin" ],
+      [ 0, 55, 7, "coins" ],
+      [ 0, 56, 7, "coin" ],
+      [ 0, 57, 7, "coin" ],
+      [ 0, 67, 7, "coins" ],
+      [ 0, 68, 7, "coin" ],
+      [ 0, 69, 7, "coin" ],
+      [ 0, 79, 7, "coins" ],
+      [ 0, 80, 7, "coin" ],
+      [ 0, 81, 7, "coin" ],
+      [ 0, 91, 7, "coins" ],
+      [ 0, 92, 7, "coin" ],
+      [ 0, 93, 7, "coin" ],
+      [ 0, 103, 7, "coins" ],
+      [ 0, 104, 7, "coin" ],
+      [ 0, 105, 7, "coin" ],
+      [ 0, 115, 7, "coins" ],
+      [ 0, 116, 7, "coin" ],
+      [ 0, 117, 7, "coin" ],
+      [ 0, 127, 7, "coins" ],
+      [ 0, 128, 7, "coin" ],
+      [ 0, 129, 7, "coin" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "seed", "x": 12, "y": 5, "effect": "stampede" },
+      { "type": "star", "x": 15, "y": 4 },
+      { "type": "spiker", "x": 60, "y": 4 },
+      { "type": "spiker", "x": 90, "y": 4 },
+      { "type": "medal", "x": 45, "y": 12, "n": "1" },
+      { "type": "medal", "x": 81, "y": 13, "n": "2" },
+      { "type": "medal", "x": 117, "y": 12, "n": "3" },
+      { "type": "goal", "x": 142.5, "y": 4 }
+     ]
+    }
+   ]
+  },
+  "cloud": {
+   "name": "Cloud Save",
+   "time": 420,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Sky",
+     "theme": "sky",
+     "w": 230,
+     "h": 34,
+     "layers": [
+      [ "air*230", "air*230", "air*230", "air*230", "air*230", "air*141 coin*6 air*83", "air*140 cloud*8 air*82", "air*230", "air*230", "air*230", "air*150 cloud*3 air*77", "air*230", "air*230", "air*156 cloud*3 air*71", "air*37 cloud*3 air*45 coin*3 air*142", "air*83 coin*2 air*3 coin*2 air*91 brick prize brick air*46", "air*82 coin air*7 coin air*106 donut*3 air*30", "air*192 donut*3 air*35", "air*25 coin*3 air*103 ground*8 air*78 ground*13", "air*23 coin*2 air*3 coin*2 air*7 cloud*4 air*90 ground*8 air*39 ground*12 air*27 ground*13", "air*22 coin air*7 coin air*100 ground*8 air*39 ground*12 air*27 ground*13", "air*178 ground*12 air*40", "air*9 brick prize brick air*51 ground*17 air*12 ground*10 air*8 coin*8 air*112", "air*26 cloud*3 air*34 ground*17 air*12 ground*10 air*128", "air*32 note*2 air*29 ground*17 air*12 ground*10 air*128", "air*2 grass*3 air*2 flower air*2 flower*2 air*3 grass air*3 cloud*4 air*207", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214", "ground*16 air*214" ],
+      [ "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230", "air*182 cloud*6 air*42", "air*230", "air*70 cloud*6 air*154", "air*150 cloud*6 air*74", "air*230", "air*38 cloud*6 air*186", "air*118 cloud*6 air*106", "air*198 cloud*6 air*26", "air*6 cloud*6 air*218", "air*86 cloud*6 air*138", "air*166 cloud*6 air*58", "air*230", "air*54 cloud*6 air*170", "air*134 cloud*6 air*90", "air*214 cloud*6 air*10", "air*22 cloud*6 air*202", "air*102 cloud*6 air*122", "air*230", "air*230", "air*230", "air*230", "air*230", "air*230" ]
+     ],
+     "inside": [
+      [ 0, 10, 11, "wing" ],
+      [ 0, 182, 18, "wing" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 8 },
+      { "type": "sign", "x": 13.5, "y": 8, "text": "Wing pack: tap {JUMP} in the air to flap, hold it to glide." },
+      { "type": "stump", "x": 39, "y": 15, "wings": "1" },
+      { "type": "medal", "x": 38.5, "y": 21, "n": "1" },
+      { "type": "platform", "x": 45, "y": 12, "points": "0,0;6,0", "speed": ".04", "w": "3" },
+      { "type": "platform", "x": 57, "y": 12, "points": "0,0;0,5;0,-3;0,0", "speed": ".05", "w": "3" },
+      { "type": "bat", "x": 52, "y": 22 },
+      { "type": "bat", "x": 59, "y": 22 },
+      { "type": "roly", "x": 68, "y": 12 },
+      { "type": "spiker", "x": 73, "y": 12 },
+      { "type": "check", "x": 65.5, "y": 12 },
+      { "type": "cannon", "x": 78.5, "y": 12, "aim": "40", "power": ".5", "turn": "0" },
+      { "type": "stump", "x": 96, "y": 12 },
+      { "type": "stump", "x": 99, "y": 12 },
+      { "type": "rail", "x": 103, "y": 12, "points": "0,0;8,-2;18,-2;26,3" },
+      { "type": "medal", "x": 120, "y": 16, "n": "2" },
+      { "type": "spring", "x": 137.5, "y": 16, "power": ".62" },
+      { "type": "medal", "x": 147, "y": 32, "n": "3" },
+      { "type": "platform", "x": 163, "y": 17, "move": "fall", "w": "3" },
+      { "type": "platform", "x": 168, "y": 17, "move": "fall", "w": "3" },
+      { "type": "platform", "x": 173, "y": 18, "move": "fall", "w": "3" },
+      { "type": "bat", "x": 170, "y": 26 },
+      { "type": "tosser", "x": 187, "y": 15 },
+      { "type": "platform", "x": 203, "y": 16, "move": "ride", "points": "0,0;10,3", "speed": ".06", "w": "4" },
+      { "type": "goal", "x": 224.5, "y": 16 }
+     ]
+    }
+   ]
+  },
+  "copper": {
+   "name": "Copper Underground",
+   "time": 420,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Pipe yard",
+     "theme": "meadow",
+     "w": 64,
+     "h": 22,
+     "layers": [
+      [ "air*64", "air*64", "air*64", "air*64", "air*64", "air*64", "air*64", "air*64", "air*64", "air*24 ground*2 air*38", "air*24 ground*2 air*38", "air*24 ground*2 air*38", "air*24 ground*2 air*38", "air*24 ground*4 air*36", "air*24 ground*4 air*36", "air*24 ground*4 air*36", "air*24 ground*4 air*36", "air*4 bush*2 air grass air*4 grass air grass flower air*3 flower grass air*3 ground*4 air*3 bush flower air*7 flower air*2 bush air*2 bush air bush grass air*3 bush air grass flower bush grass air flower*3 air", "ground*64", "ground*64", "ground*64", "ground*64" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "tree", "x": 9, "y": 4 },
+      { "type": "sign", "x": 11.5, "y": 4, "text": "WAY DOWN: open. LIFT: broken. BOSS: grumpy." },
+      { "type": "pipe", "x": 18, "y": 7, "color": "copper", "dir": "up", "id": "a", "len": "3", "to": "1:a" },
+      { "type": "pipe", "x": 36, "y": 6, "color": "copper", "dir": "up", "id": "x", "len": "2", "to": "" },
+      { "type": "goal", "x": 52.5, "y": 4 },
+      { "type": "lamp", "x": 26, "y": 4 },
+      { "type": "pine", "x": 44, "y": 4 }
+     ]
+    },
+    {
+     "name": "Copper mine",
+     "theme": "cave",
+     "w": 178,
+     "h": 30,
+     "layers": [
+      [ "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*27 brick*2 prize brick*2 air*64 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*96 ground", "ground air*46 ground*2 air*31 ground air*24 cable air*5 cable*2 air*37 plank*3 air*24 ground", "ground air*36 coin*5 air*5 cracked*2 air*31 ground air*21 ground*17 air*58 ground", "ground air*8 brick prize brick air*35 cracked*2 air*31 ground air*21 ground*17 air*28 cloud*3 air*27 ground", "ground air*46 cracked*2 air*31 ground air*21 ground*17 air*14 crystal air*43 ground", "ground air*36 cracked*5 air*5 cracked*2 air*8 coin*3 air*20 red air*21 ground*17 air*8 ground*12 air*4 brick*5 air*29 ground", "ground air crystal air crystal*2 air crystal air*2 crystal air*2 crystal air*18 hard*3 air*12 cracked*2 air*13 donut*2 air*16 red air*21 ground*17 air*8 ground*12 air*38 ground", "ground*14 air*18 hard*3 air*6 brick prize brick air*3 cracked*2 air*27 switch air*3 red air*5 coin*5 air*11 ground*17 air*8 ground*12 air*15 crystal air*5 cable air*2 crystal air*2 cable crystal air*7 crystal air ground", "ground*14 air*14 hard*2 air*2 hard*3 air*12 cracked*2 air*8 donut*3 air*6 donut*3 air*11 red air*21 ground*17 air*8 ground*12 air*14 ground*25", "ground*14 air*14 hard*2 air*2 hard*3 air*12 cracked*2 air*31 red air*21 ground*17 air*8 ground*12 air*2 cable air*2 crystal air*3 crystal air*2 crystal cable ground*25", "ground*14 air crystal air*3 cable air cable air cable air*3 cable hard*2 air*2 hard*3 cable*2 air*7 cable air*2 cracked*2 air crystal air cable air*17 cable crystal air cable crystal cable air*4 red crystal*2 cable air*14 cable air*3 ground*17 air*8 ground*51", "ground*56 air*14 ground*14 blue*10 ground*25 air*8 ground*51", "ground*56 air*14 ground*14 air*10 ground*25 air*8 ground*51", "ground*56 air*14 ground*14 air*10 ground*25 air*8 ground*51" ],
+      [ "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "ground*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*178", "air*29 ground*3 air*82 ground*3 air*61", "air*29 ground*3 air*31 ground*3 air*48 ground*3 air*31 ground*3 air*27", "air*12 ground*3 air*14 ground*3 air*31 ground*3 air*31 ground*3 air*14 ground*3 air*31 ground*3 air*27", "air*12 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*31 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*27", "air*12 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*10", "air*12 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*10", "air*12 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*14 ground*3 air*10", "ground*178", "ground*178", "ground*178", "ground*178", "ground*178" ]
+     ],
+     "inside": [
+      [ 0, 42, 6, "bomb" ],
+      [ 0, 10, 10, "heart" ],
+      [ 0, 110, 15, "drill" ]
+     ],
+     "things": [
+      { "type": "pipe", "x": 5, "y": 24, "color": "copper", "dir": "down", "id": "a", "len": "4", "to": "" },
+      { "type": "stump", "x": 18, "y": 3 },
+      { "type": "stump", "x": 21, "y": 3 },
+      { "type": "roly", "x": 25, "y": 3 },
+      { "type": "pipe", "x": 31, "y": 5, "color": "copper", "dir": "up", "id": "e1", "len": "2", "to": "" },
+      { "type": "eel", "x": 31, "y": 5 },
+      { "type": "sign", "x": 38.5, "y": 3, "text": "Cracked blocks break when you pound them ({DOWN} in the air) while big, or with something that goes boom." },
+      { "type": "fizz", "x": 43, "y": 3 },
+      { "type": "medal", "x": 39.5, "y": 9.2, "n": "1" },
+      { "type": "bat", "x": 60, "y": 23 },
+      { "type": "bat", "x": 66, "y": 23 },
+      { "type": "check", "x": 73.5, "y": 3 },
+      { "type": "sign", "x": 74.9, "y": 3, "text": "Red or blue: hit the switch." },
+      { "type": "roly", "x": 96, "y": 3 },
+      { "type": "platform", "x": 99.5, "y": 3.3, "points": "0,0;0,9", "speed": ".05", "w": "3" },
+      { "type": "spiker", "x": 110, "y": 12 },
+      { "type": "spiker", "x": 114, "y": 12 },
+      { "type": "platform", "x": 123, "y": 11, "points": "0,0;0,-6;0,4;0,0", "speed": ".04", "w": "3" },
+      { "type": "medal", "x": 123, "y": 18, "n": "2" },
+      { "type": "pipe", "x": 132, "y": 11, "color": "copper", "dir": "up", "id": "e2", "len": "2", "to": "" },
+      { "type": "eel", "x": 132, "y": 11 },
+      { "type": "fizz", "x": 136, "y": 9 },
+      { "type": "stump", "x": 143, "y": 4 },
+      { "type": "stump", "x": 146, "y": 4 },
+      { "type": "stump", "x": 149, "y": 4 },
+      { "type": "medal", "x": 145.5, "y": 9.2, "n": "3" },
+      { "type": "pipe", "x": 168, "y": 8, "color": "copper", "dir": "up", "id": "out", "len": "2", "to": "0:x" },
+      { "type": "key", "x": 152.5, "y": 14 },
+      { "type": "door", "x": 158.5, "y": 6, "id": "d", "lock": "1", "to": "2:d" },
+      { "type": "sign", "x": 156, "y": 6, "text": "This door wants a key." },
+      { "type": "bigcrystal", "x": 21, "y": 5, "layer": 1 },
+      { "type": "gear", "x": 17, "y": 10, "layer": 1 },
+      { "type": "bigcrystal", "x": 38, "y": 5, "layer": 1 },
+      { "type": "bigcrystal", "x": 55, "y": 5, "layer": 1 },
+      { "type": "gear", "x": 51, "y": 10, "layer": 1 },
+      { "type": "bigcrystal", "x": 72, "y": 5, "layer": 1 },
+      { "type": "bigcrystal", "x": 89, "y": 5, "layer": 1 },
+      { "type": "gear", "x": 85, "y": 10, "layer": 1 },
+      { "type": "bigcrystal", "x": 106, "y": 5, "layer": 1 },
+      { "type": "bigcrystal", "x": 123, "y": 5, "layer": 1 },
+      { "type": "gear", "x": 119, "y": 10, "layer": 1 },
+      { "type": "bigcrystal", "x": 140, "y": 5, "layer": 1 },
+      { "type": "bigcrystal", "x": 157, "y": 5, "layer": 1 },
+      { "type": "gear", "x": 153, "y": 10, "layer": 1 },
+      { "type": "bigcrystal", "x": 174, "y": 5, "layer": 1 }
+     ]
+    },
+    {
+     "name": "Behind the door",
+     "theme": "cave",
+     "w": 40,
+     "h": 18,
+     "layers": [
+      [ "ground*40", "ground*40", "ground*40", "ground*40", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*9 coin*10 air*19 ground", "ground air*38 ground", "ground air*9 coin*10 air*19 ground", "ground air crystal*2 air*7 crystal air crystal*2 air crystal air*3 crystal air crystal air*2 crystal air*6 crystal air crystal air*4 ground", "ground*40", "ground*40", "ground*40", "ground*40" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "door", "x": 4.5, "y": 4, "id": "d", "to": "1:d" },
+      { "type": "npc", "x": 22.5, "y": 4, "text": "You found my shortcut! Touch the red beacon. It opens another road on the map.", "who": "gizmo" },
+      { "type": "goal", "x": 30.5, "y": 4, "exit": "secret" }
+     ]
+    }
+   ]
+  },
+  "deep": {
+   "name": "The Deep End",
+   "time": 420,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Pool",
+     "theme": "deep",
+     "w": 160,
+     "h": 30,
+     "layers": [
+      [ "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "ground*14 air*132 ground*14", "ground*14 air*128 plank*4 ground*14", "ground*14 water*16 ground*4 water*33 ground*3 water*10 ground*3 water*11 ground*3 water*49 ground*14", "ground*14 water*16 ground*4 water*33 ground*3 water*10 ground*3 water*11 ground*3 water*49 ground*14", "ground*14 water*4 coin*3 water*9 ground*4 water*33 ground*3 water*24 ground*3 water*49 ground*14", "ground*14 water*3 coin water*3 coin water*8 ground*4 water*33 ground*3 water*24 ground*3 water*33 ground*4 water*12 ground*14", "ground*14 water*16 ground*4 water*24 brick prize brick water*33 ground*3 water*9 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*2 coin water*5 coin water*7 ground*4 water*46 ground*3 water*11 ground*3 water*4 coin water*4 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*16 ground*4 water*46 ground*3 water*11 ground*3 water*9 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*15 coin*3 water*10 ground*14 water*12 ground*3 water*11 ground*3 water*9 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*28 ground*14 water*12 ground*3 water*11 ground*3 water*4 coin water*4 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water*24 ground*3 water*11 ground*3 water*9 ground*3 water*3 spikes*10 water*8 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water*24 ground*3 water*11 ground*3 water*9 ground*3 water*3 brick*10 water*8 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water*24 ground*3 water*11 ground*3 water*4 coin water*4 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water*24 ground*3 water*23 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water coin*8 water*15 ground*3 water*23 ground*3 water*21 ground*4 water*12 ground*14", "ground*14 water*8 ground*4 water*14 ground*5 water*9 ground*2 water*24 ground*3 water*23 ground*3 water*21 ground*4 water*12 ground*14", "ground*160", "ground*160", "ground*160" ],
+      [ "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*160", "air*6 ground*3 air*102 ground*3 air*46", "air*6 ground*3 air*87 ground*3 air*12 ground*3 air*46", "air*6 ground*3 air*72 ground*3 air*12 ground*3 air*12 ground*3 air*46", "air*6 ground*3 air*57 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*46", "air*6 ground*3 air*42 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*46", "air*6 ground*3 air*27 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*27 ground*3 air*16", "air*6 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*16", "air*6 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*12 ground*3 air*16", "ground*160", "ground*160", "ground*160", "ground*160", "ground*160", "ground*160" ]
+     ],
+     "inside": [
+      [ 0, 59, 13, "heart" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 20 },
+      { "type": "sign", "x": 9.5, "y": 20, "text": "{JUMP} swims up. {SPIN} darts forward, right through fish." },
+      { "type": "nibbler", "x": 36, "y": 8 },
+      { "type": "nibbler", "x": 50, "y": 8 },
+      { "type": "nibbler", "x": 27, "y": 13 },
+      { "type": "nibbler", "x": 47, "y": 13 },
+      { "type": "medal", "x": 60, "y": 5.5, "n": "1" },
+      { "type": "nibbler", "x": 64, "y": 6 },
+      { "type": "check", "x": 74.5, "y": 3 },
+      { "type": "nibbler", "x": 86, "y": 14 },
+      { "type": "nibbler", "x": 92, "y": 14 },
+      { "type": "saw", "x": 88, "y": 8, "points": "0,0;0,6", "speed": ".05" },
+      { "type": "nibbler", "x": 115, "y": 5 },
+      { "type": "nibbler", "x": 124, "y": 5 },
+      { "type": "nibbler", "x": 119, "y": 11 },
+      { "type": "medal", "x": 117, "y": 4, "n": "2" },
+      { "type": "medal", "x": 136.5, "y": 4, "n": "3" },
+      { "type": "nibbler", "x": 141, "y": 8 },
+      { "type": "pipe", "x": 151, "y": 21, "color": "blue", "dir": "up", "id": "a", "len": "2", "to": "1:a" },
+      { "type": "bigcrystal", "x": 14, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 29, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 44, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 59, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 74, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 89, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 104, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 119, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 134, "y": 6, "layer": 1 },
+      { "type": "bigcrystal", "x": 149, "y": 6, "layer": 1 }
+     ]
+    },
+    {
+     "name": "Beach",
+     "theme": "desert",
+     "w": 40,
+     "h": 20,
+     "layers": [
+      [ "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*40", "air*10 bush*3 air*2 grass air*2 grass*2 air*3 bush air*9 grass air grass*2 air*3", "ground*40", "ground*40", "ground*40", "ground*40" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "pipe", "x": 5, "y": 6, "color": "blue", "dir": "up", "id": "a", "len": "2", "to": "" },
+      { "type": "tree", "x": 14, "y": 4 },
+      { "type": "goal", "x": 28.5, "y": 4 }
+     ]
+    }
+   ]
+  },
+  "frost": {
+   "name": "Frosted Wires",
+   "time": 400,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Ice field",
+     "theme": "snow",
+     "w": 190,
+     "h": 28,
+     "layers": [
+      [ "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*66 cloud*3 air*42 brick prize brick air*22 hard air*53", "air*132 hard air*3 hard air*53", "air*132 hard air*3 hard air*53", "air*132 hard coin*3 hard air*53", "air*68 grass air*41 ice*6 air*16 hard air*3 hard air*53", "air*63 slope_r ground*8 slope_l air*37 ice*6 air*10 hard air*5 hard air*3 hard air fence air grass air*7 bush fence air*40", "air*12 brick prize brick air*12 coin*6 air*29 slope_r ground*10 slope_l air*34 ice*8 air*16 hard air*3 hard ground*13 gentle_l1 gentle_l2 air*38", "air*25 coin*2 air*6 coin*2 air*26 slope_r ground*12 slope_l air*10 coin*3 air*20 ice*8 air*20 hard ground*15 gentle_l1 gentle_l2 air*36", "air*24 coin air*10 coin air*24 slope_r ground*14 slope_l air*30 ice*10 air*20 hard ground*17 gentle_l1 gentle_l2 air*34", "air fence bush air*7 grass air fence bush air fence air*3 bush air fence air*37 slope_r ground*16 slope_l air*23 grass air*5 ice*10 grass fence bush fence air*4 fence air grass air*4 fence air fence air bush hard ground*19 gentle_l1 gentle_l2 air*13 grass air*10 bush fence air*6", "ground*22 air*36 slope_r ground*18 slope_l air*21 ground*21 air*3 ground*13 air ground*21 ice*12 ground*20", "ground*22 ice*18 air*3 ice*15 ground*20 slope_l air bush air*2 bush fence air*14 ground*21 air*3 ground*13 air ground*53", "ground*40 air*3 ground*45 air*11 ground*21 air*3 ground*13 air ground*53", "ground*40 air*3 ground*45 air*11 ground*21 air*3 ground*13 air ground*53", "ground*40 air*3 ground*45 air*11 ground*21 air*3 ground*13 air ground*53" ],
+      [ "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190", "air*190" ]
+     ],
+     "inside": [
+      [ 0, 13, 8, "ice" ],
+      [ 0, 112, 14, "heart" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 5 },
+      { "type": "sign", "x": 9.5, "y": 5, "text": "Ice: you keep sliding. Frozen things can be picked up ({RUN}) or stood on." },
+      { "type": "roly", "x": 18, "y": 5 },
+      { "type": "stump", "x": 28, "y": 4 },
+      { "type": "stump", "x": 31, "y": 4 },
+      { "type": "stump", "x": 34, "y": 4 },
+      { "type": "spiker", "x": 52, "y": 4 },
+      { "type": "tosser", "x": 69, "y": 10 },
+      { "type": "stump", "x": 80, "y": 3 },
+      { "type": "stump", "x": 82, "y": 3 },
+      { "type": "stump", "x": 84, "y": 3 },
+      { "type": "medal", "x": 68, "y": 16, "n": "1" },
+      { "type": "platform", "x": 89.5, "y": 3, "move": "fall", "w": "2" },
+      { "type": "platform", "x": 93, "y": 4, "move": "fall", "w": "2" },
+      { "type": "platform", "x": 96.5, "y": 5, "move": "fall", "w": "2" },
+      { "type": "bat", "x": 94, "y": 13 },
+      { "type": "check", "x": 101.5, "y": 5 },
+      { "type": "spiker", "x": 114, "y": 11 },
+      { "type": "blaster", "x": 118.5, "y": 5, "face": "left" },
+      { "type": "medal", "x": 119.4, "y": 10, "n": "2" },
+      { "type": "wheel", "x": 126.5, "y": 9, "arms": "1", "size": "3" },
+      { "type": "sign", "x": 129, "y": 5, "text": "Two walls? Jump at one, then {JUMP} again, and again." },
+      { "type": "medal", "x": 134.5, "y": 14, "n": "3" },
+      { "type": "stump", "x": 142, "y": 9 },
+      { "type": "stump", "x": 146, "y": 9 },
+      { "type": "spiker", "x": 164, "y": 5 },
+      { "type": "fizz", "x": 168, "y": 5 },
+      { "type": "goal", "x": 179.5, "y": 5 },
+      { "type": "hill", "x": 0, "y": 7, "layer": 1, "points": "0,0;25,6;50,1;80,7;110,2;140,8;189,2" },
+      { "type": "pine", "x": 8, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 20, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 32, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 44, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 56, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 68, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 80, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 92, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 104, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 116, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 128, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 140, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 152, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 164, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 176, "y": 7, "layer": 1 }
+     ]
+    }
+   ]
+  },
+  "fuse": {
+   "name": "Fuse Fortress",
+   "time": 420,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Fortress",
+     "theme": "castle",
+     "w": 150,
+     "h": 26,
+     "layers": [
+      [ "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground air*107 ground air*3 ground air*37", "ground air*107 ground air*3 ground air*37", "ground air*107 ground air*3 ground air*37", "ground air*107 ground air*3 ground air*37", "ground air*149", "ground air*79 cloud*3 air*39 hard air*27", "ground air*149", "ground air*107 ground*5 air*16 brick prize brick air*18", "ground air*5 torch air*11 torch air*11 torch air*11 torch air*11 torch air*5 hard air*5 torch air*11 torch air coin*3 air*7 torch air*5 ground*8 cloud*3 air ground air*3 ground air donut*3 air*9 torch air*11 torch air*11", "ground air*76 plank*9 air*10 ground*8 air*4 ground air*3 ground air*6 donut*3 air*28", "ground air*13 hard air*5 brick prize brick air*34 coin air coin air coin air coin air*29 ground*11 air*4 hard air*3 ground air*37", "ground air*30 hard*2 air*60 ground*11 air*4 cracked air*3 ground air*13 ground*24", "ground air*27 hard*2 air*60 ground*14 air*4 cracked air*3 ground air*13 ground*24", "ground air*38 ground*9 air*42 ground*23 air*13 ground*24", "ground*26 air*8 ground*18 air*16 ground*45 air*12 ground*25", "ground*26 lava*8 ground*18 lava*16 ground*45 lava*12 ground*25", "ground*26 lava*8 ground*18 lava*16 ground*45 lava*12 ground*25", "ground*150" ],
+      [ "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "air*5 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*12 hard*2 air*3", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150", "ground*150" ]
+     ],
+     "inside": [
+      [ 0, 21, 7, "heart" ],
+      [ 0, 130, 10, "fire" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "wheel", "x": 14.5, "y": 7, "arms": "1", "size": "4", "speed": "2" },
+      { "type": "pounder", "x": 40.5, "y": 11 },
+      { "type": "pounder", "x": 46.5, "y": 11 },
+      { "type": "platform", "x": 54.5, "y": 4.4, "points": "0,0;11,0", "speed": ".05", "w": "3" },
+      { "type": "wheel", "x": 60.5, "y": 9, "arms": "2", "size": "3", "speed": "1.6" },
+      { "type": "check", "x": 72.5, "y": 4 },
+      { "type": "saw", "x": 78, "y": 4, "points": "0,0;8,0", "speed": ".07" },
+      { "type": "medal", "x": 82, "y": 14, "n": "1" },
+      { "type": "tosser", "x": 101, "y": 10 },
+      { "type": "bat", "x": 97, "y": 17 },
+      { "type": "fizz", "x": 106.5, "y": 5 },
+      { "type": "medal", "x": 110.5, "y": 5, "n": "2" },
+      { "type": "wheel", "x": 122.5, "y": 12, "arms": "1", "size": "3", "speed": "-2" },
+      { "type": "medal", "x": 117.5, "y": 15, "n": "3" },
+      { "type": "door", "x": 141.5, "y": 7, "id": "b", "to": "1:b" },
+      { "type": "sign", "x": 137.5, "y": 7, "text": "DANGER: HIGH VOLTAGE. (He's proud of that sign.)" },
+      { "type": "gear", "x": 13, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 27, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 41, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 55, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 69, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 83, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 97, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 111, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 125, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 139, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 153, "y": 9, "layer": 1 }
+     ]
+    },
+    {
+     "name": "The fuse box",
+     "theme": "castle",
+     "w": 30,
+     "h": 18,
+     "layers": [
+      [ "ground*30", "ground*30", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*6 torch air*12 torch air*6 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*8 plank*3 air*4 plank*3 air*8 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*2 air*26 ground*2", "ground*30", "ground*30", "ground*30", "ground*30" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "surge", "x": 21, "y": 4 }
+     ]
+    }
+   ]
+  },
+  "hills": {
+   "name": "Rolling Start",
+   "time": 400,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Hills",
+     "theme": "meadow",
+     "w": 300,
+     "h": 32,
+     "layers": [
+      [ "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*50 coin*5 air*139 cloud*5 air*101", "air*48 coin*2 air*5 coin*2 air*60 coin*3 air*180", "air*116 coin air*3 coin air*87 coin*4 air*88", "air*115 coin air*5 coin air*85 coin air*4 coin air*12 coin*4 air*71", "air*114 coin air*7 coin air*101 coin air*4 coin air*70", "air*31 coin*5 air*264", "air*30 coin air*5 coin air*263", "air*300", "air*300", "air*82 coin*5 air*213", "air*108 slope_r ground*4 air*17 brick prize*3 brick air*12 hard*3 air*150", "air*107 slope_r ground*5 air*34 hard*3 air*8 coin*8 air*19 flower air flower air*4 grass air flower air flower air*103", "grass air*13 flower air bush air bush air*4 flower air*82 slope_r ground*6 air*34 hard*3 air*33 ground*17 air*100", "ground*26 air*79 slope_r ground*7 air*11 grass air*2 flower air*3 flower air bush flower air flower*2 air*5 grass air*3 hard*3 air*33 ground*17 air*100", "ground*26 air*8 flower*2 air*2 grass air*3 bush*2 air flower air*2 flower air*8 flower bush air flower air*2 flower grass flower grass bush air*2 bush air dash_r*2 air*3 flower bush grass air grass flower air*5 flower air grass air flower*2 bush*2 air*6 flower bush slope_r ground*8 air*11 ground*26 air*33 ground*17 grass air flower grass air grass air*3 bush air*6 flower air*2 flower air*3 flower*2 air grass flower air grass air flower bush*2 air*2 grass air flower grass air*2 flower*2 air*3 flower air bush air*2 grass*2 air flower air*2 dash_r*2 air*5 bush grass air*3 flower air*2 flower*2 air*19 flower grass air*4", "ground*113 air*11 ground*26 air*33 ground*117", "ground*113 air*11 ground*26 air*33 ground*117", "ground*113 air*11 ground*26 air*33 ground*117" ],
+      [ "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300", "air*300" ]
+     ],
+     "inside": [
+      [ 0, 131, 7, "wing" ],
+      [ 0, 132, 7, "coin" ],
+      [ 0, 133, 7, "coin" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 5 },
+      { "type": "sign", "x": 9.5, "y": 5, "text": "Crouch, tap {SPIN} a few times, then let go of {DOWN}." },
+      { "type": "sign", "x": 14.5, "y": 5, "text": "Roll downhill to get fast. Let go of everything uphill and you lose it again." },
+      { "type": "hill", "x": 26, "y": 5, "points": "0,0;8,5;17,1;27,8;38,0;44,-2" },
+      { "type": "stump", "x": 40, "y": 7 },
+      { "type": "stump", "x": 43, "y": 7 },
+      { "type": "loop", "x": 84, "y": 3, "size": "4" },
+      { "type": "roly", "x": 94, "y": 3 },
+      { "type": "stump", "x": 97, "y": 3 },
+      { "type": "stump", "x": 99, "y": 3 },
+      { "type": "medal", "x": 118, "y": 14, "n": "1" },
+      { "type": "check", "x": 137.5, "y": 4 },
+      { "type": "sign", "x": 142.5, "y": 4, "text": "Land on a rail and you grind along it. {JUMP} gets you off." },
+      { "type": "rail", "x": 151, "y": 8, "points": "0,0;8,-3;16,-3;24,2;30,1" },
+      { "type": "medal", "x": 167, "y": 12.5, "n": "2" },
+      { "type": "stump", "x": 190, "y": 6 },
+      { "type": "spring", "x": 197.5, "y": 6, "power": ".6" },
+      { "type": "medal", "x": 196.5, "y": 18, "n": "3" },
+      { "type": "hill", "x": 200, "y": 6, "points": "0,0;9,6;18,-1;26,5;33,-1;41,7;55,-3" },
+      { "type": "roly", "x": 225, "y": 9 },
+      { "type": "roly", "x": 240, "y": 9 },
+      { "type": "spiker", "x": 234, "y": 3.4 },
+      { "type": "loop", "x": 268, "y": 3, "size": "3.5" },
+      { "type": "goal", "x": 288.5, "y": 3 },
+      { "type": "hill", "x": 0, "y": 6, "layer": 1, "points": "0,0;20,7;42,1;66,9;90,3;120,10;150,2;180,8;215,2;240,9;270,3;299,6" },
+      { "type": "tree", "x": 10, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 33, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 56, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 79, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 102, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 125, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 148, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 171, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 194, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 217, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 240, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 263, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 286, "y": 6, "layer": 1 }
+     ]
+    }
+   ]
+  },
+  "odd": {
+   "name": "The Odd Hour",
+   "time": 450,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Garden",
+     "theme": "night",
+     "w": 120,
+     "h": 30,
+     "layers": [
+      [ "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*68 coin*3 air*49", "air*120", "air*120", "air*120", "air*120", "air*54 coin*3 air*5 flower air*57", "air*56 cloud*2 air*2 ground*3 air*2 cloud*2 air*53", "air*60 ground*3 air*5 cloud*2 air*50", "air*52 cloud*2 air*6 ground*3 air*57", "air*43 coin*3 air*14 ground*3 air*9 ground*6 air*42", "air*48 grass air*11 ground*3 air*9 ground*6 air*2 cloud*2 air*38", "air*24 brick prize brick air*18 cloud*2 air ground*3 air*9 ground*3 air*9 ground*6 air*42", "air*41 cloud*2 air*5 ground*3 air*9 ground*3 air*9 ground*6 air*42", "air*48 ground*3 air*9 ground*3 air*9 ground*6 air*42", "air*2 flower grass flower air*2 flower air*2 flower grass air*3 flower air*9 grass air grass*2 air*19 ground*3 air*9 ground*3 air*9 ground*6 air*8 flower air*8 bush air*3 grass*2 air bush grass air*3 flower bush air*5 bush*3 air*3", "ground*34 air*3 ground*3 air*8 ground*3 air*9 ground*3 air*9 ground*6 air*8 ground*34", "ground*34 air*3 ground*3 air*8 ground*3 air*9 ground*3 air*9 ground*6 air*8 ground*34", "ground*34 air*3 ground*3 air*8 ground*3 air*9 ground*3 air*9 ground*6 air*8 ground*34", "ground*34 air*3 ground*3 air*8 ground*3 air*9 ground*3 air*9 ground*6 air*8 ground*34" ],
+      [ "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120", "air*120" ]
+     ],
+     "inside": [
+      [ 0, 25, 7, "mimic" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "peeker", "x": 17, "y": 6 },
+      { "type": "sign", "x": 10.5, "y": 4, "text": "They only move while you aren't looking." },
+      { "type": "stump", "x": 28, "y": 4 },
+      { "type": "seed", "x": 32, "y": 5, "effect": "moon" },
+      { "type": "medal", "x": 61.5, "y": 21, "n": "1" },
+      { "type": "peeker", "x": 92, "y": 8 },
+      { "type": "lamp", "x": 96, "y": 4 },
+      { "type": "door", "x": 106.5, "y": 4, "id": "a", "to": "1:a" },
+      { "type": "check", "x": 100.5, "y": 4 },
+      { "type": "hill", "x": 0, "y": 6, "layer": 1, "points": "0,0;30,8;60,2;95,9;119,3" },
+      { "type": "pine", "x": 6, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 20, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 34, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 48, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 62, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 76, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 90, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 104, "y": 6, "layer": 1 }
+     ]
+    },
+    {
+     "name": "House",
+     "theme": "castle",
+     "w": 70,
+     "h": 34,
+     "layers": [
+      [ "ground*70", "ground*70", "ground*70", "ground air*68 ground", "ground air*68 ground", "ground air*68 ground", "ground air*68 ground", "ground air*27 cloud*3 air*38 ground", "ground air*39 wood*2 air*27 ground", "ground air*39 wood*2 air*27 ground", "ground air*39 wood*2 air*27 ground", "ground wood*68 ground", "ground wood*68 ground", "ground air*37 hard air*30 ground", "ground air*37 hard air*30 ground", "ground air*37 hard air*30 ground", "ground air*13 brick prize brick air*21 hard air*30 ground", "ground air*37 hard air*30 ground", "ground air*37 hard air*30 ground", "ground air*37 hard air*30 ground", "ground wood*68 ground", "ground wood*68 ground", "ground air*31 hard air*36 ground", "ground air*31 hard air*36 ground", "ground air*31 hard air*36 ground", "ground air*11 torch air*15 torch air*3 hard air*15 torch air*20 ground", "ground air*31 hard air*36 ground", "ground air*7 coin*5 air*19 hard air*36 ground", "ground air*31 hard air*36 ground", "ground air*31 hard air*36 ground", "ground air*31 hard air*36 ground", "ground*70", "ground*70", "ground*70" ]
+     ],
+     "inside": [
+      [ 0, 15, 17, "heart" ]
+     ],
+     "things": [
+      { "type": "door", "x": 4.5, "y": 3, "id": "a", "to": "0:a" },
+      { "type": "peeker", "x": 20, "y": 6 },
+      { "type": "door", "x": 24.5, "y": 3, "id": "b", "to": "c" },
+      { "type": "door", "x": 40.5, "y": 3, "id": "e", "to": "f" },
+      { "type": "sign", "x": 14.5, "y": 3, "text": "The house has more doors than sense." },
+      { "type": "door", "x": 6.5, "y": 14, "id": "c", "to": "b" },
+      { "type": "spiker", "x": 18, "y": 14 },
+      { "type": "peeker", "x": 28, "y": 16 },
+      { "type": "door", "x": 34.5, "y": 14, "id": "f", "to": "e" },
+      { "type": "medal", "x": 44, "y": 15, "n": "2" },
+      { "type": "door", "x": 62.5, "y": 14, "id": "g", "to": "h" },
+      { "type": "tosser", "x": 54, "y": 14 },
+      { "type": "door", "x": 41, "y": 14, "id": "k", "to": "m" },
+      { "type": "door", "x": 60.5, "y": 3, "id": "m", "to": "k" },
+      { "type": "saw", "x": 46, "y": 3, "points": "0,0;8,0" },
+      { "type": "roly", "x": 56, "y": 3 },
+      { "type": "door", "x": 64.5, "y": 23, "id": "h", "to": "g" },
+      { "type": "peeker", "x": 50, "y": 25 },
+      { "type": "peeker", "x": 36, "y": 25 },
+      { "type": "bat", "x": 44, "y": 30 },
+      { "type": "medal", "x": 29.5, "y": 28, "n": "3" },
+      { "type": "door", "x": 6.5, "y": 23, "id": "z", "to": "2:z" },
+      { "type": "spiker", "x": 22, "y": 23 }
+     ]
+    },
+    {
+     "name": "Roof",
+     "theme": "night",
+     "w": 44,
+     "h": 22,
+     "layers": [
+      [ "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*44", "air*7 grass air grass fence air grass air*2 fence air*2 grass air fence air*3 fence air grass air grass air*3 grass air*6 fence air grass air*2", "ground*44", "ground*44", "ground*44", "ground*44", "ground*44" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "door", "x": 4.5, "y": 5, "id": "z" },
+      { "type": "goal", "x": 32.5, "y": 5 }
+     ]
+    }
+   ]
+  },
+  "outlet": {
+   "name": "The Big Outlet",
+   "time": 500,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Way up",
+     "theme": "castle",
+     "w": 120,
+     "h": 28,
+     "layers": [
+      [ "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*38", "ground air*79 ground*2 air*9 cloud*2 air*27", "ground air*79 ground*2 air*38", "ground air*6 torch air*12 torch air*12 torch air*12 torch air*11 hard*2 air*12 torch air*7 ground*2 air*3 torch air*10 cloud*2 torch air*12 torch air*8", "ground air*57 hard*2 air*20 cracked*2 air*38", "ground air*15 blue air*5 hard air*35 hard*2 air*20 cracked*2 air*3 brick prize*2 brick air*2 plank*4 air*25", "ground air*8 brick prize brick switch air*3 blue air*41 hard*2 air*20 cracked*2 air*38", "ground air*15 blue air*18 belt_l*4 air*19 hard*2 air*20 cracked*2 air*38", "ground air*15 blue air*12 belt_r*4 air*8 belt_r*4 air*2 hard*2 air*9 hard*2 air*20 cracked*2 air*38", "ground air*15 blue air*30 hard*2 air*9 hard*2 air*4 ground*14 air*2 cracked*2 air*38", "ground*28 air*18 ground*74", "ground*28 lava*18 ground*74", "ground*28 lava*18 ground*74", "ground*120" ],
+      [ "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "air*76 hard*2 air*42", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120", "ground*120" ]
+     ],
+     "inside": [
+      [ 0, 10, 7, "heart" ],
+      [ 0, 86, 8, "fire" ],
+      [ 0, 87, 8, "heart" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "wheel", "x": 22.5, "y": 8, "arms": "2", "size": "4", "speed": "1.5" },
+      { "type": "blaster", "x": 47.5, "y": 6, "every": "130", "face": "left" },
+      { "type": "bat", "x": 38, "y": 21 },
+      { "type": "check", "x": 52.5, "y": 4 },
+      { "type": "hop", "x": 55, "y": 4, "to": "1" },
+      { "type": "pounder", "x": 62.5, "y": 13, "layer": 1 },
+      { "type": "pounder", "x": 69.5, "y": 13, "layer": 1 },
+      { "type": "spiker", "x": 66, "y": 7, "layer": 1 },
+      { "type": "medal", "x": 48, "y": 8, "layer": 1, "n": "1" },
+      { "type": "hop", "x": 73, "y": 7, "layer": 1, "to": "0" },
+      { "type": "gear", "x": 82, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 94, "y": 9, "layer": 1 },
+      { "type": "gear", "x": 106, "y": 9, "layer": 1 },
+      { "type": "fizz", "x": 78, "y": 5 },
+      { "type": "medal", "x": 62, "y": 5, "n": "2" },
+      { "type": "saw", "x": 90, "y": 4, "points": "0,0;9,0", "speed": ".08" },
+      { "type": "medal", "x": 92.5, "y": 14, "n": "3" },
+      { "type": "door", "x": 110.5, "y": 4, "id": "b", "to": "1:b" },
+      { "type": "sign", "x": 105.5, "y": 4, "text": "Last door. He heard you coming." }
+     ]
+    },
+    {
+     "name": "Outlet",
+     "theme": "castle",
+     "w": 34,
+     "h": 22,
+     "layers": [
+      [ "ground*34", "ground*34", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*4 torch air*20 torch air*4 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*5 plank*3 air*14 plank*3 air*5 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*2 air*30 ground*2", "ground*34", "ground*34", "ground*34", "ground*34" ],
+      [ "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "air*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34", "ground*34" ]
+     ],
+     "inside": [],
+     "things": [
+      { "type": "door", "x": 4.5, "y": 4, "id": "b" },
+      { "type": "unplug", "x": 23, "y": 4 },
+      { "type": "zone", "x": 2, "y": 4, "h": "10", "kind": "talk", "text": "unplug: You again! Do you know how LONG it took me to pull all those cords?|unplug: No more games. For anybody. Ever.|dot: You could've just asked for a turn...|unplug: ...|unplug: TOO LATE!", "w": "10" },
+      { "type": "gear", "x": 9, "y": 10, "layer": 1 },
+      { "type": "gear", "x": 25, "y": 11, "layer": 1 },
+      { "type": "tv", "x": 17, "y": 8, "layer": 1 }
+     ]
+    }
+   ]
+  },
+  "press": {
+   "name": "First Press",
+   "time": 400,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Meadow",
+     "theme": "meadow",
+     "w": 176,
+     "h": 26,
+     "layers": [
+      [ "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*128 coin*3 air*45", "air*176", "air*176", "air*176", "air*48 cloud*3 air*76 cloud*5 air*44", "air*176", "air*18 prize air*25 cloud*2 air*130", "air*176", "air*45 brick*3 air*6 grass air*121", "air*31 coin air*20 slope_r ground*5 slope_l air*40 coin*5 air*72", "air*16 brick prize brick prize brick air*9 coin air coin air*18 slope_r ground*7 slope_l air*54 brick prize brick air*34 slope_r ground*3 air*21", "air*29 coin air*3 coin air*10 flower grass*2 air*3 slope_r ground*9 slope_l air*63 brick air*25 slope_r ground*4 air*21", "air*42 gentle_r1 gentle_r2 ground*17 slope_l air*62 brick air*24 slope_r ground*5 air*21", "air*2 bush grass*2 air*2 flower air*2 flower grass air*3 bush air*9 flower air flower*2 air*11 gentle_r1 gentle_r2 ground*20 slope_l air*6 flower air*5 bush air*4 bush grass air*8 grass air*3 grass flower air*17 flower grass*2 air*7 grass brick*2 air bush flower air bush air*6 grass air*6 grass air*2 flower slope_r ground*6 bush air flower air flower air*2 grass air*4 bush air*2 grass air*5", "ground*30 air*3 ground*63 air*12 ground*24 air*3 ground*41", "ground*30 air*3 ground*63 air*12 ground*24 air*3 ground*41", "ground*30 air*3 ground*63 air*12 ground*24 air*3 ground*41", "ground*30 air*3 ground*63 air*12 ground*24 air*3 ground*41" ],
+      [ "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*176", "air*31 bush air grass bush grass air*3 grass air*136", "air*28 gentle_r1 gentle_r2 ground*14 gentle_l1 gentle_l2 air*83 bush*2 air grass air*2 grass air*6 grass air*2 bush air grass air*2 grass air*2 bush air*5 grass air bush air bush grass air grass air bush*2 air*3 bush air grass", "air*11 grass bush air grass air bush air grass air*3 grass air*3 gentle_r1 gentle_r2 ground*18 gentle_l1 gentle_l2 air*2 grass air*2 grass air*2 bush air*2 bush air*66 ground*50", "air*10 ground*50 air*9 bush grass bush air bush grass air*2 grass air*4 bush air*7 bush grass air*9 bush grass air bush grass air*2 grass*2 air*2 grass air bush air*3 bush air*7 ground*50", "air*10 ground*50 air*6 ground*54 air*6 ground*50", "air*10 ground*50 air*6 ground*54 air*6 ground*50", "air*10 ground*50 air*6 ground*54 air*6 ground*50", "air*10 ground*50 air*6 ground*54 air*6 ground*50", "air*10 ground*50 air*6 ground*54 air*6 ground*50" ]
+     ],
+     "inside": [
+      [ 0, 17, 7, "heart" ],
+      [ 0, 19, 7, "coin" ],
+      [ 0, 115, 7, "fire" ],
+      [ 0, 46, 9, "coin" ],
+      [ 0, 18, 11, "coins" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "sign", "x": 8.5, "y": 4, "text": "{JUMP} jumps. Hold it to go higher." },
+      { "type": "sign", "x": 13.5, "y": 4, "text": "Hold {RUN} to run. Run long enough and you get really fast." },
+      { "type": "stump", "x": 23, "y": 4 },
+      { "type": "stump", "x": 27, "y": 4 },
+      { "type": "sign", "x": 54.5, "y": 9, "text": "Hold {DOWN} on a slope to roll. Rolling knocks everybody over." },
+      { "type": "stump", "x": 65, "y": 4 },
+      { "type": "stump", "x": 67.5, "y": 4 },
+      { "type": "stump", "x": 70, "y": 4 },
+      { "type": "stump", "x": 47, "y": 6 },
+      { "type": "medal", "x": 49.5, "y": 14, "n": "1" },
+      { "type": "pipe", "x": 74, "y": 7, "color": "copper", "dir": "up", "id": "a", "len": "3", "to": "1:in" },
+      { "type": "sign", "x": 71.5, "y": 4, "text": "Some pipes go somewhere. Stand on top and press {DOWN}." },
+      { "type": "pipe", "x": 84, "y": 6, "color": "copper", "dir": "up", "id": "b", "len": "2", "to": "" },
+      { "type": "eel", "x": 84, "y": 6 },
+      { "type": "check", "x": 90.5, "y": 4 },
+      { "type": "platform", "x": 98.5, "y": 4.2, "points": "0,0;7,0", "speed": ".045", "w": "3" },
+      { "type": "roly", "x": 113, "y": 4 },
+      { "type": "roly", "x": 121, "y": 4 },
+      { "type": "sign", "x": 110.5, "y": 4, "text": "Jump on a Rollypoly, then kick it. Or hold {RUN} to pick it up, and let go to throw." },
+      { "type": "spring", "x": 129.5, "y": 4 },
+      { "type": "medal", "x": 131, "y": 14, "n": "3" },
+      { "type": "stump", "x": 138, "y": 4 },
+      { "type": "stump", "x": 141, "y": 4 },
+      { "type": "stump", "x": 145, "y": 4, "wings": "1" },
+      { "type": "roly", "x": 153.5, "y": 8 },
+      { "type": "goal", "x": 166.5, "y": 4 },
+      { "type": "arrow", "x": 160, "y": 5, "dir": "right" },
+      { "type": "tree", "x": 14, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 21, "y": 6, "layer": 1 },
+      { "type": "pine", "x": 36, "y": 8, "layer": 1 },
+      { "type": "tree", "x": 53, "y": 6, "layer": 1 },
+      { "type": "tree", "x": 70, "y": 5, "layer": 1 },
+      { "type": "pine", "x": 81, "y": 5, "layer": 1 },
+      { "type": "pine", "x": 96, "y": 5, "layer": 1 },
+      { "type": "pine", "x": 111, "y": 5, "layer": 1 },
+      { "type": "pine", "x": 132, "y": 7, "layer": 1 },
+      { "type": "pine", "x": 144, "y": 7, "layer": 1 },
+      { "type": "tree", "x": 160, "y": 7, "layer": 1 },
+      { "type": "tv", "x": 104, "y": 5, "layer": 1 },
+      { "type": "plug", "x": 40, "y": 8, "layer": 1 }
+     ]
+    },
+    {
+     "name": "Under the meadow",
+     "theme": "cave",
+     "w": 34,
+     "h": 18,
+     "layers": [
+      [ "ground*34", "ground*34", "ground*34", "ground*34", "ground air*32 ground", "ground air*32 ground", "ground air*19 hidden air*12 ground", "ground air*32 ground", "ground air*32 ground", "ground air*7 brick*12 air*13 ground", "ground air*20 prize air*11 ground", "ground air*7 coin*12 air*13 ground", "ground air*32 ground", "ground air*7 coin*12 air*13 ground", "ground air*2 cable crystal air*2 crystal air*5 crystal cable*2 air*4 cable*2 air*2 crystal air crystal air*2 cable*2 air*2 ground", "ground*34", "ground*34", "ground*34" ]
+     ],
+     "inside": [
+      [ 0, 21, 7, "coins" ]
+     ],
+     "things": [
+      { "type": "pipe", "x": 5, "y": 14, "color": "copper", "dir": "down", "id": "in", "len": "3", "to": "" },
+      { "type": "medal", "x": 14, "y": 9.2, "n": "2" },
+      { "type": "pipe", "x": 29, "y": 5, "color": "copper", "dir": "up", "id": "out", "len": "2", "to": "0:b" }
+     ]
+    }
+   ]
+  },
+  "scenes": {
+   "name": "Behind the Scenes",
+   "time": 420,
+   "blocks": [],
+   "areas": [
+    {
+     "name": "Backstage",
+     "theme": "desert",
+     "w": 170,
+     "h": 28,
+     "layers": [
+      [ "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*27 brick prize brick air*31 lock air*79", "air*27 hard*2 air*41 hard*2 air*18 lock air*79", "air*27 hard*2 air*41 hard*2 air*18 lock air*79", "air*4 bush air*3 bush grass bush air grass air grass air bush air*3 grass air*6 hard*2 air*18 bush air bush air grass air*2 grass air*2 grass air*2 grass air*3 bush air*4 grass hard*2 grass air grass*2 air*2 grass air*4 grass air*6 lock grass*2 air*9 bush grass air grass*2 air*2 bush air*16 grass air*15 grass air*6 bush air*2 grass air grass air*2 bush air*2 grass air*5 grass air grass air", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28" ],
+      [ "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*56 hard*3 air*52 cloud*3 air*56", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*36 coin*5 air*15 hard*3 air*49 cloud*3 air*24 plank*5 air*30", "air*28 brick prize brick air*25 hard*3 air*111", "air*18 cracked air*37 hard*3 air*69 plank*5 air*37", "air*15 coin*2 air cracked air*37 hard*3 air*83 ground*8 air*20", "air*18 cracked air*37 hard*3 air*61 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20" ],
+      [ "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*99 coin*5 air*66", "air*170", "air*88 cloud*3 air*79", "air*170", "air*170", "air*72 bush air*10 grass air*2 grass air grass air*2 bush grass air bush air*3 grass air*7 bush air*63", "air*70 ground*38 air*12 grass air*2 grass air*3 bush air*4 grass air*2 grass*3 air*2 grass*2 air*3 bush*2 air*2 bush*2 air bush*2 air*3 grass air*5 bush air*6", "air*5 grass*2 air*10 bush air*4 bush air grass*2 bush air*3 bush air*3 bush air*8 grass*2 air*4 bush air*3 bush air bush grass*2 air grass air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52" ]
+     ],
+     "inside": [
+      [ 0, 57, 7, "ice" ],
+      [ 1, 29, 9, "heart" ]
+     ],
+     "things": [
+      { "type": "start", "x": 4.5, "y": 4 },
+      { "type": "sign", "x": 9.5, "y": 4, "text": "See that ground back there? It's as real as this." },
+      { "type": "stump", "x": 16, "y": 4 },
+      { "type": "hop", "x": 23, "y": 4, "to": "1" },
+      { "type": "arrow", "x": 21, "y": 7, "dir": "up" },
+      { "type": "spiker", "x": 34, "y": 6, "layer": 1 },
+      { "type": "stump", "x": 40, "y": 6, "layer": 1 },
+      { "type": "stump", "x": 43, "y": 6, "layer": 1 },
+      { "type": "hop", "x": 52, "y": 6, "layer": 1, "to": "0" },
+      { "type": "bat", "x": 47, "y": 15, "layer": 1 },
+      { "type": "medal", "x": 16, "y": 9, "layer": 1, "n": "1" },
+      { "type": "tosser", "x": 66, "y": 4 },
+      { "type": "sign", "x": 78.5, "y": 4, "text": "Locked. Somebody left the key two layers back." },
+      { "type": "hop", "x": 83, "y": 4, "to": "2" },
+      { "type": "roly", "x": 87, "y": 4 },
+      { "type": "spiker", "x": 90, "y": 9, "layer": 2 },
+      { "type": "peeker", "x": 97, "y": 11, "layer": 2 },
+      { "type": "key", "x": 101.5, "y": 9.3, "layer": 2 },
+      { "type": "medal", "x": 73, "y": 10, "layer": 2, "n": "2" },
+      { "type": "hop", "x": 104.5, "y": 9, "layer": 2, "to": "1" },
+      { "type": "stump", "x": 101, "y": 6, "layer": 1 },
+      { "type": "hop", "x": 98, "y": 6, "layer": 1, "land": "-14,-2", "to": "0" },
+      { "type": "medal", "x": 112.5, "y": 15, "layer": 1, "n": "3" },
+      { "type": "check", "x": 96.5, "y": 4 },
+      { "type": "platform", "x": 112, "y": 4, "points": "0,0;8,0", "speed": ".05", "w": "3" },
+      { "type": "hop", "x": 125.5, "y": 4, "to": "1" },
+      { "type": "bat", "x": 134, "y": 17, "layer": 1 },
+      { "type": "hop", "x": 147, "y": 8, "layer": 1, "to": "0" },
+      { "type": "stump", "x": 151, "y": 4 },
+      { "type": "goal", "x": 162.5, "y": 4 },
+      { "type": "rock", "x": 8, "y": 7, "layer": 2 },
+      { "type": "rock", "x": 21, "y": 7, "layer": 2 },
+      { "type": "rock", "x": 34, "y": 7, "layer": 2 },
+      { "type": "rock", "x": 47, "y": 7, "layer": 2 },
+      { "type": "tv", "x": 124, "y": 8, "layer": 2 },
+      { "type": "rock", "x": 135, "y": 8, "layer": 2 },
+      { "type": "tv", "x": 146, "y": 8, "layer": 2 },
+      { "type": "rock", "x": 157, "y": 8, "layer": 2 }
+     ]
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "copper": [ "@cave", "gizmo: Mind your head! And your feet. The floor comes and goes since the power went.", "gizmo: Name's Gizmo. I keep the pipes running. If you find a key down there, it's for my shortcut." ],
+  "ending": [ "@meadow", "unplug: Ow. OW. All right! I'm plugged in, I'm plugged in!", "unplug: ...Huh. It's warm in here.", "dot: You were the one keeping everything on. The whole time. Nobody told you?", "unplug: NOBODY TOLD ME!", "dot: Well. Thank you.", "unplug: ...You're welcome. Is there a second controller?", "@night", "dot: The islands are back on. All of them. Even the pause screen's moving again.", "dot: And there's an editor in the main menu, if you'd like some islands of your own." ],
+  "frost": [ "@snow", "volta: Oh good, a visitor who isn't frozen to the spot. I'm Volta.", "volta: The cords up here are iced over. You'll slide. Everybody slides. Try to look like you meant to." ],
+  "fuse": [ "@castle", "dot: That's the fuse box. If we get it back, this whole island lights up again.", "surge: Bzzt. Nobody gets in. Orders from upstairs. Bzzt.", "dot: He always runs straight at people. I wonder what he does about walls." ],
+  "fused": [ "@meadow", "surge: Bzz... ow. Fine. Take the fuse.", "surge: Honestly, he never even says thank you.", "dot: The meadow's back on! Next stop, the Static Peaks. Bring a scarf." ],
+  "intro": [ "@meadow", "dot: Psst! You, holding the controller! Finally somebody picked up.", "dot: I'm Dot. I used to be the light that says this machine is on.", "unplug: HA HA! Not any more!", "unplug: I am LORD UNPLUG! All day long I sit behind the shelf in the dust. Everybody plays, and nobody EVER asks the plug!", "unplug: So I'm pulling out every cord on these islands. Good night!", "dot: ...He took the power with him. Half the islands are frozen on the pause screen already.", "dot: You've got buttons. I've got no hands. Shall we?" ],
+  "odd": [ "@night", "dot: The clock in this garden stopped at an odd hour. Things grow here that shouldn't.", "dot: If you see a seed glowing in every colour... well, I can't tell you what to do. But touch it." ],
+  "outlet": [ "@castle", "dot: There it is. The Big Outlet. Everything on these islands is plugged in there. Was.", "volta: When he slams down, his prongs get stuck. That's when you jump on him.", "gizmo: How do you know that?", "volta: How do you think the hole in my roof got there?" ]
+ }
+}

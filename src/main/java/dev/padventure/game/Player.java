@@ -1,0 +1,337 @@
+package dev.padventure.game;
+
+/** Somebody playing. */
+public final class Player extends Body {
+    public enum Mode { PLAY, WARP, HOP, CLIMB, RAIL, LOOP, CANNON, BUBBLE, DEAD, WIN }
+    /** who it is: 0 is you, the others come with the mod. Each moves a little differently. */
+    public static final String[] WHO = {"You", "Pip", "Moss", "Cinder", "Juno"};
+    public static final String[] TRAIT = {"Good at everything", "Falls slowly", "Jumps high, stops slowly", "Runs fast", "Never slips"};
+    public final int slot;
+    public int who;
+    public Mode mode = Mode.PLAY;
+    public Power power = Power.SMALL;
+    public Badge badge = Badge.NONE;
+    public String reserve = "";
+    public Ctl in = new Ctl();
+    public boolean left, crouch, roll, swim, slide, pound, twirl, puffed, saved;
+    public int safe, star, giant, coyote, buffer, spin, spinWait, rev, shot, modeT, throwT, puffs, chain, combo, dead, air, step, skid, landT, dash, groundT, climbT, wallT, kicked;
+    public Foe holds;
+    public Spawn warp; public int warpArea;
+    public Ent on;
+    public float along, speed, turn, fromX, fromY, toX, toY, fromZ;
+    private float jumpHold;
+
+    public Player(int slot, int who) { this.slot = slot; this.who = who; player = true; hw = .3f; h = .9f; }
+    public boolean live() { return mode != Mode.DEAD && mode != Mode.BUBBLE; }
+    public boolean small() { return power == Power.SMALL || power == Power.MINI; }
+    public boolean giant() { return giant > 0; }
+    public float scale() { return giant > 0 ? 2.6f * Math.min(1, Math.min(giant, 30) / 30f * .6f + .4f) : power == Power.MINI ? .5f : power == Power.SMALL ? .72f : 1.02f; }
+    private float tall() { return giant > 0 ? 4.2f : power == Power.MINI ? .5f : power == Power.SMALL ? .92f : crouch || roll ? .92f : 1.72f; }
+    private boolean fits(Sim s, float h) { for (int c = (int) Math.floor(x - hw + .03f); c <= (int) Math.floor(x + hw - .03f); c++) for (int r = (int) Math.floor(y + .4f); r <= (int) Math.floor(y + h - .02f); r++) if (s.solid(layer, c, r)) return false; return true; }
+    private void size(Sim s) { hw = giant > 0 ? 1.1f : power == Power.MINI ? .2f : .3f; h = tall(); }
+    /** going fast enough to knock things over */
+    public boolean rolling() { return roll && Math.abs(vx) > .06f; }
+    public boolean mighty() { return star > 0 || giant > 0; }
+
+    /** An item: takes it now, or keeps it for later. */
+    public void take(Sim s, String item) {
+        s.score += 1000;
+        if (item.equals("star")) { star = 600; s.fx("star", x, y + .8f, layer); return; }
+        if (item.equals("giant")) { giant = 540; size(s); s.fx("grow", x, y + .8f, layer); return; }
+        Power n = Power.by(item);
+        if (n == null) return;
+        if (n == Power.BIG && power != Power.SMALL && power != Power.MINI) { if (reserve.isEmpty()) reserve = "heart"; s.fx("keep", x, y + .8f, layer); return; }
+        if (!small() && power != Power.BIG && n != power) reserve = power.item; else if (power == Power.BIG && reserve.isEmpty()) reserve = "heart";
+        power = n;
+        size(s);
+        if (!fits(s, h)) { crouch = true; size(s); }
+        safe = Math.max(safe, 40);
+        s.fx("grow", x, y + .8f, layer);
+    }
+    public void hurt(Sim s) {
+        if (safe > 0 || star > 0 || giant > 0 || mode != Mode.PLAY && mode != Mode.CLIMB && mode != Mode.RAIL) return;
+        drop(s, false);
+        if (small()) { die(s); return; }
+        power = power == Power.BIG ? Power.SMALL : Power.BIG;
+        safe = 130;
+        s.fx("hurt", x, y + .8f, layer);
+        size(s);
+    }
+    public void die(Sim s) {
+        if (mode == Mode.DEAD || mode == Mode.WIN || s.done != null) return;
+        drop(s, false);
+        mode = Mode.DEAD; modeT = 0; vx = 0; vy = .3f; power = Power.SMALL; star = giant = 0; size(s);
+        s.fx("die", x, y + .5f, layer);
+    }
+    void drop(Sim s, boolean kick) {
+        if (holds == null) return;
+        Foe f = holds; holds = null; f.held = null; f.y = Math.max(f.y, y + .02f);
+        f.x = x;
+        if (kick) { f.kick(s, this, left ? -1 : 1); throwT = 14; }
+        else { f.vx = 0; f.vy = 0; }
+    }
+
+    void tick(Sim s) {
+        if (in == null) in = new Ctl();
+        if (safe > 0) safe--; if (star > 0) star--; if (spin > 0) spin--; if (spinWait > 0) spinWait--; if (shot > 0) shot--; if (throwT > 0) throwT--; if (landT > 0) landT--; if (kicked > 0) kicked--;
+        if (giant > 0) { giant--; if (giant == 0) { size(s); safe = 90; } }
+        modeT++;
+        z += (layer - z) * (mode == Mode.HOP ? 0 : .25f);
+        if (in.hit(Ctl.ITEM) && !reserve.isEmpty() && live() && mode != Mode.WIN) { Item i = new Item(reserve, null); i.dropped = true; i.at(s.camX, s.camY + 6, layer); s.add(i); reserve = ""; s.fx("keep", i.x, i.y, layer); }
+        switch (mode) {
+            case PLAY -> play(s);
+            case WARP -> { }
+            case HOP -> {
+                float t = Math.min(1, modeT / 46f), q = t * t * (3 - 2 * t);
+                x = fromX + (toX - fromX) * q; y = fromY + (toY - fromY) * q + (float) Math.sin(t * Math.PI) * 5; z = fromZ + (layer - fromZ) * q;
+                if (t >= 1) { mode = Mode.PLAY; vy = 0; vx = 0; safe = Math.max(safe, 30); landT = 8; s.fx("land", x, y, layer); }
+            }
+            case CLIMB -> climb(s);
+            case RAIL -> rail(s);
+            case LOOP -> loop(s);
+            case CANNON -> {
+                Gadget g = (Gadget) on;
+                x = g.x; y = g.y; vx = vy = 0;
+                if (in.hit(Ctl.JUMP) || in.hit(Ctl.OK) || modeT > 600) { double a = Math.toRadians(g.angle()); float p = g.from.num("power"); vx = (float) Math.cos(a) * p; vy = (float) Math.sin(a) * p; dash = 40; mode = Mode.PLAY; grounded = false; air = 30; left = vx < 0; g.age = 1; g.wait = 30; s.fx("cannon", x, y + .5f, layer); }
+            }
+            case BUBBLE -> {
+                Player l = s.leader();
+                if (l != null) { layer = l.layer; x += Math.max(-.16f, Math.min(.16f, (l.x + (slot - 1.5f) * 1.6f - x) * .04f)); y += Math.max(-.16f, Math.min(.16f, (l.y + 2.4f + (float) Math.sin(modeT * .06f) * .7f - y) * .04f)); if (in.has(Ctl.JUMP)) { x += (l.x - x) * .05f; y += (l.y + .5f - y) * .05f; }
+                    if (modeT > 50 && Math.hypot(l.x - x, l.y + .5f - y) < 1.15f) { mode = Mode.PLAY; safe = 120; vx = vy = 0; at(l.x, l.y + .05f, l.layer); s.fx("pop", x, y + .5f, layer); } }
+            }
+            case DEAD -> { if (modeT > 24) { vy -= .014f; y += vy; } if (modeT == 100) s.lose(this); }
+            case WIN -> { vy = Math.max(-.3f, vy - .02f); vx = modeT > 50 && s.boss == null ? .07f : 0; if (vx != 0) left = false; step(s); }
+        }
+        if (vx != 0) this.step += Math.max(1, Math.round(Math.abs(vx) * 100));
+    }
+
+    private boolean under(Sim s, Tile t) { return s.tile(layer, (int) Math.floor(x), (int) Math.floor(y + h * .45f)) == t; }
+
+    private void play(Sim s) {
+        boolean jump = in.hit(Ctl.JUMP), run = in.has(Ctl.RUN);
+        int col = (int) Math.floor(x);
+        Tile here = s.tile(layer, col, (int) Math.floor(y + h * .45f)), feet = s.tile(layer, col, (int) Math.floor(y + .08f));
+        boolean wet = here == Tile.WATER;
+        if (wet != swim) { swim = wet; s.fx("splash", x, y + .4f, layer); pound = false; if (!wet && vy > 0 && in.has(Ctl.JUMP)) vy = Math.max(vy, .27f); }
+        boolean sunk = feet == Tile.SAND;
+        float low = s.effect("moon") || s.moonAt(this) ? .45f : 1;
+        // ------------------------------------------------ down: crouch, roll, slide
+        boolean down = in.has(Ctl.DOWN) && holds == null;
+        if (grounded && !wet) {
+            if (down && !crouch && !roll) { if (Math.abs(vx) > .13f || slope != 0) { roll = true; if (slope != 0 && Math.abs(vx) < .05f) vx = -Math.signum(slope) * .06f; s.fx("roll", x, y, layer); } else crouch = true; }
+            if (crouch && slope != 0 && down) { crouch = false; roll = true; }
+            if (roll && (Math.abs(vx) < .025f && slope == 0)) { roll = false; crouch = down; }
+            if (roll && !down && Math.abs(vx) < .15f && slope == 0) roll = false;
+            if (crouch && !down) { crouch = false; if (rev > 0) { roll = true; vx = (left ? -1 : 1) * (.2f + Math.min(rev, 5) * .055f); dash = 30; rev = 0; s.fx("dash", x, y, layer); } }
+            if (crouch && in.hit(Ctl.SPIN)) { rev = Math.min(5, rev + 1); spinWait = 4; s.fx("rev", x, y, layer); }
+        } else if (wet) { crouch = false; roll = false; }
+        else if (!down && crouch) crouch = false;
+        float full = tall();
+        if (full > h && !fits(s, full)) { crouch = power != Power.SMALL; } 
+        size(s);
+        // ------------------------------------------------ sideways
+        float most = .095f, more = .0042f;
+        if (run) { most = .165f; more = .0052f; }
+        if (who == 3) most *= 1.09f;
+        if (grounded && run && Math.abs(vx) > .155f) dash = Math.min(90, dash + (badge == Badge.DASH ? 3 : 1)); else if (grounded && dash > 0 && Math.abs(vx) < .14f) dash = Math.max(0, dash - 4);
+        if (run && dash > 60) most = badge == Badge.DASH ? .24f : .212f;
+        if (power == Power.MINI) most *= .92f;
+        if (giant > 0) most = Math.min(most, .15f);
+        if (wet) { most = Math.min(most, .11f); more = .0032f; }
+        if (sunk) most = .04f;
+        boolean slippy = grounded && floor == Tile.ICE.ordinal() && who != 4;
+        if (slippy) more *= .45f;
+        float stick = crouch && grounded ? 0 : in.x;
+        if (roll && grounded) {
+            vx -= slope * .0062f; // hills push
+            vx *= slope == 0 ? .994f : .999f;
+            if (stick * vx < 0) vx *= .97f;
+        } else {
+            if (grounded && slope != 0) vx -= slope * (Math.abs(stick) > .1f ? .0011f : Math.abs(slope) > .8f ? .0008f : 0);
+            if (Math.abs(stick) > .1f) {
+                float want = stick * most;
+                if (vx * stick < 0 && grounded) { vx += Math.signum(stick) * (slippy ? .0035f : .0125f); if (Math.abs(vx) > .07f) { skid = 6; if (age++ % 6 == 0) s.fx("skid", x, y, layer); } }
+                else if (Math.abs(vx) < Math.abs(want)) { vx += Math.signum(stick) * more * (vx * stick < 0 ? 2 : Math.abs(vx) < .05f ? 1.5f : 1); if (Math.abs(vx) > Math.abs(want) && Math.signum(vx) == Math.signum(want)) vx = want; }
+                else if (Math.abs(vx) > Math.abs(want) + .002f) vx *= grounded ? (slope * vx < 0 ? .998f : .985f) : .997f;
+                if (grounded || !(spin > 0)) left = stick < 0;
+            } else if (grounded) { float stop = slippy ? .0012f : who == 2 ? .0035f : .0065f; vx = Math.abs(vx) < stop ? 0 : vx - Math.signum(vx) * stop; }
+            else vx *= .993f;
+        }
+        if (skid > 0) skid--;
+        vx = Math.max(-.56f, Math.min(.56f, vx));
+        if (feet == Tile.DASH_R || feet == Tile.DASH_L) { int d = feet == Tile.DASH_R ? 1 : -1; if (vx * d < .4f) s.fx("dash", x, y, layer); vx = d * .42f; left = d < 0; dash = 90; }
+        float push = grounded && floor == Tile.BELT_R.ordinal() ? .05f : grounded && floor == Tile.BELT_L.ordinal() ? -.05f : 0;
+        // ------------------------------------------------ jumping
+        if (grounded) { coyote = 7; air = 0; puffs = 0; twirl = false; puffed = false; groundT++; if (groundT > 14) chain = 0; combo = roll ? combo : 0; } else { if (coyote > 0) coyote--; air++; groundT = 0; }
+        if (jump) buffer = 8; else if (buffer > 0) buffer--;
+        slide = false;
+        if (wallT != 0) wallT -= Integer.signum(wallT);
+        if (wet) {
+            if (jump) { vy = in.has(Ctl.UP) ? .15f : .115f; s.fx("swim", x, y + .5f, layer); landT = 0; }
+            boolean top = s.tile(layer, col, (int) Math.floor(y + h * .45f + .6f)) != Tile.WATER;
+            if (jump && top) vy = .3f;
+            vy = Math.max(in.has(Ctl.DOWN) ? -.12f : -.055f, vy - .0035f);
+        } else if (sunk) { vy = Math.max(-.012f, vy - .004f); if (jump) { vy = .16f; s.fx("jump", x, y, layer); } }
+        else {
+            drop = dropT > 0; if (dropT > 0) dropT--;
+            if (jump && crouch && grounded && Tile.of(floor).oneway && badge != Badge.LEAP) { dropT = 9; drop = true; buffer = 0; coyote = 0; crouch = false; }
+            if (buffer > 0 && coyote > 0) {
+                boolean leap = badge == Badge.LEAP && crouch;
+                chain = Math.abs(vx) > .11f && groundT < 12 && chain < 3 ? chain + 1 : 1;
+                vy = .285f + Math.min(.035f, Math.abs(vx) * .16f) + (chain == 3 ? .05f : 0) + (who == 2 ? .018f : 0) + (power == Power.MINI ? -.01f : 0);
+                if (leap) { vy = .42f; vx = 0; }
+                if (ride != null) vy += Math.max(0, ride.y - ride.py) * .6f;
+                if (roll) vy = Math.max(vy, .29f);
+                if (slope != 0) vy += Math.max(0, slope * vx) * .5f;
+                coyote = buffer = 0; grounded = false; ride = null; rev = 0;
+                y += .02f;
+                s.fx(chain == 3 ? "jump3" : power == Power.MINI ? "jumpmini" : "jump", x, y, layer);
+            } else if (jump && !grounded && !pound) {
+                // off a wall
+                int w = wallAt(s);
+                if (w != 0 && holds == null && giant == 0) { boolean up = badge == Badge.CLIMB && !puffed && in.x * w > 0; vy = up ? .33f : .285f; vx = up ? 0 : -w * .135f; if (!up) { left = w > 0; wallT = 9; } else puffed = true; buffer = 0; roll = false; s.fx("walljump", x + w * hw, y + .5f, layer); }
+                else if (power == Power.WING && holds == null && puffs < 4) { vy = .19f; puffs++; s.fx("flap", x, y + .5f, layer); buffer = 0; }
+                else if (badge == Badge.PUFF && puffs < 3) { vy = .22f - puffs * .02f; puffs++; s.fx("puff", x, y, layer); buffer = 0; }
+            }
+            // ------------------------------------------------ in the air
+            boolean hold = in.has(Ctl.JUMP);
+            float g = vy > 0 ? hold ? .0103f : .026f : .0155f, fall = -.36f;
+            if (Math.abs(vy) < .03f && hold) g *= .6f;
+            if (power == Power.MINI) { g *= .72f; fall = -.2f; }
+            if (who == 1 && vy < 0) { fall = -.26f; g *= .85f; }
+            if (pound) { g = .05f; fall = -.5f; if (landT > 0) { g = 0; vy = 0; } }
+            else if (hold && vy < 0 && (badge == Badge.FLOAT || power == Power.WING)) { fall = -.075f; twirl = true; }
+            else if (spin > 0 && !grounded) { fall = -.06f; }
+            int w = wallAt(s);
+            if (!grounded && vy < 0 && w != 0 && in.x * w > .3f && !pound && holds == null && giant == 0) { slide = true; fall = Math.max(fall, -.075f); left = w > 0; if (air % 7 == 0) s.fx("skid", x + w * hw, y + .2f, layer); }
+            float blow = s.wind(this);
+            if (blow != 0) g -= blow;
+            vy = Math.max(fall * (low < 1 ? .6f : 1), vy - g * low);
+            if (vy < fall && !pound) vy = fall;
+            vy = Math.min(vy, .75f);
+            // ------------------------------------------------ straight down
+            if (in.hit(Ctl.DOWN) && !grounded && !pound && holds == null && air > 6 && !roll) { pound = true; landT = 13; vx = 0; vy = 0; spin = 0; s.fx("pound", x, y + .5f, layer); }
+            if (pound && in.has(Ctl.UP)) pound = false;
+        }
+        // ------------------------------------------------ the spin
+        if (in.hit(Ctl.SPIN) && spinWait == 0 && !crouch && !pound && holds == null) {
+            spin = 22; spinWait = grounded ? 26 : 34; s.fx("spin", x, y + .5f, layer);
+            if (!grounded && !wet && !twirl) { vy = Math.max(vy, .115f); twirl = true; }
+            if (wet) vx = (left ? -1 : 1) * .2f;
+        }
+        if (pound && landT > 0) { vx = 0; }
+        // ------------------------------------------------ hands
+        if (in.hit(Ctl.RUN) && holds == null && !crouch) use(s);
+        if (holds != null) { if (!in.has(Ctl.RUN)) drop(s, !in.has(Ctl.DOWN)); else if (holds.gone) holds = null; }
+
+        boolean was = grounded;
+        float fell = vy, before = y;
+        boolean mini = power == Power.MINI || rolling() && Math.abs(vx) > .3f;
+        if (push != 0) { float v = vx; vx += push; step(s); if (vx != 0 || wall == 0) vx = v; } else step(s);
+        // light or fast enough to stay on top of the water
+        if (mini && !wet && !grounded && vy <= 0 && Math.abs(vx) > .07f) { int r = (int) Math.floor(y); if (s.tile(layer, (int) Math.floor(x), r) == Tile.WATER && before >= r + .98f) { y = r + 1; vy = 0; grounded = true; if (age++ % 5 == 0) s.fx("skim", x, y, layer); } }
+        if (!was && grounded) {
+            if (pound) { land(s); }
+            else { if (fell < -.12f) s.fx("land", x, y, layer); if (floor == Tile.SLIME.ordinal()) { vy = Math.min(.44f, Math.max(.16f, -fell * (in.has(Ctl.JUMP) ? 1.12f : .85f))); grounded = false; s.fx("boing", x, y, layer); } landT = 6; }
+            if (roll && !in.has(Ctl.DOWN) && slope == 0) roll = false;
+        }
+        if (grounded && floor == Tile.NOTE.ordinal()) { vy = in.has(Ctl.JUMP) ? .43f : .24f; grounded = false; coyote = 0; s.nudge(this); s.fx("note", x, y, layer); }
+        if (pound && wet) pound = false;
+        // ------------------------------------------------ the grid
+        grid(s);
+        if (y < -2.2f) {
+            if (badge == Badge.GUARD && !saved) { saved = true; vy = .62f; y = -2; s.fx("boing", x, y, layer); }
+            else die(s);
+        }
+        // ------------------------------------------------ ways in
+        if (mode == Mode.PLAY && s.done == null) {
+            if (in.has(Ctl.UP) && (under(s, Tile.VINE)) && holds == null && climbT == 0) { mode = Mode.CLIMB; modeT = 0; vx = vy = 0; roll = pound = crouch = false; }
+            if (climbT > 0) climbT--;
+        }
+    }
+    private int wallAt(Sim s) {
+        if (grounded) return 0;
+        for (int d = -1; d <= 1; d += 2) { int c = (int) Math.floor(x + d * (hw + .09f)); if (s.solid(layer, c, (int) Math.floor(y + .15f)) && s.solid(layer, c, (int) Math.floor(y + h * .7f)) && c >= 0 && c < s.here().w) return d; }
+        return 0;
+    }
+    /** a ground pound arrives */
+    private void land(Sim s) {
+        s.fx("slam", x, y, layer);
+        s.shake = giant > 0 ? 18 : 9;
+        landT = 0;
+        boolean on = false;
+        for (int c = (int) Math.floor(x - hw); c <= (int) Math.floor(x + hw); c++) { int r = (int) Math.floor(y - .1f); Tile t = s.tile(layer, c, r); if (t.breaks || t == Tile.SWITCH) { s.pound(this, c, r); on |= power == Power.DRILL && (t == Tile.CRACKED || t == Tile.BRICK) || giant > 0; } }
+        s.quake(this);
+        if (on) { pound = true; grounded = false; vy = -.3f; landT = 0; } else { pound = false; landT = 8; }
+    }
+    private void use(Sim s) {
+        for (Ent e : s.ents()) if (e instanceof Foe f && f.canHold() && f.layer == layer && Math.abs(f.x - x) < hw + f.hw + .28f && f.y < y + h && f.y + f.h > y - .1f) { holds = f; f.held = this; f.quiet = 0; s.fx("grab", x, y + .5f, layer); return; }
+        int d = left ? -1 : 1;
+        switch (power) {
+            case FIRE, ICE -> { if (shot == 0 && s.shots(slot) < 2) { Shot b = new Shot(power == Power.FIRE ? "ember" : "frost", this); b.at(x + d * .4f, y + h * .55f, layer); b.vx = d * (.2f + Math.abs(vx) * .3f); b.vy = -.05f; s.add(b); shot = 14; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
+            case BOMB -> { if (shot == 0 && s.shots(slot) < 1) { Shot b = new Shot("bomb", this); b.at(x + d * .4f, y + h * .6f, layer); b.vx = d * .12f + vx * .6f; b.vy = .2f; s.add(b); shot = 40; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
+            case MIMIC -> { if (shot == 0) { shot = 34; throwT = 24; s.fx("gulp", x + d, y + .6f, layer); for (Ent e : s.ents()) if (e instanceof Foe f && !f.boss() && f.layer == layer && (f.x - x) * d > -.2f && (f.x - x) * d < 3.6f && Math.abs(f.y + f.h / 2 - y - h / 2) < 1.5f) { f.gone = true; String g = f.gift(); s.fx("swallow", x, y + .6f, layer); s.score += 200; if (g != null) { reserve = "mimic"; power = Power.by(g); size(s); safe = 30; s.fx("grow", x, y + .8f, layer); } break; } } }
+            default -> { }
+        }
+    }
+    private void grid(Sim s) {
+        boolean hurt = false;
+        for (int c = (int) Math.floor(x - hw - .05f); c <= (int) Math.floor(x + hw + .05f); c++) for (int r = (int) Math.floor(y - .06f); r <= (int) Math.floor(y + h + .05f); r++) {
+            Tile t = s.tile(layer, c, r);
+            boolean in = c + 1 > x - hw && c < x + hw && r + 1 > y && r < y + h;
+            if (giant > 0 && s.at(layer, c, r) != 0 && r >= Math.floor(y + .3f) && (t.solid && t != Tile.GROUND || t.hurts) && t != Tile.PIPE && t != Tile.HARD) { s.crush(layer, c, r); continue; }
+            if (t == Tile.COIN && in) { s.set(layer, c, r, 0); s.coin(this, c + .5f, r + .5f); }
+            else if (t == Tile.LAVA && in && y < r + .72f) { if (star == 0 && giant == 0 && mode == Mode.PLAY) { if (!small() && safe == 0) { hurt(s); vy = .38f; pound = false; } else if (safe == 0 || y < r - .3f) die(s); else vy = Math.max(vy, .3f); } }
+            else if (t == Tile.SPIKES && c + .88f > x - hw && c + .12f < x + hw && r + .9f > y - .05f && r + .1f < y + h) hurt = true;
+            else if (t == Tile.LOCK && s.keys > 0) { s.keys--; s.unlock(layer, c, r); }
+        }
+        if (badge == Badge.MAGNET) for (int c = (int) x - 2; c <= x + 2; c++) for (int r = (int) y - 1; r <= y + 3; r++) if (s.tile(layer, c, r) == Tile.COIN) { s.set(layer, c, r, 0); s.coin(this, c + .5f, r + .5f); }
+        if (hurt && power != Power.DRILL || hurt && !pound) hurt(s);
+    }
+    private void climb(Sim s) {
+        if (!under(s, Tile.VINE)) { boolean top = in.has(Ctl.UP); mode = Mode.PLAY; climbT = 10; vy = top ? .16f : 0; return; }
+        x += (float) (Math.floor(x) + .5f - x) * .3f;
+        float d = in.has(Ctl.UP) ? .075f : in.has(Ctl.DOWN) ? -.09f : 0;
+        if (d > 0 && s.solid(layer, (int) Math.floor(x), (int) Math.floor(y + h + d))) d = 0;
+        if (d < 0 && s.solid(layer, (int) Math.floor(x), (int) Math.floor(y + d))) { mode = Mode.PLAY; climbT = 10; return; }
+        y += d; vx = vy = 0; grounded = false;
+        if (d != 0) step += 6;
+        if (in.x != 0) left = in.x < 0;
+        if (in.hit(Ctl.JUMP)) { mode = Mode.PLAY; climbT = 16; vy = .26f; vx = in.x * .11f; s.fx("jump", x, y, layer); }
+        grid(s);
+    }
+    private void rail(Sim s) {
+        float[] q = on.from.points();
+        int seg = (int) along, n = q.length / 2 - 1;
+        if (on.gone || seg < 0 || seg >= n) { mode = Mode.PLAY; return; }
+        float ax = q[seg * 2], ay = q[seg * 2 + 1], bx = q[seg * 2 + 2], by = q[seg * 2 + 3], len = (float) Math.hypot(bx - ax, by - ay), lean = (by - ay) / len;
+        speed -= lean * .0065f; speed = speed * .9995f; speed = Math.max(-.5f, Math.min(.5f, speed));
+        if (Math.abs(speed) < .06f) speed = Math.signum(speed == 0 ? 1 : speed) * .06f;
+        along += speed / len;
+        vx = speed * (bx - ax) / len; vy = speed * lean;
+        left = vx < 0; slope = Math.abs(bx - ax) < .01f ? 0 : (by - ay) / (bx - ax);
+        if (modeT % 9 == 0) s.fx("grind", x, y, layer);
+        boolean off = along < 0 || along >= n;
+        float a = Math.max(0, Math.min(n - .0001f, along)); seg = (int) a; float f = a - seg;
+        x = on.x + q[seg * 2] + (q[seg * 2 + 2] - q[seg * 2]) * f; y = on.y + q[seg * 2 + 1] + (q[seg * 2 + 3] - q[seg * 2 + 1]) * f;
+        grid(s);
+        if (mode != Mode.RAIL) return;
+        if (in.hit(Ctl.JUMP)) { mode = Mode.PLAY; vy = Math.max(.27f, vy + .27f); wallT = 0; climbT = 12; kicked = 12; s.fx("jump", x, y, layer); }
+        else if (off) { mode = Mode.PLAY; kicked = 12; vy = Math.max(vy, -.05f) + .04f; }
+        dash = 90;
+    }
+    private void loop(Sim s) {
+        float r = on.from.num("size");
+        speed -= Math.sin(along) > 0 ? .0012f : 0;
+        speed = Math.max(speed, .16f);
+        along += speed / r;
+        float dir = left ? -1 : 1;
+        x = on.x + dir * r * (float) Math.sin(along); y = on.y + r - r * (float) Math.cos(along);
+        turn = along;
+        if (modeT % 5 == 0) s.fx("skid", x, y, layer);
+        if (along >= Math.PI * 2) { mode = Mode.PLAY; vx = dir * (speed + .04f); vy = 0; y = on.y + .01f; x = on.x + dir * .35f; grounded = true; kicked = 40; turn = 0; dash = 90; }
+    }
+    /** which way up: everything is upright except inside a loop */
+    public float tilt() { return mode == Mode.LOOP ? (left ? -1 : 1) * along : 0; }
+    private int age, dropT;
+}

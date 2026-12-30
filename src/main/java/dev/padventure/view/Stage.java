@@ -1,0 +1,189 @@
+package dev.padventure.view;
+
+import dev.padventure.game.Area;
+import dev.padventure.game.Ent;
+import dev.padventure.game.Gadget;
+import dev.padventure.game.Player;
+import dev.padventure.game.Sim;
+import dev.padventure.game.Spawn;
+import dev.padventure.game.Tile;
+import java.util.List;
+
+/** Turns a level into a mesh: ground, hills, blocks, water and what's far behind. */
+public final class Stage {
+    /** how far the layers are from each other */
+    public static final float DEEP = 6;
+    public static float z(float layer) { return -layer * DEEP; }
+    /** where the tiles come from */
+    public interface Grid { int at(int l, int x, int y); }
+
+    private final Mesh m; private final Gfx g; private final Area a; private final Grid grid; private final float t;
+    public boolean on = true, editing; public Sim sim;
+    private final String theme; private int light = -1;
+    private java.util.function.IntFunction<String> blocks = i -> "minecraft:stone";
+    public Stage(Mesh m, Gfx g, Area a, Grid grid, float time, java.util.function.IntFunction<String> blocks) { this.m = m; this.g = g; this.a = a; this.grid = grid; t = time; theme = a.theme; this.blocks = blocks; }
+
+    // ---------------------------------------------------------------- far away
+    /** sky top, sky bottom, far hills, near hills */
+    public static int[] sky(String theme) { return switch (theme) { case "cave" -> new int[]{0xFF10131F, 0xFF27304A, 0xFF1E2538, 0xFF2B344E}; case "desert" -> new int[]{0xFF4FB4F0, 0xFFFFE9B8, 0xFFEBB878, 0xFFD99A58}; case "snow" -> new int[]{0xFF7FB8F0, 0xFFEFF8FF, 0xFFBFD8F2, 0xFF9FC0E4}; case "sky" -> new int[]{0xFF3F8FF0, 0xFFBFE8FF, 0xFFE4F4FF, 0xFFFFFFFF}; case "castle" -> new int[]{0xFF1C0F24, 0xFF5A2340, 0xFF2E1830, 0xFF3E2038}; case "night" -> new int[]{0xFF0B0E2E, 0xFF3A3478, 0xFF1C1E4E, 0xFF272A62}; case "deep" -> new int[]{0xFF0F5FA8, 0xFF1FA0C8, 0xFF1A6FA0, 0xFF17587F}; default -> new int[]{0xFF4FA8F8, 0xFFCFF0FF, 0xFF8FD0A8, 0xFF62B878}; }; }
+    public static void backdrop(Mesh m, Gfx g, String theme, float cx, float cy, float t, float odd) {
+        int[] c = sky(theme).clone();
+        if (odd > 0) for (int i = 0; i < 4; i++) c[i] = Mesh.mix(c[i], Mesh.shade(Models.rainbow(t * .003f + i * .16f), i < 2 ? .85f : .6f), odd * .7f);
+        m.tex(0); float[] w = Sheet.at("white");
+        m.free(new float[]{cx - 330, cy - 170, -150, cx + 330, cy - 170, -150, cx + 330, cy + 190, -150, cx - 330, cy + 190, -150}, new float[]{w[0], w[1], w[0], w[1], w[0], w[1], w[0], w[1]}, new int[]{c[1], c[1], c[0], c[0]});
+        boolean dark = theme.equals("night") || theme.equals("cave") || theme.equals("castle");
+        if (theme.equals("night")) { for (int i = 0; i < 70; i++) { float x = ((i * 73.7f) % 260) - 130, y = (i * 37.3f) % 62; m.flat("shine", cx + x, 6 + y, -148, .9f, .9f, Mesh.fade(-1, .4f + .5f * (float) Math.sin(t * .03f + i))); } m.flat("puff", cx + 46, 34, -147, 15, 15, 0xFFFFF4CF); m.flat("puff", cx + 50, 36, -146.5f, 14, 14, Mesh.mix(c[0], c[1], .3f)); }
+        if (theme.equals("meadow") || theme.equals("desert") || theme.equals("snow") || theme.equals("sky")) for (int i = -4; i < 9; i++) { float x = (float) Math.floor((cx - 100) / 46) * 46 + i * 46 + (t * .012f) % 46, y = 26 + (i * i * 13 % 17); for (int k = 0; k < 4; k++) m.cube(x + k * 5.5f - 8, y + (k % 2) * 1.8f, -118 + k, 9, 4.4f + (k == 1 || k == 2 ? 3 : 0), 5, "cloud", 0xFFFFFFFF); }
+        for (int layer = 0; layer < 2; layer++) {
+            float z = layer == 0 ? -96 : -58, step = 3, half = layer == 0 ? 100 : 66;
+            float from = (float) Math.floor((cx - half) / step) * step;
+            for (float x = from; x < cx + half; x += step) {
+                float h0 = ridge(theme, x, layer), h1 = ridge(theme, x + step, layer);
+                int top = c[2 + layer], low = Mesh.mix(top, c[1], .55f);
+                if (theme.equals("cave") || theme.equals("castle")) { if (layer == 1 && theme.equals("castle")) { h1 = h0; } }
+                m.free(new float[]{x, -40, z, x + step, -40, z, x + step, h1, z, x, h0, z}, new float[]{w[0], w[1], w[0], w[1], w[0], w[1], w[0], w[1]}, new int[]{low, low, top, top});
+                if (theme.equals("cave")) m.free(new float[]{x, 60 - h0, z, x + step, 60 - h1, z, x + step, 90, z, x, 90, z}, new float[]{w[0], w[1], w[0], w[1], w[0], w[1], w[0], w[1]}, new int[]{top, top, low, low});
+            }
+        }
+        if (theme.equals("deep")) for (int i = 0; i < 26; i++) { float y = ((t * .05f + i * 11.3f) % 60) - 12; m.flat("ring", (float) Math.floor(cx / 50) * 50 + (i * 31.7f) % 110 - 55, y, -40 - i % 3 * 8, 1.2f, 1.2f, 0x60FFFFFF); }
+        if (theme.equals("castle")) for (int i = 0; i < 24; i++) { float y = ((t * .06f + i * 9.7f) % 50) - 10; m.flat("puff", (float) Math.floor(cx / 50) * 50 + (i * 29.3f) % 110 - 55 + (float) Math.sin(t * .02f + i) * 2, y, -30 - i % 3 * 8, .5f, .5f, Mesh.fade(0xFFFF8A2E, .8f - y / 60)); }
+        if (dark) return;
+    }
+    private static float ridge(String theme, float x, int layer) {
+        double q = layer == 0 ? x * .045 : x * .08 + 2, a = layer == 0 ? 13 : 7, b = layer == 0 ? 9 : 2;
+        return (float) switch (theme) { case "castle" -> b + (Math.floorMod((int) Math.floor(x / 3), 2) == 0 ? 3 : 0) + (Math.floorMod((int) Math.floor(x / 18), 3) == 0 ? 10 : 0); case "snow" -> b + a * 1.2 * Math.abs(Math.asin(Math.sin(q)) / 1.57) + 2 * Math.sin(q * 3.1); case "desert" -> b - 2 + a * .7 * Math.pow(Math.abs(Math.sin(q * .7)), .6); case "sky" -> b - 14 + 3 * Math.abs(Math.sin(q * 2)) + 2 * Math.abs(Math.sin(q * 3.3)); default -> b + a * .5 * (Math.sin(q) + Math.sin(q * 2.3 + 1) * .45 + 1); };
+    }
+
+    // ---------------------------------------------------------------- the grid
+    private Tile tile(int l, int x, int y) { return Tile.of(grid.at(l, Math.max(0, Math.min(a.w - 1, x)), Math.max(0, y))); }
+    private float lift(float x) { return sim == null ? 0 : sim.wave(x) * 1.1f; }
+    /** Everything of one layer between those blocks. */
+    public void layer(int l, int x0, int x1, int y0, int y1, int color) {
+        light = color;
+        float z = z(l);
+        List<Sim.Bump> bumps = sim == null ? List.of() : sim.bumps;
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) {
+            int id = y < 0 ? grid.at(l, Math.max(0, Math.min(a.w - 1, x)), 0) : x < 0 || x >= a.w ? grid.at(l, Math.max(0, Math.min(a.w - 1, x)), y) : grid.at(l, x, y);
+            if (id == 0) continue;
+            Tile k = Tile.of(id);
+            if ((x < 0 || x >= a.w || y < 0) && k != Tile.GROUND && k != Tile.LAVA && k != Tile.WATER) continue;
+            float up = lift(x + .5f);
+            for (Sim.Bump b : bumps) if (b.layer == l && b.x == x && b.y == y) up += (float) Math.sin(b.t / 14f * Math.PI) * .42f;
+            m.push().move(x, y + up, z);
+            draw(l, x, y, id, k);
+            m.pop();
+        }
+    }
+    private boolean full(int l, int x, int y) { Tile k = tile(l, x, y); return k == Tile.GROUND; }
+    private int depth(int l, int x, int y) { int n = 0; while (n < 5 && (y + n + 1 < a.h || theme.equals("cave") || theme.equals("castle")) && full(l, x, y + n + 1)) { n++; if (y + n + 1 >= a.h) { n = 5; break; } } int s = 0; while (s < 5 && full(l, x - s - 1, y) && full(l, x + s + 1, y) && full(l, x, y - s)) s++; return Math.min(n, s); }
+    private void draw(int l, int x, int y, int id, Tile k) {
+        int c = light;
+        if (id >= Tile.BLOCKS) { float[] f = g.block(blocks.apply(id)); if (f != null) { m.tex(Gfx.BLOCKS); m.box(0, 0, -.5f, 1, 1, .5f, f, f, f, c); m.tex(0); return; } }
+        switch (k) {
+            case GROUND -> {
+                boolean top = !full(l, x, y + 1) && !tile(l, x, y + 1).slope;
+                int q = Mesh.shade(c, 1 - depth(l, x, y) * .07f);
+                float[] f = Sheet.at((top ? "ground_top_" : "ground_side_") + theme);
+                m.quad(0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.FRONT));
+                if (top) { float[] u = Sheet.at("ground_up_" + theme); m.quad(0, 1, 1, 1, 1, 1, 1, 1, -1, 0, 1, -1, u[0], u[1], u[2], u[3], Mesh.shade(c, Mesh.TOP)); }
+                if (!full(l, x - 1, y) && x > 0) m.quad(0, 0, -1, 0, 0, 1, 0, 1, 1, 0, 1, -1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.SIDE));
+                if (!full(l, x + 1, y) && x < a.w - 1) m.quad(1, 0, 1, 1, 0, -1, 1, 1, -1, 1, 1, 1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.SIDE));
+                if (!full(l, x, y - 1) && y > 0) m.quad(0, 0, -1, 1, 0, -1, 1, 0, 1, 0, 0, 1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.UNDER));
+                if (editing) m.quad(1, 0, -1, 0, 0, -1, 0, 1, -1, 1, 1, -1, f[0], f[1], f[2], f[3], Mesh.shade(q, Mesh.BACK));
+            }
+            case SLOPE_R, SLOPE_L, GENTLE_R1, GENTLE_R2, GENTLE_L1, GENTLE_L2 -> slab(0, 0, 1, k.top(0), k.top(1), c, true);
+            case PRIZE -> { String f = "prize" + new int[]{0, 0, 0, 1, 2, 3, 2, 1}[(int) (t / 8) % 8]; m.box(0, 0, -.5f, 1, 1, .5f, f, c); }
+            case BELT_L, BELT_R -> { int f = (int) (t / 4) % 4; m.push(); if (k == Tile.BELT_L) m.move(1, 0, 0).scale(-1, 1, 1); m.box(0, 0, -.5f, 1, 1, .5f, "belt" + f, "blaster_s", "belt" + f, c); m.pop(); }
+            case CLOUD -> { m.box(.02f, .3f, -.62f, .98f, 1, .62f, "cloud", c); m.box(.15f, .12f, -.4f, .85f, .3f, .4f, "cloud", Mesh.shade(c, .93f)); }
+            case PLANK -> m.box(0, .72f, -.7f, 1, 1, .7f, Mesh.part("plank", 0, 0, 1, .3f), Mesh.part("plank", 0, 0, 1, .3f), Sheet.at("plank"), c);
+            case SPIKES -> { boolean hang = tile(l, x, y + 1).solid && !tile(l, x, y - 1).solid; for (int i = 0; i < 3; i++) for (int n = 0; n < 2; n++) { m.push().move(1 / 6f + i / 3f, hang ? 1 : 0, n * .5f - .25f); if (hang) m.scale(1, -1, 1); for (int s = 0; s < 4; s++) m.cube(0, .12f + s * .22f, 0, .3f - s * .08f, .24f, .3f - s * .08f, "metal", Mesh.shade(c, 1 + s * .08f)); m.pop(); } }
+            case LAVA -> { boolean top = tile(l, x, y + 1) != Tile.LAVA; float h0 = top ? .74f + .08f * (float) Math.sin(t * .05f + x * .9f) : 1, h1 = top ? .74f + .08f * (float) Math.sin(t * .05f + (x + 1) * .9f) : 1; float[] f = Sheet.at("lava" + (int) (t / 10) % 4); m.quad(0, 0, .95f, 1, 0, .95f, 1, h1, .95f, 0, h0, .95f, f[0], f[1], f[2], f[3], top ? 0xFFFFFFFF : 0xFFD8D8D8); if (top) { m.quad(0, h0, .95f, 1, h1, .95f, 1, h1, -.95f, 0, h0, -.95f, f[0], f[1], f[2], f[3], 0xFFFFFFC8); if ((x * 7 + (int) (t / 50)) % 9 == 0) m.flat("puff", .5f, .7f + (t % 50) * .012f, .5f, .18f, .18f, Mesh.fade(0xFFFFC84A, 1 - (t % 50) / 50)); } }
+            case WATER -> { boolean top = tile(l, x, y + 1) != Tile.WATER && !full(l, x, y + 1); float h0 = top ? .82f + .06f * (float) Math.sin(t * .05f + x * .8f) : 1, h1 = top ? .82f + .06f * (float) Math.sin(t * .05f + (x + 1) * .8f) : 1; float[] f = Sheet.at("water" + (int) (t / 14) % 4); int q = 0xE0FFFFFF; m.quad(0, 0, .9f, 1, 0, .9f, 1, h1, .9f, 0, h0, .9f, f[0], f[1], f[2], f[3], q); if (top) { float[] w = Sheet.at("white"); m.quad(0, h0, .9f, 1, h1, .9f, 1, h1, -.9f, 0, h0, -.9f, w[0], w[1], w[2], w[3], 0x9080D0FF); m.quad(0, h0 - .07f, .92f, 1, h1 - .07f, .92f, 1, h1, .92f, 0, h0, .92f, w[0], w[1], w[2], w[3], 0xB0FFFFFF); } }
+            case SAND -> { boolean top = tile(l, x, y + 1) != Tile.SAND; m.box(0, 0, -.8f, 1, top ? .85f + .03f * (float) Math.sin(t * .06f + x) : 1, .8f, "sand", Mesh.shade(c, .95f)); }
+            case VINE -> m.flat("vine", .5f, 0, 0, 1, 1, c);
+            case COIN -> { m.push().move(.5f, .5f, 0).ry(t * .06f + (editing ? 0 : 0)); Models.coin(m, c); m.pop(); }
+            case HIDDEN -> { if (editing) m.box(.02f, .02f, -.48f, .98f, .98f, .48f, "hidden", 0xC0FFFFFF); }
+            case RED, BLUE -> { boolean solid = (k == Tile.RED) == (sim == null ? on : sim.on); String n = k == Tile.RED ? "red" : "blue"; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, c); else m.box(.02f, .02f, -.46f, .98f, .98f, .46f, n + "_off", 0xB0FFFFFF); }
+            case SWITCH -> m.box(0, 0, -.5f, 1, 1, .5f, (sim == null ? on : sim.on) ? "switch_on" : "switch_off", c);
+            case DASH_R, DASH_L -> { m.push(); if (k == Tile.DASH_L) m.move(1, 0, 0).scale(-1, 1, 1); String f = "dash" + (int) (t / 5) % 2; m.box(0, 0, -.8f, 1, .1f, .8f, "metal", "metal", f, c); m.flat(f, .5f, .15f, .3f, .7f, .5f, 0x90FFFFFF); m.pop(); }
+            case GLASS -> m.box(0, 0, -.5f, 1, 1, .5f, "glass", c);
+            case PIPE -> { }
+            case SLIME -> { m.box(0, 0, -.5f, 1, 1, .5f, "slime", 0xE0FFFFFF); m.cube(.5f, .5f, 0, .5f, .5f, .5f, "leaf", c); }
+            case GRASS, BUSH, CRYSTAL, CABLE -> { float w = k == Tile.BUSH ? 1.5f : 1.05f; String n = k.id(); int q = k == Tile.GRASS || k == Tile.BUSH ? Mesh.mul(c, leafy()) : c; m.flat(n, .5f, -.03f, .55f, w, w, q); m.flat(n, .5f, -.03f, -.45f, w, w, Mesh.shade(q, .84f)); }
+            case FLOWER, TORCH, FENCE, SCREEN -> { m.flat(k.id(), .5f, k == Tile.SCREEN ? 0 : -.02f, k == Tile.TORCH ? .3f : .5f, 1, 1, c); if (k == Tile.TORCH) m.flat("halo", .5f, -.7f, .35f, 2.6f, 2.6f, Mesh.fade(0xFFFFB84A, .42f + .08f * (float) Math.sin(t * .3f + x))); }
+            default -> { String n = k.id(); if (Sheet.has(n)) m.box(0, 0, -.5f, 1, 1, .5f, n, c); }
+        }
+    }
+    private int leafy() { return switch (theme) { case "desert" -> 0xFFFFE08A; case "snow" -> 0xFFE8F8FF; case "night" -> 0xFF8FC8E8; case "deep" -> 0xFF8FFFE8; case "castle" -> 0xFFC8A8D8; default -> -1; }; }
+    /** a piece of ground whose top goes from h0 to h1 */
+    private void slab(float x, float y, float w, float h0, float h1, int c, boolean solid) {
+        float[] s = Sheet.at("ground_side_" + theme), u = Sheet.at("ground_up_" + theme), f = Sheet.at("ground_top_" + theme);
+        float th = s[3] - s[1], tw = s[2] - s[0], u1 = s[0] + tw * w;
+        m.free(new float[]{x, y, 1, x + w, y, 1, x + w, y + h1, 1, x, y + h0, 1}, new float[]{s[0], s[3], u1, s[3], u1, s[3] - th * Math.min(1, h1), s[0], s[3] - th * Math.min(1, h0)}, same(Mesh.shade(c, Mesh.FRONT)));
+        fringe(x, y + h0, w, y + h1, c);
+        m.quad(x, y + h0, 1, x + w, y + h1, 1, x + w, y + h1, -1, x, y + h0, -1, u[0], u[1], u[2], u[3], Mesh.shade(c, Mesh.TOP));
+    }
+    private static int[] same(int c) { return new int[]{c, c, c, c}; }
+    private void fringe(float x, float h0, float w, float h1, int c) { float[] g0 = Mesh.part("ground_top_" + theme, 0, 0, w, 7 / 16f); m.free(new float[]{x, h0 - 7 / 16f, 1.01f, x + w, h1 - 7 / 16f, 1.01f, x + w, h1, 1.01f, x, h0, 1.01f}, new float[]{g0[0], g0[3], g0[2], g0[3], g0[2], g0[1], g0[0], g0[1]}, same(Mesh.shade(c, Mesh.FRONT))); }
+    /** A rolling hill, down to where it starts or the lowest of its points. */
+    public void hill(Gadget h, float x0, float x1, int c) {
+        float[] s = h.span(); float z = z(h.layer), low = h.y;
+        float[] p = h.from.points(); for (int i = 1; i < p.length; i += 2) low = Math.min(low, h.y + p[i]);
+        low = (float) Math.floor(low) - (low <= 1 ? 3 : 0);
+        m.push().move(0, 0, z).tex(0);
+        float[] side = Sheet.at("ground_side_" + theme); float th = side[3] - side[1], tw = side[2] - side[0];
+        for (float x = (float) Math.max(Math.floor(x0 * 2) / 2, s[0]); x < Math.min(x1, s[1]) - .01f; x += .5f) {
+            float e = Math.min(x + .5f, s[1] - .001f), a0 = h.height(x + .0005f) + lift(x), a1 = h.height(e) + lift(e), f0 = x - (float) Math.floor(x), top = Math.max(a0, a1), least = Math.min(a0, a1);
+            if (Float.isNaN(a0) || Float.isNaN(a1)) continue;
+            float u0 = side[0] + tw * f0, u1 = side[0] + tw * Math.min(1, f0 + e - x);
+            for (float y = low; y < top; y++) {
+                float b0 = Math.min(y + 1, a0), b1 = Math.min(y + 1, a1);
+                if (b0 <= y && b1 <= y) break;
+                b0 = Math.max(y, b0); b1 = Math.max(y, b1);
+                int q = Mesh.shade(c, Mesh.FRONT * (1 - Math.min(5, Math.max(0, least - y - 1)) * .09f));
+                m.free(new float[]{x, y, 1, e, y, 1, e, b1, 1, x, b0, 1}, new float[]{u0, side[3], u1, side[3], u1, side[3] - th * (b1 - y), u0, side[3] - th * (b0 - y)}, same(q));
+            }
+            float[] g0 = Mesh.part("ground_top_" + theme, f0, 0, Math.min(1, f0 + e - x), 7 / 16f);
+            m.free(new float[]{x, a0 - 7 / 16f, 1.01f, e, a1 - 7 / 16f, 1.01f, e, a1, 1.01f, x, a0, 1.01f}, new float[]{g0[0], g0[3], g0[2], g0[3], g0[2], g0[1], g0[0], g0[1]}, same(Mesh.shade(c, Mesh.FRONT)));
+            float[] u = Mesh.part("ground_up_" + theme, f0, 0, Math.min(1, f0 + e - x), 1);
+            float lean = (a1 - a0) / Math.max(.01f, e - x);
+            m.quad(x, a0, 1, e, a1, 1, e, a1, -1, x, a0, -1, u[0], u[1], u[2], u[3], Mesh.shade(c, Mesh.TOP - Math.max(-.12f, Math.min(.16f, lean * .1f))));
+        }
+        m.pop();
+    }
+
+    // ---------------------------------------------------------------- all of a game that's running
+    public static void look(Cam c, Sim s, float a, float wide) {
+        float x = s.oldX + (s.camX - s.oldX) * a, y = s.oldY + (s.camY - s.oldY) * a, l = s.oldZ + (s.camZ - s.oldZ) * a;
+        c.wide = wide; c.fov = 40; c.flat = 0; c.yaw = 0;
+        float d = Sim.HIGH / (float) Math.tan(Math.toRadians(20)) + 1;
+        c.pitch = -.12f;
+        c.x = x; c.y = y + d * .12f; c.z = z(l) + d;
+        c.roll = 0;
+        if (s.shake > 0) { c.x += (float) Math.sin(s.time * 2.1f) * s.shake * .012f; c.y += (float) Math.cos(s.time * 2.7f) * s.shake * .012f; }
+        if (s.effect("flip")) { float k = Math.min(1, Math.min((22 * 60 - s.oddT) / 40f, s.oddT / 40f)); c.roll = (float) Math.PI * k * k * (3 - 2 * k); c.y -= d * .24f * k; c.pitch *= 1 - 2 * k; c.y += 0; }
+    }
+    public static void play(Mesh m, Gfx g, Sim s, Cam c, float a, boolean slim) {
+        float t = s.time + a, odd = s.oddT > 0 ? Math.min(1, s.oddT / 60f) : 0;
+        Area ar = s.here();
+        backdrop(m, g, ar.theme, c.x, c.y, t, odd);
+        Stage st = new Stage(m, g, ar, s::at, t, i -> s.level.block(i)); st.sim = s;
+        float at = s.oldZ + (s.camZ - s.oldZ) * a;
+        boolean shadow = s.effect("shadow");
+        for (int l = ar.layers - 1; l >= 0; l--) {
+            float far = c.z - z(l), hh = far * (float) Math.tan(Math.toRadians(20)) + 2.5f, hw = hh * c.wide + 1, ahead = at - l;
+            float my = c.y - far * .12f;
+            int color = -1;
+            if (ahead < 0) color = Mesh.mix(-1, sky(ar.theme)[1] | 0xFF000000, Math.min(.5f, -ahead * .24f)); // the ones behind get paler
+            if (shadow) color = Mesh.mix(color, ahead < -.4f ? 0xFF3A2A5A : 0xFF0A0814, .93f);
+            m.see = ahead > .35f; m.tint = ahead > .05f ? Mesh.fade(-1, 1 - Math.min(.78f, ahead * .9f)) : -1;
+            for (Ent e : s.ents()) if (e.layer == l && e.type.equals("hill")) st.hill((Gadget) e, c.x - hw, c.x + hw, color);
+            for (Spawn d : ar.things) if (d.layer == l && dev.padventure.game.Thing.of(d.type).tab.equals("Scenery") && Math.abs(d.x - c.x) < hw + 3) { m.push().tex(0).move(d.x, d.y + s.wave(d.x), z(l)); Models.scenery(m, d, t, color); m.pop(); }
+            // people in a pipe have to disappear behind it
+            for (Ent e : s.ents()) if (e.layer == l && !e.type.equals("hill") && !e.type.equals("zone") && Math.abs(e.x - c.x) < hw + 6 && (Math.abs(e.y - my) < hh + 9)) Models.ent(m, e, a, z(l) + (e.type.equals("eel") ? -.05f : 0), t, color);
+            for (Player p : s.players) if (Math.round(p.layer) == l) Models.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + (p.mode == Player.Mode.LOOP ? .1f : 0), t, slim, shadow ? 0xFF15101F : color);
+            st.layer(l, (int) Math.floor(c.x - hw), (int) Math.ceil(c.x + hw), Math.max(-3, (int) Math.floor(my - hh)), Math.min(ar.h - 1, (int) Math.ceil(my + hh)), color);
+            m.see = false; m.tint = -1;
+        }
+    }
+}

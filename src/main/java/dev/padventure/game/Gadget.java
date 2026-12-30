@@ -54,6 +54,7 @@ public final class Gadget extends Ent {
     @Override public float height(float at) {
         if (type.equals("seesaw") || type.equals("turner")) { double t = Math.IEEEremainder(turn, Math.PI); if (Math.abs(t) > 1) return Float.NaN; float half = from.num("w") / 2 * (float) Math.cos(t), q = at - x; return Math.abs(q) > half ? Float.NaN : y + q * (float) Math.tan(t) + (type.equals("turner") ? .25f : 0); }
         if (!type.equals("hill")) return Float.NaN;
+        float r = round(); if (r > 0) { float q = at - x; return Math.abs(q) > r * .985f ? Float.NaN : y + (float) Math.sqrt(r * r - q * q); }
         if (pts == null) shape();
         float q = at - x; int n = lean.length;
         if (q < pts[0] || q > pts[n * 2 - 2]) return Float.NaN;
@@ -62,6 +63,11 @@ public final class Gadget extends Ent {
         float a = pts[i * 2], w = Math.max(.01f, pts[i * 2 + 2] - a), t = (q - a) / w, t2 = t * t, t3 = t2 * t;
         return y + (2 * t3 - 3 * t2 + 1) * pts[i * 2 + 1] + (t3 - 2 * t2 + t) * w * lean[i] + (3 * t2 - 2 * t3) * pts[i * 2 + 3] + (t3 - t2) * w * lean[i + 1];
     }
+    /** how big it is from the middle, when it's a whole ball, or 0 */
+    public float round() { return from.num("round"); }
+    /** how far its edge goes round in a moment, to the right on top, and how far round it is by then */
+    public float roll() { return from.num("roll"); }
+    public double spun(double time) { float r = round(); return r <= 0 ? 0 : Math.toRadians(from.num("begin")) + roll() * time / r; }
     public float[] span() { if (pts == null) shape(); return new float[]{x + pts[0], x + pts[pts.length - 2]}; }
 
     // ---------------------------------------------------------------- moving along points
@@ -121,7 +127,8 @@ public final class Gadget extends Ent {
         }
     }
     /** pipes: is somebody pushing into its mouth? */
-    boolean entering(Player p) {
+    boolean entering(Player p, Sim s) {
+        if (type.equals("hill") && from.whole("holes") > 0 && p.rolls == this && p.grounded && (p.in.held & Ctl.DOWN) != 0 && p.holds == null && !from.get("to").isEmpty()) { double at = Math.atan2(p.x - x, p.y - y), one = Math.PI * 2 / from.whole("holes"); return Math.abs(at) < .7 && Math.abs(Math.IEEEremainder(at - spun(s.time), one)) * round() < .8; }
         if (!type.equals("pipe") || from.get("to").isEmpty() || p.layer != layer || p.holds != null) return false;
         float dx = p.x - x; int c = p.in.held;
         return switch (from.get("dir")) {

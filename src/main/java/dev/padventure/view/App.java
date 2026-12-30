@@ -24,7 +24,23 @@ public final class App {
     /** which way the stick has been pushed in a menu, and for how long */
     private int still, dir, hush;
 
-    public App(Host host, Pads pads) { this.host = host; this.pads = pads; ui.app = this; cfg = new Config(host.dir(), pads); host.volume(cfg.music, cfg.sounds); }
+    public App(Host host, Pads pads) { this.host = host; this.pads = pads; ui.app = this; cfg = new Config(host.dir(), pads); host.volume(cfg.music, cfg.sounds); moves(null); }
+    /** where the numbers are kept that were read out of somebody's own copy of the Wii game */
+    private Path numbers() { return host.dir().resolve("wii-moves.json"); }
+    /** Looks for the game's program among those files and folders, or next to the ones brought before, and reads how Mario moves. Says whether it's known now. */
+    public boolean moves(List<Path> from) {
+        dev.padventure.game.Feel.wanted = cfg.mario; List<Path> l = new ArrayList<>(); if (from != null) l.addAll(from);
+        try { if (from == null && Files.exists(numbers())) { dev.padventure.game.Feel.now = dev.padventure.game.Feel.from(J.read(Files.readString(numbers()))); if (dev.padventure.game.Feel.now.beasts) return true; } Path g = host.dir().resolve("wii-game.txt"); if (Files.exists(g)) l.add(Path.of(Files.readString(g).trim())); } catch (IOException | RuntimeException e) { /* look for it again */ }
+        for (Path p : l) { Path d = program(p); if (d != null) try { dev.padventure.game.Feel f = dev.padventure.game.Feel.read(Files.readAllBytes(d)); if (f == null) continue; f.meet(Files.readAllBytes(d), rel(d)); dev.padventure.game.Feel.now = f; Config.write(numbers(), J.write(f.json())); host.log("Read how Mario moves out of " + d + ", speeds " + f.speeds + ", jumps and falls " + f.falls); return true; } catch (IOException | RuntimeException e) { host.log("Can't read " + d + ": " + e); } }
+        return from != null && Files.exists(numbers());
+    }
+    /** the other file with enemies in it, somewhere beside the program */
+    private static byte[] rel(Path dol) { for (Path r = dol.toAbsolutePath().getParent(), e = r; r != null && e.getNameCount() - r.getNameCount() < 3; r = r.getParent()) for (String s : new String[]{"files/rels/", "rels/", ""}) for (String x : new String[]{"d_enemiesNP.rel", "d_enemiesNP.rel.LZ"}) { Path q = r.resolve(s + x); if (Files.isRegularFile(q)) try { return dev.padventure.wii.Arc.unpack(Files.readAllBytes(q)); } catch (IOException | RuntimeException w) { return null; } } return null; }
+    private static Path program(Path p) {
+        if (Files.isRegularFile(p)) return p.getFileName().toString().toLowerCase().endsWith(".dol") ? p : null; if (!Files.isDirectory(p)) return null;
+        for (Path d = p.toAbsolutePath(); d != null && d.getNameCount() > 0 && p.toAbsolutePath().getNameCount() - d.getNameCount() < 3; d = d.getParent()) for (String s : new String[]{"sys/main.dol", "main.dol", "DATA/sys/main.dol"}) if (Files.isRegularFile(d.resolve(s))) return d.resolve(s);
+        try (var w = Files.walk(p, 4)) { return w.filter(q -> q.getFileName().toString().equalsIgnoreCase("main.dol")).findFirst().orElse(null); } catch (IOException | java.io.UncheckedIOException e) { return null; }
+    }
     public View top() { return views.isEmpty() ? null : views.get(views.size() - 1); }
     public void open(View v) { v.app = this; views.add(v); ui.focus = ""; ui.typing = ""; v.shown(); }
     /** with a wipe in between */

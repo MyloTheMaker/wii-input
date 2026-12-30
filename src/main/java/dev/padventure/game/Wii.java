@@ -142,12 +142,13 @@ public final class Wii {
             for (int q = 2; q >= (drawn ? 0 : 1); q--) { byte[] o = in.get("course" + c + "_bgdatL" + q + ".bin"); if (o != null) for (int i = 0; i + 9 < o.length && u16(o, i) != 0xFFFF; i += 10) put(l, where, was, q - 1, u16(o, i) >> 12, u16(o, i) & 0xFFF, u16(o, i + 2), u16(o, i + 4), Math.min(1024, u16(o, i + 6)), Math.min(512, u16(o, i + 8))); }
             WiiCast cast = new WiiCast(l, where, was, b, at, n, drawn, says); cast.cast = this;
             for (int i = 0; i + 15 < n[7]; i += 16) { int p = at[7] + i; if (u32(b, p) == -1) break; String s = cast.put(p); if (s != null) lost.merge(s, 1, Integer::sum); }
-            for (int i = was; i < l.areas.size(); i++) { rings(l.areas.get(i), where.get(i), b, at[7], n[7]); lines(l.areas.get(i), where.get(i), in, c); }
+            for (int i = was; i < l.areas.size(); i++) { rings(l.areas.get(i), where.get(i), b, at[7], n[7]); lines(l.areas.get(i), where.get(i), in, c); WiiCast.after(l.areas.get(i), null); }
             for (int i = 0; i + 19 < n[6]; i += 20) { int p = at[6] + i; ways.add(new Way(c, u8(b, p + 8), u16(b, p) / 16f, u16(b, p + 2) / 16f, u8(b, p + 9) == 0 ? c : u8(b, p + 9), u8(b, p + 10), u8(b, p + 11), (u16(b, p + 16) & 0x80) == 0)); }
         }
         if (l.areas.isEmpty()) throw new IOException("there's no level in it");
         for (Area a : l.areas) { solid(a); a.things.removeIf(s -> !s.get("link").isEmpty() && s.type.equals("coin") && a.things.stream().noneMatch(q -> q.type.equals("hub") && q.get("id").equals(s.get("link"))) && s.p.remove("link") == null); }
         ways(l, where, ways, first, start);
+        for (Area a : l.areas) WiiCast.after(a, l.areas);
         for (int i = 0; i < l.areas.size(); i++) { Area a = l.areas.get(i); boolean back = false; for (int t : a.tiles[1]) back |= t != 0; if (!back || drawn) a.size(a.w, a.h, 1, 0, 0); }
         finish(l, notes);
         if (guessed > 0) notes.add(0, "The ground is a guess: its tileset wasn't there. Import it together with the Texture folder");
@@ -238,7 +239,7 @@ public final class Wii {
 
     // ---------------------------------------------------------------- a whole pile of files
     private static final Map<Integer, String> SPECIAL = Map.of(20, "Ghost house", 21, "Ghost house", 22, "Tower", 23, "Tower", 24, "Castle", 25, "Castle", 36, "Warp cannon", 38, "Airship");
-    public static final class Pile { public Adventure adventure; public dev.padventure.wii.Find.Packer pack; public Path game; public int good; public final List<String> notes = new ArrayList<>(); }
+    public static final class Pile { public Adventure adventure; public dev.padventure.wii.Find.Packer pack; public Path game; public int good, sets, models, songs; public boolean whole; public final List<String> notes = new ArrayList<>(); }
     /** the messages in a mod's own list of them */
     static Map<Integer, String[]> says(byte[] b) { Map<Integer, String[]> m = new HashMap<>(); if (b == null || b.length < 16) return m; int n = u32(b, 0); if (n < 0 || n > 5000) return m; for (int i = 0; i < n; i++) m.put(u32(b, 4 + i * 12), new String[]{wide(b, u32(b, 8 + i * 12)), wide(b, u32(b, 12 + i * 12))}); return m; }
     private static String wide(byte[] b, int at) { StringBuilder s = new StringBuilder(); for (int i = at; i >= 0 && i + 1 < b.length; i += 2) { char c = (char) u16(b, i); if (c == 0) break; s.append(c < ' ' ? ' ' : c == '|' ? '/' : c); } return s.toString().replaceAll("[^\\x20-\\u024F\\u2010-\\u2027]", "").replaceAll("\\s+", " ").trim(); }
@@ -250,7 +251,7 @@ public final class Wii {
     public static Pile pile(List<Path> from, Consumer<String> tell, List<Path> main) throws IOException {
         try (dev.padventure.wii.Find f = new dev.padventure.wii.Find(from)) {
             var K = dev.padventure.wii.Find.Kind.LEVEL; Map<String, Path> all = new TreeMap<>(f.all(K)); if (main.size() < from.size()) { List<Path> roots = main.stream().map(Path::toAbsolutePath).toList(); Map<String, Path> own = new TreeMap<>(); all.forEach((n, p) -> { if (p.getFileSystem() != java.nio.file.FileSystems.getDefault() || roots.stream().anyMatch(r -> p.toAbsolutePath().startsWith(r))) own.put(n, p); }); if (!own.isEmpty()) all = own; } if (all.isEmpty()) throw new IOException("No levels in there. They're files that end in .arc");
-            Pile o = new Pile(); o.game = f.game; Adventure a = o.adventure = new Adventure(); var pack = o.pack = new dev.padventure.wii.Find.Packer(f); a.name = !f.name.isEmpty() ? f.name : all.size() == 1 ? "Wii level" : "Wii levels"; TreeMap<Integer, List<String>> worlds = new TreeMap<>(); int i = 0; boolean numbered = all.keySet().stream().filter(n -> n.matches("\\d\\d-\\d\\d")).count() > all.size() / 2;
+            Pile o = new Pile(); o.game = f.game; Adventure a = o.adventure = new Adventure(); var pack = o.pack = new dev.padventure.wii.Find.Packer(f); boolean whole = f.game != null && f.name.isEmpty() && all.values().stream().filter(p -> p.startsWith(f.game)).count() > all.size() / 2 && all.size() > 20; o.whole = whole; a.name = !f.name.isEmpty() ? f.name : whole ? "New Super Mario Bros. Wii" : all.size() == 1 ? "Wii level" : "Wii levels"; TreeMap<Integer, List<String>> worlds = new TreeMap<>(); int i = 0; boolean numbered = all.keySet().stream().filter(n -> n.matches("\\d\\d-\\d\\d")).count() > all.size() / 2;
             java.util.Set<String> far = new java.util.TreeSet<>();
             var T = dev.padventure.wii.Find.Kind.TILES; Map<Integer, String[]> says = says(f.get(dev.padventure.wii.Find.Kind.DATA, "Messages.bin")); Map<String, String[]> names = names(f.get(dev.padventure.wii.Find.Kind.DATA, "LevelInfo.bin")); Map<String, Boolean> drawable = new HashMap<>(); boolean plain = false; java.util.Set<Integer> cast = new java.util.TreeSet<>(); boolean mapped = !f.all(dev.padventure.wii.Find.Kind.MAP).isEmpty();
             for (var p : all.entrySet()) {
@@ -264,17 +265,20 @@ public final class Wii {
                 } catch (IOException | RuntimeException e) { o.notes.add(n0 + ": " + (e instanceof IOException ? e.getMessage() : "something in it is damaged")); }
             }
             if (o.good == 0) throw new IOException(o.notes.isEmpty() ? "None of those files is a level" : o.notes.get(0));
+            if (names.isEmpty()) for (var e : worlds.entrySet()) if (e.getKey() < 10) { String w = String.format("%02d-", e.getKey()); e.getValue().sort(java.util.Comparator.comparingInt((String s) -> { int n = Integer.parseInt(s.substring(s.length() - 2)); int q = ORDER[Math.max(1, e.getKey())].indexOf("," + n + ","); return q < 0 ? 1000 + n : q; })); }
             if (f.all(T).isEmpty()) o.notes.add(0, "There was no Texture folder next to the levels, so the ground is a guess. Import them together for the real shapes"); else if (plain) o.notes.add("Some tilesets were missing, so those levels look like Padventure's own. The game's Stage/Texture folder has them");
             if (!far.isEmpty() && !pack.empty()) o.notes.add(far.size() + " backgrounds weren't there (" + String.join(", ", far.stream().limit(4).toList()) + (far.size() > 4 ? "..." : "") + "). They're in the game's Object folder");
             int models = 0; for (String s : dev.padventure.wii.Cast.files(cast)) if (pack.want(dev.padventure.wii.Find.Kind.OBJECT, s)) models++; for (String s : new String[]{"AnimTiles.bin", "RandTiles.bin"}) pack.want(dev.padventure.wii.Find.Kind.DATA, s);
             if (!pack.empty() && models < 12) o.notes.add("Most of the game's models weren't there, so many of the enemies are Padventure's own. The game's Object folder has them");
             String[] th = {"meadow", "desert", "snow", "deep", "night", "cave", "sky", "volcano", "neon"};
             if (mapped) try { tell.accept("World maps"); dev.padventure.wii.Maps.read(f, pack, a, names); } catch (IOException | RuntimeException e) { a.worlds.clear(); o.notes.add("The world maps couldn't be read, so these are plain ones"); }
-            if (a.worlds.isEmpty()) { for (var e : worlds.entrySet()) a.worlds.add(map(a, e.getValue(), e.getKey() == 99 ? "More" : "World " + e.getKey(), th[(e.getKey() - 1) % th.length]));
+            if (a.worlds.isEmpty()) { for (var e : worlds.entrySet()) { int w = e.getKey(); a.worlds.add(map(a, e.getValue(), w == 99 ? "More" : "World " + w + (whole && w < LANDS.length ? ": " + LANDS[w][0] : ""), whole && w < LANDS.length ? LANDS[w][1] : th[(w - 1) % th.length])); }
                 for (int w = 0; w + 1 < a.worlds.size(); w++) { World q = a.worlds.get(w), y = a.worlds.get(w + 1); World.Node out = q.nodes.get(q.nodes.size() - 1); out.to = (w + 1) + ":start"; y.node("start").kind = "pipe"; y.node("start").to = w + ":" + out.id; } }
-            return o;
+            o.sets = pack.count(T); o.models = models; o.songs = pack.count(dev.padventure.wii.Find.Kind.MUSIC); return o;
         }
     }
+    private static final String[] ORDER = {"", ",1,2,3,22,4,5,6,24,", ",1,2,3,22,4,5,6,24,", ",1,2,3,21,22,4,5,24,", ",1,2,3,22,4,21,5,24,38,", ",1,2,3,22,4,21,5,24,", ",1,2,3,4,22,5,6,24,38,", ",1,2,3,22,21,4,5,6,24,", ",1,2,3,22,4,5,6,7,38,24,", ",1,2,3,4,5,6,7,8,"};
+    private static final String[][] LANDS = {{"", "meadow"}, {"Grassland", "meadow"}, {"Desert", "desert"}, {"Ice", "snow"}, {"Beach", "deep"}, {"Forest", "night"}, {"Mountains", "cave"}, {"Sky", "sky"}, {"Volcano", "volcano"}, {"Rainbow", "neon"}};
     /** which file a room's music number stands for */
     private static String song(dev.padventure.wii.Find f, String n) { int id = Integer.parseInt(n.isEmpty() ? "0" : n); String want = dev.padventure.wii.Cast.song(id); if (want.isEmpty()) return ""; for (String s : f.all(dev.padventure.wii.Find.Kind.MUSIC).keySet()) if (s.matches("(?i)" + want) && !s.matches("(?i).*(fast|_f)([_.].*)?")) return s; return ""; }
     /** a map that winds back and forth, everything open: people came to play one of these, not to earn it */
@@ -282,7 +286,7 @@ public final class Wii {
         int rows = (ids.size() + 7) / 7; World w = new World(32, Math.max(14, rows * 4 + 5)); w.name = name; w.theme = theme;
         for (int y = 0; y < w.h; y++) for (int x = 0; x < w.w; x++) w.land[y * w.w + x] = x < 1 || y < 1 || x > w.w - 2 || y > w.h - 2 ? '~' : (x * 7 + y * 5) % 11 == 0 && y % 4 != 3 ? '*' : '.';
         World.Node was = node(w, "start", "dot", "", 3, 3);
-        for (int i = 0; i < ids.size(); i++) { int k = i + 1, r = k / 7, c = k % 7; World.Node n = node(w, "n" + k, "level", ids.get(i), 3 + (r % 2 == 0 ? c : 6 - c) * 4, 3 + r * 4); path(w, was, n); was = n; }
+        for (int i = 0; i < ids.size(); i++) { int k = i + 1, r = k / 7, c = k % 7; World.Node n = node(w, "n" + k, ids.get(i).matches("wii-\\d\\d-2[2-5]") ? "fort" : "level", ids.get(i), 3 + (r % 2 == 0 ? c : 6 - c) * 4, 3 + r * 4); path(w, was, n); was = n; }
         int k = ids.size() + 1, r = k / 7, c = k % 7; path(w, was, node(w, "out", "pipe", "", 3 + (r % 2 == 0 ? c : 6 - c) * 4, 3 + r * 4)); return w;
     }
     private static World.Node node(World w, String id, String kind, String level, int x, int y) { World.Node n = new World.Node(); n.id = id; n.kind = kind; n.level = level; n.x = x; n.y = Math.min(w.h - 2, y); w.nodes.add(n); return n; }

@@ -48,7 +48,7 @@ public final class Find implements AutoCloseable {
         Map<Path, Boolean> disc = new HashMap<>();
         List<Path> own = new ArrayList<>(), mods = new ArrayList<>();
         for (Path f : files) (inside(f, disc) ? own : mods).add(f);
-        for (Path f : own) add(f); for (Path f : mods) add(f);
+        for (Path f : own) add(f, true); for (Path f : mods) add(f, false);
     }
     private boolean inside(Path f, Map<Path, Boolean> disc) { for (Path d = f.getParent(); d != null; d = d.getParent()) if (disc.computeIfAbsent(d, q -> Files.isDirectory(q.resolve("Stage").resolve("Texture")) && Files.isDirectory(q.resolve("Object")) && Files.exists(q.resolve("Stage/01-01.arc")))) { if (f.getFileSystem() == FileSystems.getDefault()) game = d; return true; } return false; }
     private static void walk(Path r, List<Path> files) throws IOException { try (Stream<Path> s = Files.walk(r, 12)) { for (Path q : (Iterable<Path>) s.limit(100000)::iterator) if (Files.isRegularFile(q) && !files.contains(q) || false) { files.add(q); if (files.size() > 60000) return; } } catch (java.io.UncheckedIOException e) { throw e.getCause(); } }
@@ -62,13 +62,13 @@ public final class Find implements AutoCloseable {
         while (m.find()) { String ext = attr(m.group(1), "external").replaceAll("^/+|/+$", ""), disc = attr(m.group(1), "disc").toLowerCase(); Kind k = disc.startsWith("/stage/texture") ? Kind.TILES : disc.startsWith("/stage") ? Kind.LEVEL : disc.startsWith("/object") ? Kind.OBJECT : disc.startsWith("/sound") ? Kind.MUSIC : disc.startsWith("/maps") ? Kind.MAP : disc.startsWith("/newerres") ? Kind.DATA : null; if (k == null || ext.contains("{")) continue;
             for (Path d = f.getParent(); d != null; d = d.getParent()) for (String t : new String[]{ext, root + "/" + ext}) { Path q = d.resolve(t.replaceAll("^/+", "")); if (Files.isDirectory(q)) told.putIfAbsent(q, k); } }
     }
-    private void add(Path f) throws IOException {
+    private void add(Path f, boolean disc) throws IOException {
         String n = f.getFileName().toString(), l = n.toLowerCase(); if (Files.size(f) > BIG || l.startsWith("._")) return; Kind k = null; for (Path d = f.getParent(); d != null && k == null; d = d.getParent()) k = told.get(d);
         if (l.matches(".*\\.(brstm|er)")) { put(Kind.MUSIC, n.replaceAll("\\.[^.]*$", ""), f); return; } if (l.matches(".*\\.kpbin")) { put(Kind.MAP, n, f); return; }
         String b = n.replaceAll("(?i)\\.arc(\\.(lz|lh))?$", "");
         if (b.equals(n)) { if (l.endsWith(".bin") || l.endsWith(".bin.lz") || l.endsWith(".bin.lh") || l.endsWith(".brres")) { String p = f.toString().replace('\\', '/').toLowerCase(); if (k == Kind.MAP || p.contains("/maps/")) { String q = p.substring(Math.max(0, p.lastIndexOf("/maps/") + 6)); put(Kind.MAP, q, f); } else if (k == Kind.DATA || p.contains("res/")) put(Kind.DATA, n, f); } return; }
         if (k == null || k == Kind.LEVEL) { if (n.matches("Pa[0-3]_.*")) k = Kind.TILES; else if (l.matches("bg[ab]_[0-9a-f]{4}.*")) k = Kind.OBJECT; else if (k == null) for (Path d = f.getParent(); d != null && k == null; d = d.getParent()) { String q = d.getFileName() == null ? "" : d.getFileName().toString().toLowerCase(); k = q.matches("textures?|tilesets?") ? Kind.TILES : q.matches("objects?|spritetex|sprites|bgs?|models") ? Kind.OBJECT : q.matches("layouts?|font|message|replay|env|effect|us|eu|jp|ko") ? Kind.DATA : q.matches("stages?|levels?") ? Kind.LEVEL : null; } }
-        put(k == null ? Kind.LEVEL : k, b, f);
+        put(k == null ? disc ? Kind.DATA : Kind.LEVEL : k, b, f);
     }
     private void put(Kind k, String n, Path f) { all.get(k).put(n, f); }
     public Map<String, Path> all(Kind k) { return all.get(k); }
@@ -81,6 +81,7 @@ public final class Find implements AutoCloseable {
         public boolean want(Kind k, String n) { String e = path(k, n); if (in.containsKey(e)) return true; byte[] b = f.get(k, n); if (b == null) return false; in.put(e, b); return true; }
         public byte[] get(Kind k, String n) { return want(k, n) ? in.get(path(k, n)) : null; }
         public void add(Kind k, String n, byte[] b) { in.put(path(k, n), b); }
+        public int count(Kind k) { String s = k.name().toLowerCase() + "/"; int n = 0; for (String e : in.keySet()) if (e.startsWith(s)) n++; return n; }
         public boolean empty() { return in.isEmpty(); }
         public void write(Path to) throws IOException { Files.createDirectories(to.getParent()); try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(to))) { z.setLevel(1); for (var e : in.entrySet()) { z.putNextEntry(new java.util.zip.ZipEntry(e.getKey())); z.write(e.getValue()); z.closeEntry(); } } }
     }

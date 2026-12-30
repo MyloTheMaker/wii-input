@@ -16,6 +16,8 @@ public abstract class Body implements Serializable {
     protected boolean drop, player;
     /** the tilting thing under it */
     public Ent tilts;
+    /** the turning hill under it */
+    public Gadget rolls;
 
     public void keep() { px = x; py = y; pz = z; }
     public void at(float x, float y, int layer) { this.x = px = x; this.y = py = y; this.layer = layer; z = pz = layer; }
@@ -24,7 +26,8 @@ public abstract class Body implements Serializable {
     /** One moment of moving, in steps short enough not to jump over anything. */
     protected void step(Sim s) {
         if (ride != null) { if (ride.gone) ride = null; else { sideways(s, ride.x - ride.px, true); y += ride.y - ride.py; } }
-        boolean was = grounded;
+        if (rolls != null && grounded && rolls.roll() != 0) { float r = rolls.round(), v = rolls.roll() * Math.max(0, (y - rolls.y) / r); sideways(s, v, true); float on = rolls.height(x); if (!Float.isNaN(on) && wall == 0 && Math.abs(on - y) < .6f) y = on; }
+        boolean was = grounded; rolls = null;
         float lean = slope;
         int n = Math.max(1, (int) Math.ceil(Math.max(Math.abs(vx), Math.abs(vy)) / .2));
         float dx = vx / n, dy = vy / n;
@@ -79,7 +82,7 @@ public abstract class Body implements Serializable {
         int kind = 0; Ent on = null;
         // slopes and hills count where the middle is
         int mid = (int) Math.floor(x);
-        boolean curved = false; tilts = null;
+        boolean curved = false; tilts = null; Gadget over = null;
         for (int r = (int) Math.floor(y + .7f); r >= (int) Math.floor(ny - snap - .01f); r--) {
             Tile t = s.tile(layer, mid, r);
             if (!t.slope) continue;
@@ -89,7 +92,7 @@ public abstract class Body implements Serializable {
         for (Ent e : s.hills()) if (e.layer == layer) {
             float top = e.height(x);
             if (Float.isNaN(top)) continue;
-            if (y >= top - .9f - Math.abs(dx) && ny <= top + snap && top > best) { best = top; lean = (e.height(x + .05f) - e.height(x - .05f)) / .1f; if (Float.isNaN(lean)) lean = 0; kind = Tile.GROUND.ordinal(); curved = true; tilts = e.type.equals("hill") ? null : e; }
+            if (y >= top - .9f - Math.abs(dx) && ny <= top + snap && top > best) { best = top; lean = (e.height(x + .05f) - e.height(x - .05f)) / .1f; if (Float.isNaN(lean)) lean = 0; kind = Tile.GROUND.ordinal(); curved = true; tilts = e.type.equals("hill") ? null : e; over = e instanceof Gadget g && g.round() > 0 ? g : null; }
         }
         if (!curved) for (int c = (int) Math.floor(x - hw + .04f); c <= (int) Math.floor(x + hw - .04f); c++) for (int r = (int) Math.floor(y + .12f); r >= (int) Math.floor(ny - (was ? .1f : 0) - .001f) - 1; r--) {
             boolean one = s.tile(layer, c, r).oneway;
@@ -105,7 +108,7 @@ public abstract class Body implements Serializable {
                 float top = e.y + b[i + 3], before = e.py + b[i + 3];
                 if (y >= Math.min(top, before) - .12f && ny <= top + (was ? .12f : 0) && top > best && (!drop || e.full())) { best = top; lean = 0; kind = Tile.HARD.ordinal(); on = e; } }
         }
-        if (best > -1e8f && ny <= best + snap) { y = best; grounded = true; slope = lean; floor = kind; ride = on; } else y = ny;
+        if (best > -1e8f && ny <= best + snap) { y = best; grounded = true; slope = lean; floor = kind; ride = on; rolls = curved ? over : null; } else y = ny;
     }
     protected Body carrier() { return null; }
 }

@@ -21,6 +21,7 @@ public class Foe extends Ent {
         if (type.equals("fizz")) speed = .024f;
         if (type.equals("saw") || type.equals("wheel")) hp = 99;
         More.made(this);
+        if (Feel.foe(this) != null && type.matches("stump|spiker|roly|fizz|windup") && !big) speed = Feel.now.walks(type);
     }
     /** the bosses, and how often they have to be hit */
     public static final java.util.Map<String, Integer> BOSSES = java.util.Map.of("surge", 3, "driller", 4, "clog", 4, "frostbyte", 4, "gearhead", 4, "blackout", 5, "gust", 5, "unplug", 7);
@@ -47,7 +48,7 @@ public class Foe extends Ent {
     public void die(Sim s, float dir) {
         if (dying > 0 || flat > 0) return;
         if (held != null) { held.holds = null; held = null; }
-        dying = 1; vx = dir * .06f; vy = .2f; spinBy = dir; frozen = 0;
+        boolean o = Feel.foe(this) != null && !boss(); dying = 1; vx = dir * (o ? Feel.ASIDE / 16 : .06f); vy = o ? Feel.OUT / 16 : .2f; spinBy = dir; frozen = 0;
         s.fx("knock", x, y + h / 2, layer);
         s.beaten++;
     }
@@ -57,7 +58,7 @@ public class Foe extends Ent {
     void kick(Sim s, Player p, int d) {
         quiet = 14; kickedBy = p.slot; left = d < 0; wait = Math.max(wait, 200);
         boolean up = p.in.has(Ctl.UP); if (type.equals("cargo")) lit2 = true;
-        if (frozen > 0) { vx = d * .2f; vy = .06f; } else if (up) { vx = d * .05f; vy = .42f; } else { vx = d * (ball ? .215f : .19f); vy = lit ? .16f : .03f; }
+        if (frozen > 0) { vx = d * .2f; vy = .06f; } else if (up) { vx = d * .05f; vy = .42f; } else if (ball && Feel.foe(this) != null) { vx = d * (Feel.now.foes[3] + Math.max(0, d * p.vx * 16) * .5f) / 16; vy = 0; } else { vx = d * (ball ? .215f : .19f); vy = lit ? .16f : .03f; }
         s.fx("kick", x, y + .4f, layer);
     }
     private void squash(Sim s, Player p) {
@@ -70,7 +71,7 @@ public class Foe extends Ent {
         if (--hp > 0) { flash = 14; return; }
         switch (type) {
             case "stump" -> { flat = 1; vx = 0; s.beaten++; }
-            case "roly" -> { if (ball && Math.abs(vx) < .02f) kick(s, p, p.x < x ? 1 : -1); else { vx = 0; ball = true; hp = 1; wait = 520; } hp = 1; }
+            case "roly" -> { if (ball && Math.abs(vx) < .02f) kick(s, p, p.x < x ? 1 : -1); else { vx = 0; ball = true; hp = 1; wait = Feel.foe(this) != null ? Feel.ASLEEP : 520; } hp = 1; }
             case "fizz" -> { hp = 1; if (!lit) fuse(s); }
             default -> die(s, p.x < x ? 1 : -1);
         }
@@ -80,7 +81,7 @@ public class Foe extends Ent {
     @Override protected void tick(Sim s) {
         age++;
         if (quiet > 0) quiet--; if (flash > 0) flash--;
-        if (dying > 0) { dying++; if (boss() && dying == 110 && s.done == null) s.finish("normal", -1); vy -= .014f; x += vx; y += vy; if (dying > 120) gone = true; return; }
+        if (dying > 0) { dying++; if (boss() && dying == 110 && s.done == null) s.finish("normal", -1); vy = Feel.foe(this) != null && !boss() ? Math.max(Feel.FALL / 16, vy + Feel.OUTFALL / 16) : vy - .014f; x += vx; y += vy; if (dying > 120) gone = true; return; }
         if (flat > 0) { if (++flat > 30) gone = true; vy = Math.max(-.3f, vy - .016f); step(s); return; }
         if (held != null) {
             if (!held.live() || held.layer != layer) { held.holds = null; held = null; return; }
@@ -147,15 +148,17 @@ public class Foe extends Ent {
         }
         if (y < -4 && !fixed()) gone = true;
     }
+    /** a moment of falling, the original's way or ours */
+    private float falls(Sim s, float most, float pull) { if (Feel.foe(this) == null) return Math.max(most, vy + pull); boolean wet = s.wet(layer, (int) Math.floor(x), (int) Math.floor(y + h / 2)); return Math.max((wet ? Feel.SINK : Feel.FALL) / 16, vy + (wet ? Feel.DEEP : Feel.DROP) / 16); }
     private void walk(Sim s) {
         if (lit) { wait--; if (wait <= 0) { gone = true; s.blast(x, y + .4f, layer, true); return; } vx *= grounded ? .9f : .995f; vy = Math.max(-.3f, vy - .014f); step(s); if (wall != 0) { vx = -vx; } return; }
         if (ball) {
-            if (Math.abs(vx) > .02f) { float v = vx; vy = Math.max(-.32f, vy - .016f); step(s); if (wall != 0) { vx = -v; left = vx < 0; s.fx("knock", x, y + .3f, layer); s.side(this, wall); } turn += vx; ram(s); if (y < -3) gone = true; }
-            else { vy = Math.max(-.32f, vy - .016f); vx *= .9f; step(s); if (--wait <= 0) ball = false; }
+            if (Math.abs(vx) > .02f) { float v = vx; vy = falls(s, -.32f, -.016f); step(s); if (wall != 0) { vx = -v; left = vx < 0; s.fx("knock", x, y + .3f, layer); s.side(this, wall); } turn += vx; ram(s); if (y < -3) gone = true; }
+            else { vy = falls(s, -.32f, -.016f); vx *= .9f; step(s); if (--wait <= 0) ball = false; }
             return;
         }
         vx = (left ? -1 : 1) * (wings && grounded ? 0 : speed) * (s.effect("stampede") ? 2.2f : 1);
-        if (wings) { if (grounded) { vy = .2f; } vy = Math.max(-.16f, vy - .0085f); vx = (left ? -1 : 1) * .034f; } else vy = Math.max(-.32f, vy - .016f);
+        if (wings) { if (grounded) { vy = .2f; } vy = Math.max(-.16f, vy - .0085f); vx = (left ? -1 : 1) * .034f; } else vy = falls(s, -.32f, -.016f);
         boolean was = grounded;
         if ((type.matches("roly|windup|bones") || kindIs("paces")) && grounded && !wings) { float e = x + (left ? -hw : hw); boolean ok = s.ground(layer, e, y); if (!ok && slope == 0) { left = !left; vx = -vx; } }
         float v = vx;
@@ -212,5 +215,5 @@ public class Foe extends Ent {
         if (type.equals("pounder") && p.ride == this) return;
         p.hurt(s);
     }
-    private static void hop(Player p) { p.vy = p.in.has(Ctl.JUMP) ? .345f : .2f; p.grounded = false; p.pound = false; p.ride = null; p.puffs = 0; p.twirl = false; p.y += .02f; }
+    private void hop(Player p) { p.vy = Feel.foe(this) != null ? Feel.BOUNCE / 16 : p.in.has(Ctl.JUMP) ? .345f : .2f; p.grounded = false; p.pound = false; p.ride = null; p.puffs = 0; p.twirl = false; p.y += .02f; }
 }

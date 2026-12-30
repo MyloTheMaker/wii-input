@@ -70,10 +70,12 @@ public final class Art {
 
     // ---------------------------------------------------------------- models
     private static Brres bundle(Map<String, byte[]> arc, String model) { Brres first = null; List<Brres> all = new ArrayList<>(); for (var e : arc.entrySet()) if (e.getKey().endsWith(".brres")) try { Brres b = new Brres(dev.padventure.wii.Arc.unpack(e.getValue())); all.add(b); if (first == null && (model == null || b.models().contains(model))) first = b; } catch (java.io.IOException | RuntimeException x) { /* the next one, then */ } if (first == null) return null; for (Brres b : all) if (b != first) first.more.add(b); return first; }
+    /** only the one with that number, where a mod put several looks into one file */
+    private static Map<String, byte[]> numbered(Map<String, byte[]> arc, int n) { Map<String, byte[]> m = new java.util.HashMap<>(); for (var e : arc.entrySet()) if (e.getKey().endsWith(String.format("t%02d.brres", n))) m.put(e.getKey(), e.getValue()); return m; }
     public record Got(Brres.Model model, Brres.Move move, Brres from) {}
     Cast.Look look(int sprite, String type) { return Cast.of(sprite, type, f -> pack.has(Find.Kind.OBJECT, f)); }
-    public Got model(Cast.Look l) { return get("m:" + l.file() + "/" + l.model() + "/" + l.move(), () -> {
-        Map<String, byte[]> arc = pack.arc(Find.Kind.OBJECT, l.file()); Brres b = bundle(arc, l.model()); String n = l.model(); boolean person = l.file().matches("Mario|Luigi|Kinopio");
+    public Got model(Cast.Look l) { return get("m:" + l.file() + "/" + l.model() + "/" + l.move() + "/" + l.which(), () -> {
+        Map<String, byte[]> arc = pack.arc(Find.Kind.OBJECT, l.file()); Brres b = l.which() < 0 ? null : bundle(numbered(arc, l.which()), l.model()); if (b == null) b = bundle(arc, l.model()); String n = l.model(); boolean person = l.file().matches("Mario|Luigi|Kinopio");
         if (b == null && !person) { b = bundle(arc, null); if (b != null) n = like(b, l); } if (b == null || n == null) return null;
         Brres.Model m = b.model(n); if (m == null && !b.more.isEmpty()) for (Brres q : b.more) if (m == null) m = q.model(n); if (m == null || m.parts.isEmpty()) return null; Brres.Move a = l.move().isEmpty() ? null : b.move(l.move()); if (a == null && !l.move().isEmpty()) a = b.move(moving(b, l.move()));
         return new Got(m, a, b); }); }

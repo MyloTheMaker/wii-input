@@ -268,16 +268,16 @@ public final class Sim implements Serializable {
         Spawn s = find(g, w);
         if (s == null || warpT > 0) { if (s == null) fx("locked", g.x, g.y + 1, g.layer); return; }
         way = g; exit = s; exitArea = w[0]; warpT = 1;
-        fx(g.type.equals("pipe") ? "pipe" : "door", g.x, g.y, g.layer);
+        fx(g.type.matches("pipe|hill") ? "pipe" : "door", p.x, p.y, g.layer);
         for (Player q : players) if (q.mode != Player.Mode.DEAD && q.mode != Player.Mode.BUBBLE) { q.mode = Player.Mode.WARP; q.modeT = 0; q.vx = q.vy = 0; q.roll = q.pound = q.crouch = false; if (q.mount != null) { q.mount.rider = null; q.mount.used = false; q.mount = null; } q.grounded = false; q.drop(this, false); if (q != p) q.at(p.x, p.y, p.layer); }
     }
-    private static float[] into(Spawn s) { return !s.type.equals("pipe") ? new float[]{0, 0} : switch (s.get("dir")) { case "up" -> new float[]{0, -1}; case "down" -> new float[]{0, 1}; case "left" -> new float[]{1, 0}; default -> new float[]{-1, 0}; }; }
+    private static float[] into(Spawn s) { return !s.type.equals("pipe") && !s.type.equals("hill") ? new float[]{0, 0} : switch (s.get("dir")) { case "up" -> new float[]{0, -1}; case "down" -> new float[]{0, 1}; case "left" -> new float[]{1, 0}; default -> new float[]{-1, 0}; }; }
     private void warping() {
         warpT++;
         float[] d = into(warpT < 40 ? way.from : exit);
         for (Player p : players) if (p.mode == Player.Mode.WARP) {
             p.keep(); p.spin = 0;
-            if (warpT < 34) { p.x += d[0] * .05f; p.y += d[1] * .055f; if (d[1] != 0) p.x += (way.x - p.x) * .2f; }
+            if (warpT < 34) { p.x += d[0] * .05f; p.y += d[1] * .055f; if (d[1] != 0 && way.type.equals("pipe")) p.x += (way.x - p.x) * .2f; }
             else if (warpT == 40) {
                 boolean pipe = exit.type.equals("pipe"), hang = exit.get("dir").equals("down"), side = pipe && d[0] != 0;
                 p.at(exit.x + (side ? d[0] * 1.3f : 0) + (pipe ? 0 : (p.slot - (players.size() - 1) / 2f) * .4f), pipe && !side ? hang ? exit.y + .4f : exit.y - 1.8f : exit.y, exit.layer);
@@ -333,7 +333,7 @@ public final class Sim implements Serializable {
         for (Player p : players) {
             p.tick(this);
             if (p.mode == Player.Mode.PLAY) for (Ent e : es) if (e instanceof Gadget g) {
-                if (g.entering(p)) { warp(p, g); break; }
+                if (g.entering(p, this)) { warp(p, g); break; }
                 if (g.type.equals("rail") && p.kicked == 0 && p.vy <= 0 && !p.pound && g.layer == p.layer) board(p, g);
                 if (g.type.equals("loop") && p.kicked == 0 && p.grounded && g.layer == p.layer && Math.abs(p.y - g.y) < .4f && Math.abs(p.vx) > .13f && (p.px - g.x) * (p.x - g.x) <= 0 && p.holds == null) { p.mode = Player.Mode.LOOP; p.modeT = 0; p.on = g; p.along = 0; p.speed = Math.max(.2f, Math.abs(p.vx)); p.left = p.vx < 0; p.crouch = false; fx("dash", p.x, p.y, p.layer); }
             }

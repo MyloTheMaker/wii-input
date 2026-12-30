@@ -15,7 +15,7 @@ import java.util.Map;
 /** Settings that stay. */
 public final class Config {
     public float music = .6f, sounds = .8f;
-    public boolean shake = true, buzz = true, timer = true, hints = true, direct = true;
+    public boolean shake = true, buzz = true, timer = true, hints = true, direct = true, mario = true;
     public String author = "";
     private final Path file;
     public Config(Path dir, Pads pads) {
@@ -23,13 +23,13 @@ public final class Config {
         try {
             if (!Files.exists(file)) return;
             Map<String, Object> m = J.map(J.read(Files.readString(file)));
-            music = (float) J.num(m.get("music"), .6); sounds = (float) J.num(m.get("sounds"), .8); shake = J.yes(m.get("shake"), true); buzz = J.yes(m.get("buzz"), true); timer = J.yes(m.get("timer"), true); hints = J.yes(m.get("hints"), true); direct = J.yes(m.get("direct"), true); author = J.str(m.get("author"), "");
+            music = (float) J.num(m.get("music"), .6); sounds = (float) J.num(m.get("sounds"), .8); shake = J.yes(m.get("shake"), true); buzz = J.yes(m.get("buzz"), true); timer = J.yes(m.get("timer"), true); hints = J.yes(m.get("hints"), true); mario = J.yes(m.get("mario"), true); direct = J.yes(m.get("direct"), true); author = J.str(m.get("author"), "");
             WiiPad.hold = J.str(m.get("wii"), "sideways"); SwitchPad.together = J.yes(m.get("joycons"), false); CubeAdapter.bongos = J.whole(m.get("bongos"), 0); pads.read(J.map(m.get("buttons")));
         } catch (IOException | RuntimeException e) { /* a broken file: start fresh */ }
     }
     public void save(Pads pads) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("music", music); m.put("sounds", sounds); m.put("shake", shake); m.put("buzz", buzz); m.put("timer", timer); m.put("hints", hints); m.put("direct", direct); m.put("author", author); m.put("wii", WiiPad.hold); m.put("joycons", SwitchPad.together); m.put("bongos", CubeAdapter.bongos); m.put("buttons", pads.json());
+        m.put("music", music); m.put("sounds", sounds); m.put("shake", shake); m.put("buzz", buzz); m.put("timer", timer); m.put("hints", hints); m.put("mario", mario); m.put("direct", direct); m.put("author", author); m.put("wii", WiiPad.hold); m.put("joycons", SwitchPad.together); m.put("bongos", CubeAdapter.bongos); m.put("buttons", pads.json());
         try { write(file, J.write(m)); } catch (IOException e) { /* next time */ }
     }
     /** All or nothing: a crash halfway must not eat somebody's level. */

@@ -53,13 +53,15 @@ Keyboard: WASD or arrows, Space jumps, left Shift runs, C spins, V is the spare 
 
 ## Levels and mods from New Super Mario Bros. Wii
 
-*My adventures > Import Wii levels and mods*, or drop files on the window: a whole mod as a folder or `.zip` (Riivolution layout, the kind with `Stage`, `Object` and `Sound` folders or an XML file), or single `.arc` levels.
+*My adventures > Import Wii levels and mods*, or drop files on the window: the whole game as Dolphin takes it apart (*Properties > Filesystem > Extract Entire Disc*), a whole mod as a folder or `.zip` (Riivolution layout, the kind with `Stage`, `Object` and `Sound` folders or an XML file), or single `.arc` levels.
 
 **Bring your own copy's files once.** A mod only holds what it changes. For everything else (many enemies, backgrounds and tilesets), take the files out of your own copy with Dolphin (*Properties > Filesystem > Extract Entire Disc*) and drop that folder too. Padventure remembers where it is for the next mod. Without it, whatever is missing looks like Padventure's own. No files from the game are in this mod, and none are ever uploaded.
 
 What comes across: the tilesets' pictures (moving ones too), backgrounds, models and their movements, music with its loop points, level names, and world maps made with Koopatlas. Levels keep their rooms, pipes, doors, zones, events and switches, rotating and moving pieces, platforms, enemies, items, red rings, star coins (as medals) and both kinds of flag.
 
 What doesn't: a mod's own program code. New enemies, bosses and menus that a mod programmed itself turn into what's most like them here. Bosses always fight like Padventure's, but look like the original's when their models are there. The original game's own world maps aren't read, so its levels get a simple map.
+
+**Moving like the original.** In imported levels Mario runs, jumps, slides, swims and wall jumps by the original's rules, and walking enemies and shells go by its speeds. The exact numbers are read out of your own game's program: `sys/main.dol`, and `files/rels/d_enemiesNP.rel.LZ` for some enemies. Without those files close estimates are used. *Options > Imported levels move like Mario* turns it off. It reads numbers, it doesn't run the game's program: that takes a whole emulator. So bosses and the more complicated enemies still think like Padventure's own, and new code in a mod does nothing here.
 
 An imported adventure can be opened in the editor, with its own pictures in 2D. Its maps can be played, not changed. The pictures and sounds are kept in a `.pack` file next to the adventure, which can be a few hundred MB.
 

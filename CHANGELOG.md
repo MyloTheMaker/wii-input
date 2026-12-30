@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0]
+Padventure is its own game now.
+
+- **Minecraft's own game is gone.** Padventure starts by itself, worlds and servers can't be opened, and *Quit* closes the program. The one other thing that's playable is Encore Edition: with it installed there's a button for it in the main menu, and a way back from its menu. The arcade machine and the F9 key are gone with the rest.
+- **Eight worlds.** Meadow, desert, reef, peaks, caves, gardens, clouds and the Motherboard, each with its own look, music, story scenes and boss: Surge, Dusty Driller, Captain Clog, Frostbyte, Gearhead, Madame Blackout, Major Gust and Lord Unplug. 56 levels and 132 medals. And a door in the first world that wants 80 of them.
+- **Something to play for.** 10 more characters, 10 badges, 9 hats and 6 trails to win, all in the new *Collection*. Each boss sets somebody free to play as, badge houses teach a badge and let you keep it, coin rushes pay for good runs, and the medal shop takes medals for the rest.
+- **New power-ups:** rotor cap, seal suit, shell suit, hammer bag, blimp gum and a stopwatch. New blocks: boom block, flip switch, beat blocks, red rings, long and steep slopes.
+- **Power-ups are suits** painted over your own skin, not things on your head.
+- **Import levels from New Super Mario Bros. Wii.** Drop your own `.arc` files, or the whole Stage folder, on the window. Ground, blocks, enemies, pipes, doors and rooms become what's most like them here, ready to play and change.
+- **Everything has its own picture.** 77 textures that were shared between different things are now separate, and the editor shows things as they really look.
+- Lord Unplug can no longer be picked up and carried around halfway through his fight, which froze it.
+- Water: nothing can be swum over any more where it shouldn't, and building in water leaves the water there.
+
 ## [1.0.0]
 The first version: a whole platformer inside Minecraft.
 

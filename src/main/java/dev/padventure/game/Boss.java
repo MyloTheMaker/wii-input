@@ -28,8 +28,9 @@ final class Boss {
     /** Jumps above you and slams down: his prongs get stuck in the floor. Later he throws sparks and bombs, and hides one layer back. */
     private static void unplug(Sim s, Foe f, Player p) {
         boolean angry = f.hp <= 4;
-        if (f.hp == 3 && !f.lit) { f.lit = true; s.odd("moon"); } // he pulls the plug on gravity, too
+        if (f.hp == 3 && !f.did) { f.did = true; s.odd("moon"); } // he pulls the plug on gravity, too
         if (f.wait > 0) f.wait--;
+        f.drop = true; // too heavy for planks: he always ends up on the floor, where you can get at him
         switch (f.phase) {
             case 0 -> { f.stunned = false; f.awake = true; f.vx = 0; f.left = p.x < f.x; fall(s, f, .014f);
                 if (f.wait == 0) { f.turn++; int k = (int) f.turn % (angry ? 4 : 3); if (k == 0) { f.phase = 4; f.wait = 100; } else if (k == 3) { f.phase = 6; f.wait = 60; } else { f.phase = 1; f.wait = 34; } s.fx("charge", f.x, f.y + 2, f.layer); } }

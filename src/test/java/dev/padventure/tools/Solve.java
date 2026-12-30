@@ -64,6 +64,7 @@ final class Solve {
             if (beam.get(0).way > best) { best = beam.get(0).way; if (say) System.out.printf("   %d/%d at %s, %.1fs played, %.0fs%n", best, p.way.size(), where(beam.get(0)), beam.get(0).s.time / 60f, (System.nanoTime() - t0) / 1e9); }
         }
         if (say) for (Ent e : beam.get(0).s.ents()) if (e.type.equals("fizz")) System.out.println("   fizz " + e.x + "," + e.y + " " + ((Foe) e).lit);
+        if (System.getProperty("trace") != null) for (Node n = beam.get(0); n != null; n = n.from) if (n.s.time % 32 == 0) System.out.printf("   %d me %.1f,%.1f %s safe %d boss %d at %.1f,%.1f phase %d wait %d stun %b%n", n.s.time, n.s.players.get(0).x, n.s.players.get(0).y, n.s.players.get(0).mode, n.s.players.get(0).safe, n.s.boss == null ? -1 : n.s.boss.hp, n.s.boss == null ? 0 : n.s.boss.x, n.s.boss == null ? 0 : n.s.boss.y, n.s.boss == null ? 0 : n.s.boss.phase, n.s.boss == null ? 0 : n.s.boss.wait, n.s.boss != null && n.s.boss.stunned);
         if (say) System.out.println("   gave up at " + where(beam.get(0)) + " wanting " + java.util.Arrays.toString(p.way.get(Math.min(p.way.size() - 1, beam.get(0).way))));
         return null;
     }

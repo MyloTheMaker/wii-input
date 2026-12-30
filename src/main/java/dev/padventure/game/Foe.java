@@ -26,10 +26,12 @@ public class Foe extends Ent {
     public int most;
     /** under the ground, or not there at all: can't touch and can't be touched */
     public boolean away;
+    /** a trick that only happens once a fight */
+    boolean did;
     public boolean boss() { return BOSSES.containsKey(type); }
     private boolean soft() { return !type.matches("spiker|eel|peeker|pounder|wheel|saw|nibbler") && !boss(); }
     private boolean fixed() { return type.matches("pounder|wheel|saw|blaster"); }
-    public boolean canHold() { return held == null && dying == 0 && flat == 0 && (ball && Math.abs(vx) < .02f || lit || frozen > 0 && !big); }
+    public boolean canHold() { return !boss() && held == null && dying == 0 && flat == 0 && (ball && Math.abs(vx) < .02f || lit || frozen > 0 && !big); }
     @Override public boolean stand() { return frozen > 0 && held == null || type.equals("pounder"); }
     @Override protected Body carrier() { return held; }
     /** what a mimic gets out of it */

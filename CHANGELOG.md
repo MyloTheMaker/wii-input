@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.0.1]
+Imported Wii levels look the way they should. **Import your mod or game again** to get all of it.
+
+- **See-through things work.** Nearly invisible edges no longer cover up what's behind them, solid things are solid, and light beams and glows shine. Grass and flowers have lost the grey and black boxes around them.
+- **Sizes are right.** Animated models follow the original's rule for stretching, and models that were far too big or small fit what they stand for.
+- **Backgrounds** are found wherever a level writes them down, and parts of them that went missing are back. A room without one gets a sky instead of black.
+- **Many more of the original's own models:** about 80 enemies, items, platforms, doors and bosses were looked for under the wrong file name. Bosses look like the original's too, but still fight like Padventure's.
+- **Blue coins stay hidden** until a P switch is pressed, instead of showing dotted outlines everywhere.
+- The import says which backgrounds it couldn't find.
+
 ## [3.0.0]
 Whole Wii mods, and bosses with a place of their own.
 

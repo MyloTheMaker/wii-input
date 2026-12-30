@@ -87,7 +87,7 @@ public final class Sim implements Serializable {
     private Ent make(Spawn s) {
         Thing t = Thing.of(s.type);
         if (t == null || s.type.equals("start") || t.tab.equals("Scenery")) return null;
-        if (t.tab.equals("Enemies") || s.type.equals("cargo")) { if (s.type.equals("blaster")) set(s.layer, (int) Math.floor(s.x), (int) Math.floor(s.y), Tile.HARD.ordinal()); return new Foe(s.type, s); }
+        if (t.tab.equals("Enemies") || s.type.equals("cargo")) { if (s.type.equals("blaster") && !s.is("ghost") || s.type.equals("lobber") && s.is("block")) set(s.layer, (int) Math.floor(s.x), (int) Math.floor(s.y), Tile.HARD.ordinal()); return new Foe(s.type, s); }
         if (t.tab.equals("Items")) return new Item(s.type, s);
         if (s.type.equals("pipe")) for (int[] c : pipe(s)) set(s.layer, c[0], c[1], Tile.PIPE.ordinal());
         return new Gadget(s);
@@ -223,6 +223,7 @@ public final class Sim implements Serializable {
         for (int k = 0; k < n; k++) { Item i = new Item(what, what.equals("key") || what.equals("seed") ? new Spawn(what, x, y, l) : null); i.at(x + .5f + (k - (n - 1) / 2f) * .4f, down ? y - .8f : y + .1f, l); i.rise = down ? .01f : .9f; i.left = p != null && p.x > x + .5f; add(i); }
     }
     /** everything on the ground nearby jumps when somebody pounds it */
+    void quake(Player none, Foe by) { for (Player p : players) if (p.live() && p.grounded && p.layer == by.layer && Math.abs(p.x - by.x) < 9 && Math.abs(p.y - by.y) < 2) { p.vx = 0; p.vy = .09f; p.grounded = false; p.roll = false; } }
     void quake(Player p) { for (Ent e : ents()) if (e instanceof Foe f && f.layer == p.layer && f.grounded && Math.abs(f.x - p.x) < (p.giant() ? 9 : 2.1f) && Math.abs(f.y - p.y) < 1 && !f.boss() && f.held == null) { if (p.giant()) f.die(this, f.x < p.x ? -1 : 1); else f.vy = .16f; } }
     public void blast(float x, float y, int l, boolean ours) {
         fx("blast", x, y, l); shake = 14;

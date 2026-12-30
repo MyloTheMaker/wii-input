@@ -15,7 +15,7 @@ public class Foe extends Ent {
         hw = t.w / 2 - .06f; h = t.h - .04f;
         wings = f != null && f.is("wings"); big = f != null && f.is("big");
         left = f == null || !f.get("face").equals("right");
-        if (big) { hw *= 2; h *= 2; hp = 3; speed = .02f; }
+        if (big && !type.equals("blaster")) { hw *= 2; h *= 2; hp = 3; speed = .02f; }
         if (boss()) hp = most = BOSSES.get(type);
         if (type.equals("roly")) speed = .032f;
         if (type.equals("fizz")) speed = .024f;
@@ -36,7 +36,7 @@ public class Foe extends Ent {
     void walkOn(Sim s) { walk(s); }
     public boolean boss() { return BOSSES.containsKey(type); }
     private boolean soft() { return !type.matches("spiker|eel|peeker|pounder|wheel|saw|nibbler") && !More.SHARP.contains(type) && !boss(); }
-    boolean fixed() { return type.matches("pounder|wheel|saw|blaster") || More.FIXED.contains(type); }
+    boolean fixed() { return type.matches("pounder|wheel|saw|blaster|lobber") || More.FIXED.contains(type); }
     public boolean canHold() { return !boss() && held == null && dying == 0 && flat == 0 && (type.equals("cargo") && !(kindIs("ice") && hw > .8f) || ball && Math.abs(vx) < .02f || lit || frozen > 0 && !big); }
     @Override public boolean stand() { return (frozen > 0 || type.equals("cargo") && !kindIs("spring")) && held == null || type.equals("pounder"); }
     @Override public boolean full() { return type.equals("cargo") && held == null && !kindIs("spring") && Math.abs(vx) < .05f; }
@@ -98,7 +98,7 @@ public class Foe extends Ent {
         }
         Player p = s.near(this);
         switch (type) {
-            case "stump", "spiker", "roly", "fizz", "windup" -> walk(s);
+            case "stump", "spiker", "roly", "fizz", "windup" -> { if (type.equals("roly") && !ball && from != null && from.p.containsKey("climbs")) { float was = x; Gadget.follow(this, .03f); if (x != was) left = x < was; vx = vy = 0; } else walk(s); }
             case "eel" -> eel(s, p);
             case "peeker" -> {
                 if (p == null) return;
@@ -121,14 +121,16 @@ public class Foe extends Ent {
                 if (p != null) left = p.x < x;
                 vy = Math.max(-.3f, vy - .012f); step(s);
                 if (age % 150 == 90 && grounded) vy = .23f;
-                if (age % 70 == 0 && p != null && Math.abs(p.x - x) < 11) { Shot w = new Shot("wrench", null); w.at(x, y + 1, layer); w.vx = (left ? -1 : 1) * Math.min(.13f, .03f + Math.abs(p.x - x) * .012f); w.vy = .23f; s.add(w); wait = 14; s.fx("throw", x, y + 1, layer); }
+                if (big && grounded && !lit && age > 10) { s.shake = 6; s.quake(null, this); s.fx("slam", x, y, layer); } if (big) lit = grounded;
+                if (age % (kindIs("boomerang") ? 130 : big ? 46 : 70) == 0 && p != null && Math.abs(p.x - x) < 11) { String k = from == null ? "" : from.get("kind"); boolean ball = k.equals("fire") || k.equals("ice"); Shot w = new Shot(k.equals("boomerang") ? "boomer" : k.equals("fire") ? "spark" : k.equals("ice") ? "snow" : "wrench", null); w.at(x, y + h * .7f, layer); w.left = left; w.vx = (left ? -1 : 1) * (w.type.equals("boomer") ? .13f : ball ? .085f : Math.min(.13f, .03f + Math.abs(p.x - x) * .012f)); w.vy = w.type.equals("boomer") ? 0 : ball ? .05f : .23f; s.add(w); wait = 14; s.fx("throw", x, y + 1, layer); }
                 if (wait > 0) wait--;
             }
             case "bat" -> {
                 if (phase == 0) { if (p != null && Math.abs(p.x - x) < 5.5f && p.y < y + 1) { phase = 1; left = p.x < x; vy = -.13f; s.fx("screech", x, y, layer); } }
                 else { vx = left ? -.075f : .075f; if (p != null && y < p.y + .8f || phase == 2) { phase = 2; vy += (.012f - vy) * .08f; } x += vx; y += vy + (float) Math.sin(age * .12f) * .02f; if (y < -3 || x < -3 || x > s.here().w + 3) gone = true; }
             }
-            case "blaster" -> { int e = Math.max(40, from == null ? 150 : from.whole("every")); if (p != null) { if (age % e == 0 && Math.abs(p.x - x) > 2.2f && Math.abs(p.x - x) < 18) { Shot b = new Shot("bolt", null); b.left = left; b.at(x + (left ? -.4f : .4f), y + .12f, layer); b.vx = left ? -.085f : .085f; s.add(b); wait = 12; s.fx("shoot", x + (left ? -.6f : .6f), y + .5f, layer); } } if (wait > 0) wait--; }
+            case "lobber" -> { int e = Math.max(50, from == null ? 170 : from.whole("every")); double q = Math.toRadians(from == null ? 135 : from.num("aim")); left = Math.cos(q) < 0; if (p != null && age % e == 0 && Math.abs(p.x - x) < 17) { float v = from != null && from.num("aim") % 180 == 0 ? .1f : .2f, cx = (float) Math.cos(q), cy = (float) Math.sin(q); if (kindIs("fizz")) { Foe b = new Foe("fizz", null); b.at(x + cx * .9f, y + .3f + cy * .9f, layer); b.left = cx < 0; b.vx = cx * v; b.vy = cy * v; b.grounded = false; s.add(b); } else { Shot b = new Shot("ball", null); if (big) { b.hw = .85f; b.h = 1.7f; } b.at(x + cx * (big ? 1.6f : .9f), y + h / 2 - b.h / 2 + cy * .9f, layer); b.vx = cx * v; b.vy = cy * v; s.add(b); } wait = 12; s.fx("shoot", x + cx, y + .5f + cy, layer); } if (wait > 0) wait--; }
+            case "blaster" -> { int e = Math.max(40, from == null ? 150 : from.whole("every")); if (p != null) { if (age % e == 0 && Math.abs(p.x - x) > 2.2f && Math.abs(p.x - x) < 18) { Shot b = new Shot("bolt", null); if (big) { b.hw = 1.1f; b.h = 1.8f; } b.left = left; b.at(x + (left ? -.4f : .4f), y + .12f, layer); b.vx = left ? -.085f : .085f; s.add(b); wait = 12; s.fx("shoot", x + (left ? -.6f : .6f), y + .5f, layer); } } if (wait > 0) wait--; }
             case "pounder" -> {
                 if (age == 1) homeY = y;
                 if (phase == 0) { awake = p != null && Math.abs(p.x - x) < 4; if (p != null && Math.abs(p.x - x) < 2.1f && p.y < y) { phase = 1; vy = 0; } }
@@ -173,8 +175,10 @@ public class Foe extends Ent {
         if (near && t < 40) { age--; }
         float want = t < 30 ? t / 30f : t < 130 ? 1 : t < 160 ? (160 - t) / 30f : 0;
         turn = want;
-        y = homeY + (down ? 1 : -1) * (1 - turn) * 1.7f;
-        if (p != null) left = p.x < x;
+        String d = from == null ? "up" : from.get("dir"); boolean side = d.equals("left") || d.equals("right"); int k = d.equals("left") ? -1 : 1;
+        if (side) { if (age <= 1) { homeX = x; hw = .8f; h = .8f; } x = homeX + k * (.8f - (1 - turn) * 1.7f); } else y = homeY + (down ? 1 : -1) * (1 - turn) * 1.7f;
+        if (p != null && !side) left = p.x < x; else if (side) left = k < 0;
+        if (kindIs("spits") && p != null && turn >= 1 && t == 80 && Math.abs(p.x - x) < 13) { Shot b = new Shot("flare", null); float ax = x + (side ? k * .8f : 0), ay = side ? y + .2f : y + (down ? 0 : 1.1f), dx = p.x - ax, dy = p.y + p.h / 2 - ay, l = (float) Math.max(.1, Math.hypot(dx, dy)); b.at(ax, ay, layer); b.vx = dx / l * .075f; b.vy = dy / l * .075f; s.add(b); s.fx("throw", ax, ay, layer); }
     }
     public void harm(Sim s, Player p) {
         if (flash > 0 && boss()) return;
@@ -184,7 +188,7 @@ public class Foe extends Ent {
         if (hp <= 0) { dying = 1; vy = .24f; vx = 0; s.fx("bossdown", x, y + h / 2, layer); s.bossDone(this); }
     }
     @Override protected void touch(Sim s, Player p) {
-        if (dying > 0 || flat > 0 || held != null || type.equals("wheel") || type.equals("blaster")) return;
+        if (dying > 0 || flat > 0 || held != null || type.equals("wheel") || type.equals("blaster") || type.equals("lobber")) return;
         if (frozen > 0) { if (p.pound && p.vy < -.2f || p.rolling()) { gone = true; s.score += 200; s.fx("chips", x, y + h / 2, layer); } else if (Math.abs(vx) > .1f && quiet == 0) p.hurt(s); return; }
         if (type.equals("eel") && turn < .1f || away) return;
         if (p.mighty() && !boss() && !type.equals("cargo")) { if (type.matches("saw|peekring|roller|chomp|urchin")) return; s.score += 200; die(s, p.x < x ? 1 : -1); return; }

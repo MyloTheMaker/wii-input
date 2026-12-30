@@ -31,7 +31,10 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.
 tasks.register('padTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.PadTests' }
 tasks.register('levelTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.Make'; args 'solve', 'all', '40' }
 tasks.register('wiiTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.WiiTests' }
-check.dependsOn 'padTests', 'wiiTests'
+// a made-up mod, for the in-game check
+tasks.register('wiiMod', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.WiiTests'; args 'mod', file('run/wii-mod').path }
+tasks.register('toyTests', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'dev.padventure.tools.Toys' }
+check.dependsOn 'padTests', 'wiiTests', 'toyTests'
 test.enabled = false
 
 // the jar people install, in the real game

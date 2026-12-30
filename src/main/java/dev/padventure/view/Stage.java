@@ -173,10 +173,11 @@ public final class Stage {
             int i = y * a.w + x, k = p[i]; float up = 0;
             if (pic == 1) {
                 int was = a.tiles[0][i], is = grid.at(0, x, y); Tile n = Tile.of(is); if (sim != null) { for (Sim.Bump b : sim.bumps) if (b.x == x && b.y == y) up = (float) Math.sin(b.t / 14f * Math.PI) * .42f; Integer l = sim.looks.isEmpty() ? null : sim.looks.get(Sim.key(sim.area, x, y)); if (l != null) { square(l, x, y, z, c); continue; } }
-                if (is != was && n != Tile.PIPE && !(n == Tile.WATER && was == 0)) k = common(n); else if (k == 0 && is != 0) k = common(n);
+                if (k == Area.OURS) { if (is == 0) continue; k = common(n); if (k == 0 || n == Tile.HARD) { m.push().move(x, y + up, z); light = c; draw(0, x, y, is, n); m.pop(); m.tex(0); continue; } }
+                else if (is != was && n != Tile.PIPE && !(n == Tile.WATER && was == 0)) k = common(n); else if (k == 0 && is != 0) k = common(n);
                 if (is != 0 && k == 0 && n != Tile.GROUND && !n.slope && n != Tile.PIPE && n != Tile.WATER && n != Tile.HIDDEN && n != Tile.NET && n != Tile.LAVA) { m.push().move(x, y + up, z); light = c; draw(0, x, y, is, n); m.pop(); continue; }
             }
-            if (k != 0) square(k, x, y + up, z, c);
+            if (k != 0 && k != Area.OURS) square(k, x, y + up, z, c);
         }
     }
     /** water and lava, in front of everything */

@@ -81,8 +81,11 @@ public final class Gadget extends Ent {
         switch (type) {
             case "platform" -> {
                 boolean on = false; for (Player p : s.players) on |= p.ride == this && p.grounded;
+                if (age == 0 && from.whole("late") > 0) age = from.whole("late");
+                if (on && from.is("bouncy")) for (Player p : s.players) if (p.ride == this && p.grounded && p.mode == Player.Mode.PLAY) { p.vy = p.in.has(Ctl.JUMP) ? .46f : .27f; p.y += .05f; p.grounded = false; p.ride = null; p.air = 8; p.coyote = 0; s.fx("spring", x, y, layer); }
                 switch (from.get("move")) {
                     case "fall" -> { if (on && !going) { going = true; wait = 26; s.fx("creak", x, y, layer); } if (going && wait == 0) { vy = Math.max(-.3f, vy - .008f); y += vy; if (y < -4) { going = false; used = true; wait = 120; vy = 0; } } if (used && wait == 0) { used = false; x = px = homeX; y = py = homeY; } }
+                    case "scale" -> { Gadget mate = null; for (Ent e : s.ents()) if (e != this && e instanceof Gadget g && g.type.equals("platform") && g.from.get("move").equals("scale") && g.from.get("mate").equals(from.get("mate"))) mate = g; if (mate == null) return; boolean other = false; for (Player p : s.players) other |= p.ride == mate && p.grounded; float[] q = from.points(); float most = q.length < 4 ? 3 : Math.abs(q[3]); if (on && !other && along < most) { along = Math.min(most, along + .035f); mate.along = -along; } y = homeY - along; }
                     case "circle" -> { age++; float r = Math.max(1, (float) Math.hypot(from.points()[2], from.points()[3])); double a = age * from.num("speed") / r; x = homeX + (float) Math.cos(a) * r; y = homeY + (float) Math.sin(a) * r; }
                     case "ride" -> { if (on) going = true; if (going) { age++; float[] q = from.points(); double all = 0; for (int i = 0; i + 3 < q.length; i += 2) all += Math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]); if (age * from.num("speed") >= all) { age--; if (!on) { if (++wait > 240) { age = 0; going = false; wait = 0; } else wait++; } } follow(this, from.num("speed")); } }
                     default -> { age++; follow(this, from.num("speed")); }

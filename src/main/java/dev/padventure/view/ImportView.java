@@ -18,7 +18,7 @@ public final class ImportView extends View {
     private Path remembered() { return app.host.dir().resolve("wii-game.txt"); }
     private Path game() { try { Path p = Files.exists(remembered()) ? Path.of(Files.readString(remembered()).trim()) : null; return p != null && Files.isDirectory(p.resolve("Object")) ? p : null; } catch (IOException | InvalidPathException e) { return null; } }
     private Path folder() { return app.host.dir().resolve("import"); }
-    void read(List<Path> l) {
+    public void read(List<Path> l) {
         if (doing != null || l.isEmpty()) return; doing = "Looking..."; wrong = null; shown = null;
         Thread t = new Thread(() -> { try { List<Path> from = new ArrayList<>(l); Path game = game(); if (game != null) from.add(game); Wii.Pile p = Wii.pile(from, s -> doing = s, l); if (p.game != null && !p.game.equals(game)) Files.writeString(remembered(), p.game.toString()); p.adventure.id = app.fresh(p.adventure.name); doing = "Keeping its pictures and music..."; if (!app.store(p.adventure, p.pack)) throw new IOException("It couldn't be saved. Is there enough room on the disk?"); p.pack = null; done = p; } catch (IOException e) { wrong = e.getMessage(); } catch (RuntimeException | OutOfMemoryError e) { app.host.log("Import: " + e); wrong = "Something in there can't be read"; } }, "Padventure import"); t.setDaemon(true); t.start();
     }

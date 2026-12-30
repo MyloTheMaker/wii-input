@@ -88,5 +88,7 @@ public final class Art {
     public Maps map(String n) { return get("w:" + n, () -> new Maps(pack.get(Find.Kind.MAP, n), t -> { String k = t.toLowerCase().replaceAll("^/?maps/", ""); byte[] b = pack.get(Find.Kind.MAP, k + ".lh"); return b != null ? b : pack.get(Find.Kind.MAP, k); })); }
     /** a piece of music by the name it has in the pack */
     public Brstm song(String n) { byte[] b = pack.get(Find.Kind.MUSIC, n); return b == null ? null : new Brstm(b); }
+    /** the faster one, when there is one */
+    public String quick(String n) { for (String s : Cast.fast(n)) if (!s.equals(n) && sings(s)) return s; return n; }
     public boolean sings(String n) { return !n.isEmpty() && pack.has(Find.Kind.MUSIC, n); }
 }

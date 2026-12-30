@@ -4,6 +4,7 @@ import dev.padventure.Padventure;
 import dev.padventure.game.Save;
 import dev.padventure.game.Sim;
 import dev.padventure.view.EditView;
+import dev.padventure.view.ImportView;
 import dev.padventure.view.MapView;
 import dev.padventure.view.PadsView;
 import dev.padventure.view.PlayView;
@@ -43,8 +44,21 @@ final class Check {
             case 17 -> { if (mc.level != null && mc.screen != null && ++tries < 170) { Padventure.LOG.info("CHECK closing {}", mc.screen.getClass().getSimpleName()); mc.screen.onClose(); step = 17; wait = 80; return; } shot(mc, "17-encore-again"); must(mc, "EncoreTitle"); press(mc, "Padventure"); wait = 60; }
             case 18 -> { must(mc, "GameScreen"); shot(mc, "18-back"); Shell.encore = false; mc.createWorldOpenFlows().openWorld("encore_stage", () -> { }); tries = 0; wait = 300; }
             case 19 -> { if (Shell.hasEncore()) { if (mc.level != null || !(mc.screen instanceof GameScreen)) { step = 19; wait = 20; if (++tries > 60) throw new IllegalStateException("A world stayed open: " + mc.screen); return; } Padventure.LOG.info("CHECK other worlds close by themselves"); } wait = 10; }
-            case 20 -> { Padventure.LOG.info("CHECK finished"); mc.stop(); }
+            case 20 -> { var v = new ImportView(); g.app.open(v); v.read(java.util.List.of(mc.gameDirectory.toPath().resolve("wii-mod"))); tries = 0; wait = 20; }
+            case 21 -> { if (!((ImportView) g.app.top()).finished()) { step = 21; wait = 20; if (++tries > 60) throw new IllegalStateException("The import never ended"); return; } shot(mc, "21-import"); wait = 10; }
+            case 22 -> { g.app.pop(); String id = g.app.mine().stream().filter(q -> java.nio.file.Files.exists(g.app.pack(q))).findFirst().orElseThrow(() -> new IllegalStateException("No pictures were kept")); var v = g.app.load(id); Session s = Session.own(g.app, v); g.app.open(new PlayView(v.levels.values().iterator().next(), "1-1", s, 0, null, (x, y) -> { })); wait = 150; }
+            case 23 -> { shot(mc, "23-imported"); g.app.pop(); g.app.open(new Stills()); wait = 20; }
+            case 24 -> { shot(mc, "24-models"); g.app.pop(); g.app.art(g.app.demo()); wait = 20; }
+            case 25 -> { shot(mc, "25-end"); Padventure.LOG.info("CHECK finished"); mc.stop(); }
             default -> wait = 1000;
+        }
+    }
+    /** something far away that doesn't change, with a picture of its own, the way imported backgrounds are drawn */
+    private static final class Stills extends dev.padventure.view.View {
+        private dev.padventure.view.Gfx.Still still;
+        @Override public void draw(dev.padventure.view.Gfx g, float a) {
+            g.fill(0, 0, g.w(), g.h(), 0xFF6890D8); if (still == null) { var p = new dev.padventure.wii.Pic(16, 16); for (int i = 0; i < 256; i++) p.px[i] = (i / 16 / 4 + i % 16 / 4) % 2 == 0 ? 0xFFE84848 : 0xFFF8F0D8; var q = new dev.padventure.wii.Pic(16, 16); for (int i = 0; i < 256; i++) q.px[i] = 0x8050E070; var m = new dev.padventure.view.Mesh(); m.tex(dev.padventure.view.Art.id(p)).quad(-8, -5, 0, 2, -5, 0, 2, 5, 0, -8, 5, 0, 0, 0, 3, 3, -1); m.stage(1).tex(dev.padventure.view.Art.id(q)).quad(-3, -3, 2, 8, -3, 2, 8, 3, 2, -3, 3, 2, 0, 0, 1, 1, 0xF0FFFFFF); still = new dev.padventure.view.Gfx.Still(m); }
+            var c = new dev.padventure.view.Cam(); c.wide = g.w() / (float) g.h(); c.flat = 7; c.deep = 1100; g.still(still, c.matrix(), -1); c.x = 9; g.still(still, c.matrix(), 0xFF808080);
         }
     }
     private static int tries;

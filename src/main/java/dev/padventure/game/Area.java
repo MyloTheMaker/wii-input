@@ -19,6 +19,8 @@ public final class Area implements Serializable {
     /** pic: which square of which set shows where, in front, in the middle and behind; slot * 256 + square, 0 for nothing */
     public static final class Skin implements Serializable { public String[] sets = {"", "", "", ""}, back = {"", ""}; public int[][] pic; public float[][] roll = {{.25f, .25f, 0, 0, 1}, {.125f, .125f, 0, 0, 1}}; public String song = ""; public Skin(int n) { pic = new int[3][n]; } }
     public int w, h, layers;
+    /** in place of a mod's picture: a block of ours */
+    public static final int OURS = 0xFFFF;
     public int[][] tiles;
     /** squares with water around whatever is in them */
     public boolean[][] wet;
@@ -34,7 +36,7 @@ public final class Area implements Serializable {
     /** Builds something there and leaves the water alone. Taking it away again leaves just the water; taking that away leaves nothing. */
     public void put(int l, int x, int y, int t) {
         if (!in(l, x, y)) return;
-        if (skin != null && l == 0) skin.pic[1][y * w + x] = 0;
+        if (skin != null && l == 0) skin.pic[1][y * w + x] = t == 0 ? 0 : OURS;
         int i = y * w + x, was = tiles[l][i], water = Tile.WATER.ordinal(); boolean in = wet(l, x, y); Tile k = Tile.of(was), n = Tile.of(t);
         if (t == water) { if (was == 0 || was == water || k.solid || k == Tile.LAVA || k == Tile.SAND) { set(l, x, y, water); wet[l][i] = false; } else wet[l][i] = true; return; }
         if (t == 0) { set(l, x, y, was != water && in ? water : 0); wet[l][i] = false; return; }

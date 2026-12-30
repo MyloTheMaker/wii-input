@@ -27,6 +27,7 @@ public final class EditView extends View {
     private final ArrayDeque<Level> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private int[] from, hover; private int holding; private float grabX, grabY; private boolean pal, stick; private int stickT; private String find = ""; private List<String> found = List.of(); private String foundFor = null;
 
+    @Override public void shown() { super.shown(); app.art(adv); }
     public EditView(Adventure a, Level l) { adv = a; level = l; Spawn s = l.find("start"); if (s != null) { cx = s.x + 8; cy = s.y + 4; for (int i = 0; i < l.areas.size(); i++) if (l.areas.get(i).things.contains(s)) area = i; layer = s.layer; } }
     private Area area() { area = Math.max(0, Math.min(level.areas.size() - 1, area)); Area a = level.areas.get(area); layer = Math.max(0, Math.min(a.layers - 1, layer)); return a; }
     @Override protected String music() { return "edit"; }
@@ -194,7 +195,8 @@ public final class EditView extends View {
         for (int l = ar.layers - 1; l >= 0; l--) {
             float alpha = l == layer ? 1 : l < layer ? .16f : turn > .5f ? 1 : .42f; m.see = alpha < 1; m.tint = Mesh.fade(l == layer ? -1 : 0xFFC8D0F0, alpha);
             for (Spawn s : ar.things) if (s.layer == l && s.type.equals("hill")) { Gadget h = new Gadget(s); h.at(s.x, s.y, l); st.hill(h, x0, x1 + 1, -1); }
-            st.layer(l, x0, x1, y0, y1, -1);
+            if (l == 0 && turn <= 0 && Stage.skinned(ar)) { float z = Stage.z(0); st.squares(2, x0, x1, y0, y1, z - .8f, 0xFFB8BCD0); st.squares(1, x0, x1, y0, y1, z, -1); st.squares(0, x0, x1, y0, y1, z + .7f, 0xC8FFFFFF); m.tex(0); for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) { Tile k = Tile.of(ar.get(0, x, y)); int p = ar.skin.pic[1][y * ar.w + x]; if (p == 0 && (k.solid || k.slope) || k == Tile.HIDDEN || ar.wet(0, x, y)) m.flat("white", x + .5f, y, z + .72f, 1, 1, ar.wet(0, x, y) ? 0x483C8CE8 : 0x50FFFFFF); } }
+            else st.layer(l, x0, x1, y0, y1, -1);
             for (Spawn s : ar.things) if (s.layer == l && !s.type.equals("hill") && s.x > x0 - 8 && s.x < x1 + 8) { if (s.type.equals("zone")) zone(m, s, l); else Models.spawn(m, s, Stage.z(l) + (s.type.equals("eel") ? -.05f : 0), t, -1); }
             m.see = false; m.tint = -1;
         }

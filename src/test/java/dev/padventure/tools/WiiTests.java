@@ -27,10 +27,23 @@ public final class WiiTests {
         o = new ByteArrayOutputStream(); w32(o, 0, 0); w16(o, 0, 300); w32(o, 0); o.write(start); o.write(0); o.write(0); o.write(0); k[1] = o.toByteArray();
         o = new ByteArrayOutputStream(); for (int[] q : ways) { w16(o, q[0], q[1]); w32(o, 0); o.write(q[2]); o.write(q[3]); o.write(q[4]); o.write(q[5]); w32(o, 0); w16(o, q[6]); w16(o, 0); } k[6] = o.toByteArray();
         o = new ByteArrayOutputStream(); for (int[] q : sprites) { w16(o, q[0], q[1], q[2]); for (int i = 0; i < 4; i++) w16(o, i + 3 < q.length ? q[i + 3] : 0); w16(o, 0); } w32(o, -1); k[7] = o.toByteArray();
-        o = new ByteArrayOutputStream(); for (int[] q : zones) { w16(o, q); w32(o, 0, 0, 0, 0); } k[9] = o.toByteArray();
+        o = new ByteArrayOutputStream(); for (int[] q : zones) { w16(o, q); w32(o, 0, 0, 0, 1 << 8); } k[9] = o.toByteArray();
         o = new ByteArrayOutputStream(); int at = 112; for (byte[] q : k) { w32(o, at, q.length); at += q.length; } for (byte[] q : k) o.writeBytes(q); return o.toByteArray();
     }
     static byte[] layer(int[]... obj) { ByteArrayOutputStream o = new ByteArrayOutputStream(); for (int[] q : obj) w16(o, q[0] << 12 | q[1], q[2], q[3], q[4], q[5]); w16(o, 0xFFFF); return o.toByteArray(); }
+    /** a tone that goes up and down: every sample is written as it is */
+    static byte[] song(int blocks) {
+        int per = 1400, size = per / 14 * 8, total = per * blocks; ByteArrayOutputStream o = new ByteArrayOutputStream(), h = new ByteArrayOutputStream();
+        w32(h, 0x01000000, 24, 0x01000000, 0, 0x01000000, 76); /* 24: about it */ h.write(2); h.write(1); h.write(1); h.write(0); w16(h, 22050, 0); w32(h, per, total, 0x200, blocks, size, per, size, per, size, 0, 0); /* 76: channels */ w32(h, 0x01000000, 0x01000000, 88); w32(h, 0x01000000, 96); for (int i = 0; i < 24; i++) w16(h, 0);
+        while (h.size() < 0x1C0) h.write(0); w32(o, 0x5253544D, 0xFEFF0100, 0, 0x00400002, 0x40, 0x1C8, 0, 0); while (o.size() < 0x40) o.write(0); w32(o, 0x48454144, 0x1C8); o.writeBytes(h.toByteArray()); while (o.size() < 0x200) o.write(0); byte[] head = o.toByteArray(); o = new ByteArrayOutputStream(); o.write(head, 0, 0x200);
+        for (int f = 0; f < total / 14; f++) { o.write(10); int hz = f / 40 % 2; for (int i = 0; i < 14; i += 2) { int s = (f * 14 + i) / (hz == 0 ? 25 : 18) % 2 == 0 ? 4 : 12; o.write(s << 4 | s); } } return o.toByteArray();
+    }
+    /** a whole made-up mod in a folder: levels with a tileset that has pictures, music, and names */
+    static void mod(Path f, byte[] arc, Map<String, byte[]> t) throws Exception {
+        byte[] pic = new byte[1024 * 256 * 2]; for (int y = 0, at = 0; y < 256; y += 4) for (int x = 0; x < 1024; x += 4) for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++, at += 2) { int n = y / 32 * 32 + x / 32, px = (x + i) % 32, py = (y + j) % 32, k = (px / 6 + py / 6) % 2; int[] c = n == 1 ? new int[]{6, 24 + k * 6, 10} : n == 2 ? new int[]{20 + k * 4, 12, 5} : n == 3 ? new int[]{28, 20 + k * 6, 6} : new int[]{(n * 7) % 32, (n * 13) % 32, 16 + k * 8}; int v = n == 0 ? 0 : 0x8000 | c[0] << 10 | c[1] << 5 | c[2]; pic[at] = (byte) (v >> 8); pic[at + 1] = (byte) v; }
+        Map<String, byte[]> q = new LinkedHashMap<>(t); q.put("BG_tex/Pa1_test_tex.bin.LZ", packed(pic)); Files.createDirectories(f.resolve("Stage/Texture")); Files.createDirectories(f.resolve("Sound/stream")); byte[] ts = archive(q);
+        Files.write(f.resolve("Stage/01-01.arc"), arc); Files.write(f.resolve("Stage/01-02.arc"), arc); Files.write(f.resolve("Stage/Texture/Pa1_test.arc"), ts); for (String s : new String[]{"AIRSHIP", "AIRSHIP_F", "MAIN", "BGM_CHIJOU", "STRM_BGM_CHIJOU"}) Files.write(f.resolve("Sound/stream/" + s + ".brstm"), song(60));
+    }
     private static int bad;
     private static void check(String what, Object is, Object want) { boolean ok = is == null ? want == null : is.equals(want); if (!ok) bad++; System.out.println((ok ? "  ok  " : "  NO  ") + what + (ok ? "" : ": " + is + " instead of " + want)); }
 
@@ -54,6 +67,11 @@ public final class WiiTests {
         Pen p = new Pen("wii", "Test", 300); p.level.areas.addAll(l.areas); p.enter(0, 41, 6).to(1, 0, 30.5, 5); check("the level can be finished", Solve.run(p, 40, 900, false) > 0, true);
         Path f = Files.createTempDirectory("wii"); Files.createDirectories(f.resolve("Stage/Texture")); Files.write(f.resolve("Stage/01-01.arc"), arc); Files.write(f.resolve("Stage/01-22.arc"), arc); Files.write(f.resolve("Stage/02-01.arc"), new byte[]{1, 2, 3}); Files.write(f.resolve("Stage/Texture/Pa1_test.arc"), ts); Files.write(f.resolve("Stage/03-01.arc"), arc); Files.write(f.resolve("Stage/03-02.arc.LZ"), packed(arc));
         Wii.Pile q = Wii.pile(List.of(f), n -> {}); check("a folder", q.good + " levels, " + q.adventure.worlds.size() + " worlds", "4 levels, 2 worlds"); check("it can be saved", Adventure.read("x", q.adventure.write()).levels.size(), 4); System.out.println("   " + q.notes); check("one level out of it", Wii.pile(List.of(f.resolve("Stage/01-01.arc")), n -> {}).notes.stream().noneMatch(n -> n.contains("guess")), true);
+        if (a.length > 1 && a[0].equals("mod")) { mod(Path.of(a[1]), arc, t); System.exit(bad > 0 ? 1 : 0); }
+        // a whole mod: its pictures and its music come along, and can be had back out of the pack
+        dev.padventure.wii.Brstm so = new dev.padventure.wii.Brstm(song(5)); check("music", so.rate + " Hz, " + so.pcm.length + " from " + so.loop + ", " + so.pcm[0] + " " + so.pcm[30], "22050 Hz, 7000 from 1400, 4096 -4096");
+        Path mf = Files.createTempDirectory("mod"); mod(mf, arc, t); Wii.Pile mp = Wii.pile(List.of(mf), n -> {}); check("a mod's levels", mp.good, 2); Area.Skin sk = mp.adventure.levels.values().iterator().next().areas.get(0).skin; check("pictures for its squares", sk != null && java.util.Arrays.asList(sk.sets).contains("Pa1_test"), true); System.out.println("   song " + (sk == null ? null : sk.song));
+        Path pk = mf.resolve("x.pack"); mp.pack.write(pk); dev.padventure.view.Art.use(pk); dev.padventure.view.Art.now.wait = true; dev.padventure.wii.Tiles tl = dev.padventure.view.Art.now.tiles("Pa1_test"); check("the picture", tl == null ? null : tl.pic.w + "x" + tl.pic.h + " " + Integer.toHexString(tl.pic.px[36]), "1024x256 ff31c652"); if (sk != null) check("its music", dev.padventure.view.Art.now.sings(sk.song) && dev.padventure.view.Art.now.song(sk.song).rate == 22050, true); dev.padventure.view.Art.use(null);
         // damaged files must say so, not fall over
         java.util.Random z = new java.util.Random(1); int thrown = 0; for (int i = 0; i < 400; i++) { byte[] b = arc.clone(); for (int k = 0; k < 6; k++) b[z.nextInt(b.length)] = (byte) z.nextInt(256); if (i % 3 == 0) b = java.util.Arrays.copyOf(b, z.nextInt(b.length)); try { Wii.level(b, "x", "x", n -> ts); } catch (java.io.IOException w) { thrown++; } catch (RuntimeException w) { thrown++; if (i < 0) throw w; } } check("damaged files", thrown > 0, true);
         if (bad > 0) System.exit(1);

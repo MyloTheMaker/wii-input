@@ -34,7 +34,7 @@ public class PlayView extends View {
         coins = sim.coins; score = sim.score;
     }
     @Override protected boolean menus() { return paused || sim != null && sim.done != null && sim.doneT > 150; }
-    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return sim.boss.type; if (Stage.skinned(sim.here()) && Art.now.sings(sim.here().skin.song)) { String n = sim.here().skin.song; return "own:" + Art.round + ":" + (level.time > 0 && sim.clock < 100 && Art.now.sings(n + "_F") ? n + "_F" : n); } String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
+    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return sim.boss.type; if (Stage.skinned(sim.here()) && Art.now.sings(sim.here().skin.song)) { String n = sim.here().skin.song; return "own:" + Art.round + ":" + (level.time > 0 && sim.clock < 100 ? Art.now.quick(n) : n); } String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
     @Override public void back() { if (sim.done != null) return; if (paused) { paused = false; app.sound("back"); } else pause(); }
     protected void pause() { if (sim.done == null && !sim.lost) { paused = true; app.ui.focus = "go"; app.sound("pause"); } }
     @Override public boolean key(int k, int mods) { if (k == -1) return !paused; if (k == 256) { back(); return true; } return paused; }

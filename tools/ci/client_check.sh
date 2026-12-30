@@ -11,6 +11,7 @@ J=$(curl -fsSL https://api.github.com/repos/MyloTheMaker/Rhythm-Mod/releases/lat
 printf 'version:3955\nonboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\ntutorialStep:none\nskipMultiplayerWarning:true\nguiScale:2\nsoundCategory_master:0.5\nmaxFps:60\n' > run/options.txt
 sudo modprobe uinput 2>/dev/null || { sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null 2>&1; sudo modprobe uinput; }
 sudo python3 tools/ci/pad.py "$PWD/run" > pad.log 2>&1 &
+./gradlew -q wiiMod --no-daemon
 timeout 780 ./gradlew packedClient -Pdemo --no-daemon > client.log 2>&1
 cp run/screenshots/*.png shots/; (cd shots && mogrify -format jpg -quality 84 *.png && rm *.png)
 cat pad.log; grep -E "CHECK|Padventure|padventure|Exception" client.log | cut -c1-400 | tail -60

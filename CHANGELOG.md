@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.3.0]
+- **Separate switches for Mario's looks:** *Mario levels* and *Mario players* for the story, and *Mario players* for imported levels. Who the first player is gets picked on its own.
+- **The story's enemies, items and pipes join in** with *Mario levels*: goombas, koopas, spinies, bob-ombs, boos, cheep cheeps, hammer bros, thwomps, piranha plants, mushrooms, flowers, star coins and more, as far as your import has them. Import again to get all of them. Bosses stay Padventure's own.
+- Somebody floating back in a bubble looks like who's being played.
+- Hammers and boomerangs that are thrown in imported levels look like themselves.
+
 ## [3.2.0]
 - **Every path on the map can be taken.** Where two paths started out in the same direction, one of them couldn't be used. Now each has a direction of its own, and small arrows show which. Mods' maps say themselves which path goes where; import a mod again to use exactly that.
 - **The story in Mario's looks:** *Options > Mario's looks* plays Padventure's own story with Mario's blocks, as Mario, Luigi or a Toad, or both. It needs something imported, because it all comes from your own files. Import again to get Luigi and the Toads.

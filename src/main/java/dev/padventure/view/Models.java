@@ -58,7 +58,7 @@ public final class Models {
         if (hat > 0) { m.push().move(0, 7.4f, 0).scale(16); hat(m, hat, time, c); m.pop(); }
         m.pop();
         if (power == Power.WING) { m.tex(0); for (int k = -1; k <= 1; k += 2) { m.push().move(k * 2.5f, 8.5f, -2.6f).ry(k * (-.5f + Math.sin(time * .3f) * .35f)).rz(k * .25f); m.box(k < 0 ? -11 : 0, -4, -1, k < 0 ? 0 : 11, 3.5f, 0, "wing_a", c); m.box(k < 0 ? -8 : 0, -6, -1, k < 0 ? 0 : 8, -4, 0, "wing_a", Mesh.shade(c, .9f)); m.pop(); } }
-        m.pop();
+        m.pop(); m.tex(0);
     }
     /** what each trail is made of */
     static final String[][] TRAIL = {{}, {"spark_y"}, {"bubble"}, {"love"}, {"tune"}, {"pixel_a", "pixel_b", "pixel_c"}, {"pixel_w"}};

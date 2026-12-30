@@ -24,7 +24,7 @@ public final class Make {
         }
         boolean bad = false;
         if (a[0].equals("medals")) {
-            for (Pen p : Demo.LEVELS) if (a.length < 2 || a[1].equals("all") || p.level.id.equals(a[1])) for (int k = 0; k < p.level.areas.size(); k++) for (var s : p.level.areas.get(k).things) {
+            for (Pen p : Demo.LEVELS) if (a.length > 2 ? Demo.LEVELS.indexOf(p) % Integer.parseInt(a[2]) == Integer.parseInt(a[1]) : a.length < 2 || a[1].equals("all") || p.level.id.equals(a[1])) for (int k = 0; k < p.level.areas.size(); k++) for (var s : p.level.areas.get(k).things) {
                 if (s.type.equals("medal")) bad |= !Solve.extra(p, k, s.layer, s.x, s.y, s.whole("n"), 30);
                 if (s.type.equals("goal") && s.get("exit").equals("secret")) bad |= !Solve.extra(p, k, s.layer, s.x, s.y, 0, 30);
             }

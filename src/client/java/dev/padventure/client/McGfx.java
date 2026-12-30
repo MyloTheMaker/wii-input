@@ -35,15 +35,15 @@ final class McGfx implements Gfx {
     private static final ResourceLocation[] TEX = {SHEET_AT, null, Padventure.id("textures/pip.png"), Padventure.id("textures/moss.png"), Padventure.id("textures/cinder.png"), Padventure.id("textures/juno.png"), Padventure.id("textures/gizmo.png"), Padventure.id("textures/volta.png"), TextureAtlas.LOCATION_BLOCKS};
     private final Minecraft mc = Minecraft.getInstance(); private final Font font = mc.font;
     private final Map<String, float[]> blocks = new HashMap<>();
-    GuiGraphics g; private int s = 1; private PlayerSkin skin; private boolean clipped;
+    GuiGraphics g; private float s = 1; private PlayerSkin skin; private boolean clipped;
 
-    /** screen pixels for each of the game's points: always a whole number, so nothing gets smeared */
-    static int scale(Window w) { return Math.max(1, Math.min(Math.round(w.getHeight() / 270f), Math.max(1, w.getWidth() / 400))); }
+    /** screen pixels for each of the game's points: a whole number on big windows, so nothing gets smeared, and halves on small ones, so everything fits */
+    static float scale(Window w) { float k = Math.min(w.getHeight() / 270f, w.getWidth() / 480f); return k >= 3 ? (float) Math.floor(k) : Math.max(.5f, (float) Math.floor(k * 2) / 2); }
     void begin(GuiGraphics g) { this.g = g; Window w = mc.getWindow(); s = scale(w); skin = mc.player != null ? mc.player.getSkin() : mc.getSkinManager().getInsecureSkin(mc.getGameProfile()); float k = (float) (s / w.getGuiScale()); g.pose().pushPose(); g.pose().scale(k, k, 1); }
     void end() { unclip(); g.flush(); g.pose().popPose(); }
     void forget() { blocks.clear(); }
-    @Override public int w() { return mc.getWindow().getWidth() / s; }
-    @Override public int h() { return mc.getWindow().getHeight() / s; }
+    @Override public int w() { return (int) Math.ceil(mc.getWindow().getWidth() / s); }
+    @Override public int h() { return (int) Math.ceil(mc.getWindow().getHeight() / s); }
     @Override public boolean slim() { return skin.model() == PlayerSkin.Model.SLIM; }
     private ResourceLocation tex(int t) { return t == YOU ? skin.texture() : TEX[t]; }
 

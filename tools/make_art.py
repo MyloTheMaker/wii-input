@@ -91,7 +91,7 @@ for f in range(4):
 for f in range(4):
     l = new()
     for y in range(16):
-        for x in range(16): v = math.sin((x + f * 4) * math.pi / 8 + math.sin(y * math.pi / 8) * 2); l.putpixel((x, y), rgb(0x9CDCFF if v > .93 else 0x3F9FF0, 120 if v > .93 else 92))
+        for x in range(16): v = math.sin((x + f * 4) * math.pi / 8 + math.sin(y * math.pi / 8) * 2); l.putpixel((x, y), rgb(0x62B6F6 if v > .97 else 0x3F9FF0, 98 if v > .97 else 86))
     put('water%d' % f, l)
 put('sand', noise(rgb(0xE8C06A), 18, .1))
 v = new(); d = ImageDraw.Draw(v); d.line((7, 0, 7, 15), fill=rgb(0x2E8B3D), width=2)

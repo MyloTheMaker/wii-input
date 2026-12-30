@@ -80,7 +80,7 @@ public final class Ui {
         g.fill(x, y + d, w, h - 3, hot ? color : on ? 0xFF2B3668 : 0xFF222A4C);
         g.fill(x, y + d, w, 1, hot ? Mesh.shade(color, 1.35f) : 0xFF40508F);
         if (!hot) g.fill(x, y + d, 2, h - 3, on ? color : 0xFF3A4470);
-        label = fit(label, w - 8);
+        label = fit(label, w - 4);
         g.mid(label, x + w / 2 + (hot ? 0 : 1), y + d + (h - 3) / 2 - 4, !on ? 0xFF6673A6 : hot ? dark(color) ? 0xFFFFFFFF : INK : CREAM, 1, !hot || dark(color));
         if (hot) tip(tip);
         if (s == 2) { app.sound("ok"); return true; }

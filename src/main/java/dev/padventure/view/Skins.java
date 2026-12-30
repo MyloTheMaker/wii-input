@@ -22,6 +22,7 @@ final class Skins {
     /** true when it has been drawn, or shouldn't be */
     static boolean ent(Mesh m, Ent e, float a, float z, float t, int c, Stage st) {
         Art art = Art.now; Spawn f = e.from; int wii = f == null ? 0 : f.whole("wii"); String type = e.type; float x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
+        if (f != null && f.p.containsKey("around")) z = -1;
         if (type.equals("chunk")) { chunk(m, (Gadget) e, x, y, z, t, c, st); return true; }
         if (f != null && f.is("bare")) return true;
         if (type.equals("spincoin") || e instanceof Item i && i.hidden) return true;

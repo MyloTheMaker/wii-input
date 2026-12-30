@@ -207,7 +207,7 @@ public final class Wii {
     }
     static Spawn pipe(Area a, String dir, int x, int top, int w, int h, String col) { Spawn s = switch (dir) { case "up" -> new Spawn("pipe", x + 1, top, 0).with("len", h); case "down" -> new Spawn("pipe", x + 1, top - h, 0).with("len", h); case "left" -> new Spawn("pipe", x, top - 2, 0).with("len", w); default -> new Spawn("pipe", x + w, top - 2, 0).with("len", w); }; s.with("dir", dir).with("color", col).with("id", ""); a.things.add(s); return s; }
     /** Nothing lies loose inside the ground. */
-    private void solid(Area a) { a.things.removeIf(s -> s.x < -2 || s.y < -4 || s.x > a.w + 2 || s.y > a.h + 4); }
+    private void solid(Area a) { a.things.removeIf(s -> !s.type.matches("hill|hub") && !s.p.containsKey("around") && (s.x < -2 || s.y < -4 || s.x > a.w + 2 || s.y > a.h + 4)); }
 
     static float down(Area a, float x, float y) { int c = (int) Math.floor(x), r = (int) Math.floor(y); while (r < a.h && Tile.of(a.get(0, c, r)).solid) r++; int s = r; while (r > 0) { Tile t = Tile.of(a.get(0, c, r - 1)); if (t.solid || t.oneway || t.slope) return r; r--; } return s; }
 

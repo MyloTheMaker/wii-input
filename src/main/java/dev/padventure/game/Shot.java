@@ -4,7 +4,7 @@ package dev.padventure.game;
 public final class Shot extends Ent {
     public final int owner;
     public Shot(String type, Player by) { super(type, null); owner = by == null ? -1 : by.slot; hw = .2f; h = .4f; if (type.equals("bolt")) { hw = .45f; h = .7f; } if (type.equals("blast")) { hw = 1.7f; h = 3.4f; } if (type.equals("wave")) { hw = .4f; h = .8f; } }
-    private static boolean bad(String t) { return t.equals("bolt") || t.equals("wrench") || t.equals("wave") || t.equals("zap") || t.equals("blast"); }
+    private static boolean bad(String t) { return t.equals("bolt") || t.equals("wrench") || t.equals("wave") || t.equals("zap") || t.equals("icicle") || t.equals("blast"); }
     @Override protected void tick(Sim s) {
         age++;
         switch (type) {
@@ -23,6 +23,7 @@ public final class Shot extends Ent {
             case "bolt" -> { x += vx; if (s.solid(layer, (int) Math.floor(x + Math.signum(vx) * hw), (int) Math.floor(y + .4f)) && age > 20) { gone = true; s.fx("puffsmoke", x, y + .3f, layer); } if (age > 400) gone = true; }
             case "wrench" -> { vy -= .012f; x += vx; y += vy; if (y < -3) gone = true; }
             case "wave" -> { vy = -.1f; step(s); if (wall != 0 || age > 140 || !grounded && age > 10) gone = true; }
+            case "icicle" -> { if (age > 24) { vy = Math.max(-.34f, vy - .013f); step(s); if (grounded || y < -3) { gone = true; s.fx("chips", x, y + .2f, layer); } } }
             case "zap" -> { x += vx; y += vy; if (age > 240) gone = true; }
             default -> { }
         }

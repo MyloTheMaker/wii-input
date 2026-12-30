@@ -25,7 +25,7 @@ public final class Stage {
 
     // ---------------------------------------------------------------- far away
     /** sky top, sky bottom, far hills, near hills */
-    public static int[] sky(String theme) { return switch (theme) { case "cave" -> new int[]{0xFF10131F, 0xFF27304A, 0xFF1E2538, 0xFF2B344E}; case "desert" -> new int[]{0xFF4FB4F0, 0xFFFFE9B8, 0xFFEBB878, 0xFFD99A58}; case "snow" -> new int[]{0xFF7FB8F0, 0xFFEFF8FF, 0xFFBFD8F2, 0xFF9FC0E4}; case "sky" -> new int[]{0xFF3F8FF0, 0xFFBFE8FF, 0xFFE4F4FF, 0xFFFFFFFF}; case "castle" -> new int[]{0xFF1C0F24, 0xFF5A2340, 0xFF2E1830, 0xFF3E2038}; case "night" -> new int[]{0xFF0B0E2E, 0xFF3A3478, 0xFF1C1E4E, 0xFF272A62}; case "deep" -> new int[]{0xFF0F5FA8, 0xFF1FA0C8, 0xFF1A6FA0, 0xFF17587F}; default -> new int[]{0xFF4FA8F8, 0xFFCFF0FF, 0xFF8FD0A8, 0xFF62B878}; }; }
+    public static int[] sky(String theme) { return switch (theme) { case "cave" -> new int[]{0xFF10131F, 0xFF27304A, 0xFF1E2538, 0xFF2B344E}; case "desert" -> new int[]{0xFF4FB4F0, 0xFFFFE9B8, 0xFFEBB878, 0xFFD99A58}; case "snow" -> new int[]{0xFF7FB8F0, 0xFFEFF8FF, 0xFFBFD8F2, 0xFF9FC0E4}; case "sky" -> new int[]{0xFF3F8FF0, 0xFFBFE8FF, 0xFFE4F4FF, 0xFFFFFFFF}; case "castle" -> new int[]{0xFF1C0F24, 0xFF5A2340, 0xFF2E1830, 0xFF3E2038}; case "night" -> new int[]{0xFF0B0E2E, 0xFF3A3478, 0xFF1C1E4E, 0xFF272A62}; case "deep" -> new int[]{0xFF0F5FA8, 0xFF1FA0C8, 0xFF1A6FA0, 0xFF17587F}; case "volcano" -> new int[]{0xFF2A0F16, 0xFFD8502A, 0xFF5A1F22, 0xFF3A141A}; case "neon" -> new int[]{0xFF070B24, 0xFF1B2F6E, 0xFF123A5C, 0xFF0E2348}; default -> new int[]{0xFF4FA8F8, 0xFFCFF0FF, 0xFF8FD0A8, 0xFF62B878}; }; }
     public static void backdrop(Mesh m, Gfx g, String theme, float cx, float cy, float t, float odd) {
         int[] c = sky(theme).clone();
         if (odd > 0) for (int i = 0; i < 4; i++) c[i] = Mesh.mix(c[i], Mesh.shade(Models.rainbow(t * .003f + i * .16f), i < 2 ? .85f : .6f), odd * .7f);
@@ -46,16 +46,19 @@ public final class Stage {
             }
         }
         if (theme.equals("deep")) for (int i = 0; i < 26; i++) { float y = ((t * .05f + i * 11.3f) % 60) - 12; m.flat("ring", (float) Math.floor(cx / 50) * 50 + (i * 31.7f) % 110 - 55, y, -40 - i % 3 * 8, 1.2f, 1.2f, 0x60FFFFFF); }
-        if (theme.equals("castle")) for (int i = 0; i < 24; i++) { float y = ((t * .06f + i * 9.7f) % 50) - 10; m.flat("puff", (float) Math.floor(cx / 50) * 50 + (i * 29.3f) % 110 - 55 + (float) Math.sin(t * .02f + i) * 2, y, -30 - i % 3 * 8, .5f, .5f, Mesh.fade(0xFFFF8A2E, .8f - y / 60)); }
+        if (theme.equals("neon")) for (int i = 0; i < 30; i++) { float q = ((t * (.25f + i % 3 * .12f) + i * 17.3f) % 130) - 65; m.flat("chip", (float) Math.floor(cx / 10) * 10 + q, (i * 7.7f) % 34 - 2, -50 - i % 3 * 12, 3.4f, .5f, Mesh.fade(i % 3 == 0 ? 0xFF53F2FF : i % 3 == 1 ? 0xFFFF5CC8 : 0xFFFFE34D, .8f)); }
+        if (theme.equals("castle") || theme.equals("volcano")) for (int i = 0; i < 24; i++) { float y = ((t * .06f + i * 9.7f) % 50) - 10; m.flat("puff", (float) Math.floor(cx / 50) * 50 + (i * 29.3f) % 110 - 55 + (float) Math.sin(t * .02f + i) * 2, y, -30 - i % 3 * 8, .5f, .5f, Mesh.fade(0xFFFF8A2E, .8f - y / 60)); }
         if (dark) return;
     }
     private static float ridge(String theme, float x, int layer) {
         double q = layer == 0 ? x * .045 : x * .08 + 2, a = layer == 0 ? 13 : 7, b = layer == 0 ? 9 : 2;
-        return (float) switch (theme) { case "castle" -> b + (Math.floorMod((int) Math.floor(x / 3), 2) == 0 ? 3 : 0) + (Math.floorMod((int) Math.floor(x / 18), 3) == 0 ? 10 : 0); case "snow" -> b + a * 1.2 * Math.abs(Math.asin(Math.sin(q)) / 1.57) + 2 * Math.sin(q * 3.1); case "desert" -> b - 2 + a * .7 * Math.pow(Math.abs(Math.sin(q * .7)), .6); case "sky" -> b - 14 + 3 * Math.abs(Math.sin(q * 2)) + 2 * Math.abs(Math.sin(q * 3.3)); default -> b + a * .5 * (Math.sin(q) + Math.sin(q * 2.3 + 1) * .45 + 1); };
+        return (float) switch (theme) { case "volcano" -> b + a * 1.5 * Math.pow(Math.abs(Math.sin(q * .8)), 2.4); case "neon" -> b + (Math.floorMod((int) Math.floor(x / 9) * 7, 5)) * (layer == 0 ? 4 : 2); case "castle" -> b + (Math.floorMod((int) Math.floor(x / 3), 2) == 0 ? 3 : 0) + (Math.floorMod((int) Math.floor(x / 18), 3) == 0 ? 10 : 0); case "snow" -> b + a * 1.2 * Math.abs(Math.asin(Math.sin(q)) / 1.57) + 2 * Math.sin(q * 3.1); case "desert" -> b - 2 + a * .7 * Math.pow(Math.abs(Math.sin(q * .7)), .6); case "sky" -> b - 14 + 3 * Math.abs(Math.sin(q * 2)) + 2 * Math.abs(Math.sin(q * 3.3)); default -> b + a * .5 * (Math.sin(q) + Math.sin(q * 2.3 + 1) * .45 + 1); };
     }
 
     // ---------------------------------------------------------------- the grid
     private Tile tile(int l, int x, int y) { return Tile.of(grid.at(l, Math.max(0, Math.min(a.w - 1, x)), Math.max(0, y))); }
+    /** is there water in that square? */
+    private boolean water(int l, int x, int y) { return tile(l, x, y) == Tile.WATER || a.wet(l, Math.max(0, Math.min(a.w - 1, x)), Math.max(0, y)); }
     private float lift(float x) { return sim == null ? 0 : sim.wave(x) * 1.1f; }
     /** Everything of one layer between those blocks. */
     public void layer(int l, int x0, int x1, int y0, int y1, int color) {
@@ -71,6 +74,7 @@ public final class Stage {
             for (Sim.Bump b : bumps) if (b.layer == l && b.x == x && b.y == y) up += (float) Math.sin(b.t / 14f * Math.PI) * .42f;
             m.push().move(x, y + up, z);
             draw(l, x, y, id, k);
+            if (k != Tile.WATER && k != Tile.GROUND && a.wet(l, x, y)) draw(l, x, y, Tile.WATER.ordinal(), Tile.WATER);
             m.pop();
         }
     }
@@ -98,12 +102,13 @@ public final class Stage {
             case PLANK -> m.box(0, .72f, -.7f, 1, 1, .7f, Mesh.part("plank", 0, 0, 1, .3f), Mesh.part("plank", 0, 0, 1, .3f), Sheet.at("plank"), c);
             case SPIKES -> { boolean hang = tile(l, x, y + 1).solid && !tile(l, x, y - 1).solid; for (int i = 0; i < 3; i++) for (int n = 0; n < 2; n++) { m.push().move(1 / 6f + i / 3f, hang ? 1 : 0, n * .5f - .25f); if (hang) m.scale(1, -1, 1); for (int s = 0; s < 4; s++) m.cube(0, .12f + s * .22f, 0, .3f - s * .08f, .24f, .3f - s * .08f, "metal", Mesh.shade(c, 1 + s * .08f)); m.pop(); } }
             case LAVA -> { boolean top = tile(l, x, y + 1) != Tile.LAVA; float h0 = top ? .74f + .08f * (float) Math.sin(t * .05f + x * .9f) : 1, h1 = top ? .74f + .08f * (float) Math.sin(t * .05f + (x + 1) * .9f) : 1; float[] f = Sheet.at("lava" + (int) (t / 10) % 4); m.quad(0, 0, .95f, 1, 0, .95f, 1, h1, .95f, 0, h0, .95f, f[0], f[1], f[2], f[3], top ? 0xFFFFFFFF : 0xFFD8D8D8); if (top) { m.quad(0, h0, .95f, 1, h1, .95f, 1, h1, -.95f, 0, h0, -.95f, f[0], f[1], f[2], f[3], 0xFFFFFFC8); if ((x * 7 + (int) (t / 50)) % 9 == 0) m.flat("puff", .5f, .7f + (t % 50) * .012f, .5f, .18f, .18f, Mesh.fade(0xFFFFC84A, 1 - (t % 50) / 50)); } }
-            case WATER -> { boolean top = tile(l, x, y + 1) != Tile.WATER && !full(l, x, y + 1); float h0 = top ? .82f + .06f * (float) Math.sin(t * .05f + x * .8f) : 1, h1 = top ? .82f + .06f * (float) Math.sin(t * .05f + (x + 1) * .8f) : 1; float[] f = Sheet.at("water" + (int) (t / 14) % 4); int q = 0xE0FFFFFF; m.quad(0, 0, .9f, 1, 0, .9f, 1, h1, .9f, 0, h0, .9f, f[0], f[1], f[2], f[3], q); if (top) { float[] w = Sheet.at("white"); m.quad(0, h0, .9f, 1, h1, .9f, 1, h1, -.9f, 0, h0, -.9f, w[0], w[1], w[2], w[3], 0x9080D0FF); m.quad(0, h0 - .07f, .92f, 1, h1 - .07f, .92f, 1, h1, .92f, 0, h0, .92f, w[0], w[1], w[2], w[3], 0xB0FFFFFF); } }
+            case WATER -> { boolean top = !water(l, x, y + 1) && !tile(l, x, y + 1).solid; float h0 = top ? .82f + .06f * (float) Math.sin(t * .05f + x * .8f) : 1, h1 = top ? .82f + .06f * (float) Math.sin(t * .05f + (x + 1) * .8f) : 1; float[] f = Sheet.at("water" + (int) (t / 14) % 4); int q = 0xE0FFFFFF; m.quad(0, 0, .9f, 1, 0, .9f, 1, h1, .9f, 0, h0, .9f, f[0], f[1], f[2], f[3], q); if (top) { float[] w = Sheet.at("white"); m.quad(0, h0, .9f, 1, h1, .9f, 1, h1, -.9f, 0, h0, -.9f, w[0], w[1], w[2], w[3], 0x9080D0FF); m.quad(0, h0 - .07f, .92f, 1, h1 - .07f, .92f, 1, h1, .92f, 0, h0, .92f, w[0], w[1], w[2], w[3], 0xB0FFFFFF); } }
             case SAND -> { boolean top = tile(l, x, y + 1) != Tile.SAND; m.box(0, 0, -.8f, 1, top ? .85f + .03f * (float) Math.sin(t * .06f + x) : 1, .8f, "sand", Mesh.shade(c, .95f)); }
             case VINE -> m.flat("vine", .5f, 0, 0, 1, 1, c);
             case COIN -> { m.push().move(.5f, .5f, 0).ry(t * .06f + (editing ? 0 : 0)); Models.coin(m, c); m.pop(); }
             case HIDDEN -> { if (editing) m.box(.02f, .02f, -.48f, .98f, .98f, .48f, "hidden", 0xC0FFFFFF); }
             case RED, BLUE -> { boolean solid = (k == Tile.RED) == (sim == null ? on : sim.on); String n = k == Tile.RED ? "red" : "blue"; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, c); else m.box(.02f, .02f, -.46f, .98f, .98f, .46f, n + "_off", 0xB0FFFFFF); }
+            case BEAT_A, BEAT_B -> { boolean solid = sim == null ? k == Tile.BEAT_A : sim.beat(k == Tile.BEAT_A); String n = k.id(); int left = sim == null ? 99 : Sim.BEAT - sim.time % Sim.BEAT; if (solid) m.box(0, 0, -.5f, 1, 1, .5f, n, left < 60 && left / 10 % 2 == 0 ? 0xFFFFFFFF & ~0x303030 : c); else m.box(.08f, .08f, -.42f, .92f, .92f, .42f, n + "_off", left < 60 && left / 10 % 2 == 0 ? 0xE0FFFFFF : 0x80FFFFFF); }
             case SWITCH -> m.box(0, 0, -.5f, 1, 1, .5f, (sim == null ? on : sim.on) ? "switch_on" : "switch_off", c);
             case DASH_R, DASH_L -> { m.push(); if (k == Tile.DASH_L) m.move(1, 0, 0).scale(-1, 1, 1); String f = "dash" + (int) (t / 5) % 2; m.box(0, 0, -.8f, 1, .1f, .8f, "metal", "metal", f, c); m.flat(f, .5f, .15f, .3f, .7f, .5f, 0x90FFFFFF); m.pop(); }
             case GLASS -> m.box(0, 0, -.5f, 1, 1, .5f, "glass", c);
@@ -114,7 +119,7 @@ public final class Stage {
             default -> { String n = k.id(); if (Sheet.has(n)) m.box(0, 0, -.5f, 1, 1, .5f, n, c); }
         }
     }
-    private int leafy() { return switch (theme) { case "desert" -> 0xFFFFE08A; case "snow" -> 0xFFE8F8FF; case "night" -> 0xFF8FC8E8; case "deep" -> 0xFF8FFFE8; case "castle" -> 0xFFC8A8D8; default -> -1; }; }
+    private int leafy() { return switch (theme) { case "desert" -> 0xFFFFE08A; case "snow" -> 0xFFE8F8FF; case "night" -> 0xFF8FC8E8; case "deep" -> 0xFF8FFFE8; case "castle" -> 0xFFC8A8D8; case "volcano" -> 0xFFFF9A6A; case "neon" -> 0xFF7FF0FF; default -> -1; }; }
     /** a piece of ground whose top goes from h0 to h1 */
     private void slab(float x, float y, float w, float h0, float h1, int c, boolean solid) {
         float[] s = Sheet.at("ground_side_" + theme), u = Sheet.at("ground_up_" + theme), f = Sheet.at("ground_top_" + theme);

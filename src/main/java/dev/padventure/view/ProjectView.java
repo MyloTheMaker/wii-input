@@ -29,7 +29,7 @@ public final class ProjectView extends View {
         if (u.button("new", x, H - 40, 130, 18, tab == 0 ? "New level" : tab == 1 ? "New world" : "New scene", Ui.MINT)) { if (tab == 0) { String id = a.freeLevel(); a.levels.put(id, Level.fresh(id, "Level " + (a.levels.size() + 1))); } else if (tab == 1) { World v = Adventure.fresh("", "").worlds.get(0); v.name = "World " + (a.worlds.size() + 1); v.nodes.removeIf(q -> !q.id.equals("start")); v.paths.clear(); a.worlds.add(v); } else { int i = 1; while (a.scenes.containsKey("scene" + i)) i++; a.scenes.put("scene" + i, new ArrayList<>(List.of("@meadow", "dot: Hello!"))); } }
         if (u.button("save", x + w - 90, H - 40, 90, 18, "Save", Ui.SUN)) { if (app.store(a)) app.toast("Saved"); } u.help(9, "Pick", 10, "Back");
     }
-    private static final String[] WHO = {"dot", "gizmo", "volta", "surge", "unplug", "you"};
+    private static final String[] WHO = {"dot", "gizmo", "volta", "surge", "driller", "clog", "frostbyte", "gearhead", "blackout", "gust", "unplug", "you"};
     private void lines(Gfx g, Ui u, float x, float y, float w, float low) {
         List<String> l = new ArrayList<>(a.scenes.get(scene)); a.scenes.put(scene, l); int most = (int) ((low - y - 4) / 19), from = Math.min((int) (scroll / 19), Math.max(0, l.size() - most)); scroll = from * 19;
         for (int i = from; i < Math.min(l.size(), from + most); i++) {

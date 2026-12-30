@@ -13,7 +13,7 @@ import dev.padventure.game.World;
 public final class Session {
     public final App app; public final Adventure adv; public final Save save; public final int slot;
     public int players = 1;
-    public Session(App app, Adventure adv, Save save, int slot) { this.app = app; this.adv = adv; this.save = save; this.slot = slot; save.adventure = adv.id; }
+    public Session(App app, Adventure adv, Save save, int slot) { this.app = app; this.adv = adv; this.save = save; this.slot = slot; save.adventure = adv.id; save.renew(adv); }
     static <T> void at(java.util.List<T> l, int i, T v, T none) { while (l.size() <= i) l.add(none); l.set(i, v); }
     public int who(int i) { return i < save.who.size() ? save.who.get(i) : i; }
     public Badge badge(int i) { try { return i < save.badge.size() ? Badge.valueOf(save.badge.get(i)) : Badge.NONE; } catch (IllegalArgumentException e) { return Badge.NONE; } }

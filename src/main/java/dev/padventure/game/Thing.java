@@ -13,7 +13,7 @@ public final class Thing {
     public final TreeMap<String, String> defaults = new TreeMap<>();
     public static final Map<String, Thing> ALL = new LinkedHashMap<>();
     /** what a setting can be, when it isn't free text or a number */
-    public static final Map<String, String[]> CHOICES = Map.ofEntries(Map.entry("dir", new String[]{"up", "down", "left", "right"}), Map.entry("face", new String[]{"left", "right"}), Map.entry("exit", new String[]{"normal", "secret"}), Map.entry("effect", new String[]{"moon", "flip", "waves", "shadow", "stampede", "giant", "rain"}), Map.entry("wings", new String[]{"0", "1"}), Map.entry("big", new String[]{"0", "1"}), Map.entry("lock", new String[]{"0", "1"}), Map.entry("move", new String[]{"path", "circle", "fall", "ride"}), Map.entry("kind", new String[]{"wind", "camera", "scroll", "dark", "moon", "talk", "spawn"}), Map.entry("who", new String[]{"dot", "gizmo", "volta", "unplug", "surge"}), Map.entry("color", new String[]{"copper", "blue", "red", "gold", "violet"}));
+    public static final Map<String, String[]> CHOICES = Map.ofEntries(Map.entry("dir", new String[]{"up", "down", "left", "right"}), Map.entry("face", new String[]{"left", "right"}), Map.entry("exit", new String[]{"normal", "secret"}), Map.entry("effect", new String[]{"moon", "flip", "waves", "shadow", "stampede", "giant", "rain"}), Map.entry("wings", new String[]{"0", "1"}), Map.entry("big", new String[]{"0", "1"}), Map.entry("lock", new String[]{"0", "1"}), Map.entry("move", new String[]{"path", "circle", "fall", "ride"}), Map.entry("kind", new String[]{"wind", "camera", "scroll", "dark", "moon", "talk", "spawn"}), Map.entry("who", new String[]{"dot", "gizmo", "volta", "unplug", "surge", "driller", "clog", "frostbyte", "gearhead", "blackout", "gust"}), Map.entry("color", new String[]{"copper", "blue", "red", "gold", "violet"}));
     public static final String[] ITEMS = {"coin", "coins", "heart", "fire", "ice", "wing", "drill", "mimic", "bomb", "mini", "giant", "star", "life", "seed", "vine", "key", "spring"};
 
     private Thing(String id, String title, String tab, float w, float h, String about, String... d) { this.id = id; this.title = title; this.tab = tab; this.w = w; this.h = h; this.about = about; for (int i = 0; i + 1 < d.length; i += 2) defaults.put(d[i], d[i + 1]); }
@@ -57,7 +57,13 @@ public final class Thing {
         add("pounder", "Pounder", "Enemies", 1.9, 2, "Drops when you're under it");
         add("wheel", "Ember wheel", "Enemies", 1, 1, "A turning bar of embers", "arms", "1", "size", "4", "speed", "2");
         add("saw", "Saw", "Enemies", 1.4, 1.4, "Follows its path", "points", "0,0;5,0", "speed", "0.06");
-        add("surge", "Surge (boss)", "Enemies", 1.8, 2.2, "Half-way boss: charges and jumps. Finishes the level");
+        add("surge", "Surge (boss)", "Enemies", 1.8, 2.2, "Runs into walls. Beating a boss finishes the level");
+        add("driller", "Dusty Driller (boss)", "Enemies", 2, 2, "Digs, and comes up right under you");
+        add("clog", "Captain Clog (boss)", "Enemies", 2.4, 2, "Needs water around him. Charges into walls");
+        add("frostbyte", "Frostbyte (boss)", "Enemies", 2.2, 2.2, "Rolls about until he's dizzy, and shakes icicles loose");
+        add("gearhead", "Gearhead (boss)", "Enemies", 2.2, 2.4, "Too hard to jump on, but he brings his own Fizzlers");
+        add("blackout", "Madame Blackout (boss)", "Enemies", 1.8, 2.4, "Comes and goes, and turns off the light");
+        add("gust", "Major Gust (boss)", "Enemies", 2.2, 1.8, "Blows you around, then swoops until he's out of breath");
         add("unplug", "Lord Unplug (boss)", "Enemies", 3, 3.6, "The big one. Finishes the level");
 
         add("platform", "Platform", "Gadgets", 3, .5, "Moves on its path, circles, falls, or goes when you stand on it", "w", "3", "points", "0,0;6,0", "speed", "0.05", "move", "path");

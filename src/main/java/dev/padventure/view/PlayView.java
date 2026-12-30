@@ -33,7 +33,7 @@ public class PlayView extends View {
         coins = sim.coins; score = sim.score;
     }
     @Override protected boolean menus() { return paused || sim != null && sim.done != null && sim.doneT > 150; }
-    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return "boss"; String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
+    @Override protected String music() { if (sim == null) return ""; if (sim.lost) return ""; if (sim.done != null) return "win"; if (sim.oddT > 0) return "odd"; for (Player p : sim.players) if (p.star > 0 || p.giant > 0) return "star"; if (sim.boss != null && sim.boss.dying == 0) return sim.boss.type; String m = sim.here().music; return m.isEmpty() ? sim.here().theme : m; }
     @Override public void back() { if (sim.done != null) return; if (paused) { paused = false; app.sound("back"); } else pause(); }
     protected void pause() { if (sim.done == null && !sim.lost) { paused = true; app.ui.focus = "go"; app.sound("pause"); } }
     @Override public boolean key(int k, int mods) { if (k == -1) return !paused; if (k == 256) { back(); return true; } return paused; }
@@ -159,7 +159,7 @@ public class PlayView extends View {
         if (sim.keys > 0) for (int i = 0; i < sim.keys; i++) m.thick("key", cx - 14 - i * 10, -14, 20, 12, 2, -1);
         if (sim.solo && lead.badge != Badge.NONE) { g.fill(8, 42, g.width(lead.badge.title) + 8, 11, 0xB0141A33); g.text(lead.badge.title, 12, 44, Ui.SOFT, 1, false); }
         if (sim.oddT > 0) { float w = 150, k = sim.oddT / (22f * 60); g.fill(W / 2 - w / 2 - 2, g.h() - 16, w + 4, 8, 0xF0141A33); for (int i = 0; i < 30 * k; i++) g.fill(W / 2 - w / 2 + i * 5, g.h() - 14, 4, 4, Models.rainbow(t * .01f + i * .03f)); }
-        if (sim.boss != null && sim.boss.dying == 0) { Foe b = sim.boss; int most = b.type.equals("unplug") ? 6 : 3; float w = most * 18 + 8, bx = W / 2 - w / 2, y = g.h() - 26; g.fill(bx, y, w, 16, 0xF0141A33); g.mid(sim.bossName, W / 2, y - 10, Ui.CREAM); for (int i = 0; i < most; i++) { boolean on = i < b.hp; g.fill(bx + 5 + i * 18, y + 3, 16, 10, on ? b.flash > 0 && b.flash / 4 % 2 == 0 ? 0xFFFFFFFF : Ui.CORAL : 0xFF2A3566); g.fill(bx + 9 + i * 18, y + 6, 2, 4, 0xFF141A33); g.fill(bx + 15 + i * 18, y + 6, 2, 4, 0xFF141A33); } }
+        if (sim.boss != null && sim.boss.dying == 0) { Foe b = sim.boss; int most = b.most; float w = most * 18 + 8, bx = W / 2 - w / 2, y = g.h() - 26; g.fill(bx, y, w, 16, 0xF0141A33); g.mid(sim.bossName, W / 2, y - 10, Ui.CREAM); for (int i = 0; i < most; i++) { boolean on = i < b.hp; g.fill(bx + 5 + i * 18, y + 3, 16, 10, on ? b.flash > 0 && b.flash / 4 % 2 == 0 ? 0xFFFFFFFF : Ui.CORAL : 0xFF2A3566); g.fill(bx + 9 + i * 18, y + 6, 2, 4, 0xFF141A33); g.fill(bx + 15 + i * 18, y + 6, 2, 4, 0xFF141A33); } }
         g.mesh(m, flat(g).matrix());
         Pad p = app.pads.last; if (p != null && p.battery >= 0 && p.battery < 15 && (int) (t / 40) % 2 == 0) g.text(p.title() + ": battery low", 8, g.h() - 12, Ui.CORAL, 1, true);
     }

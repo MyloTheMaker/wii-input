@@ -16,13 +16,17 @@ public class Foe extends Ent {
         wings = f != null && f.is("wings"); big = f != null && f.is("big");
         left = f == null || !f.get("face").equals("right");
         if (big) { hw *= 2; h *= 2; hp = 3; speed = .02f; }
-        if (type.equals("surge")) hp = 3;
-        if (type.equals("unplug")) hp = 6;
+        if (boss()) hp = most = BOSSES.get(type);
         if (type.equals("roly")) speed = .032f;
         if (type.equals("fizz")) speed = .024f;
         if (type.equals("saw") || type.equals("wheel")) hp = 99;
     }
-    public boolean boss() { return type.equals("surge") || type.equals("unplug"); }
+    /** the bosses, and how often they have to be hit */
+    public static final java.util.Map<String, Integer> BOSSES = java.util.Map.of("surge", 3, "driller", 4, "clog", 4, "frostbyte", 4, "gearhead", 4, "blackout", 5, "gust", 5, "unplug", 7);
+    public int most;
+    /** under the ground, or not there at all: can't touch and can't be touched */
+    public boolean away;
+    public boolean boss() { return BOSSES.containsKey(type); }
     private boolean soft() { return !type.matches("spiker|eel|peeker|pounder|wheel|saw|nibbler") && !boss(); }
     private boolean fixed() { return type.matches("pounder|wheel|saw|blaster"); }
     public boolean canHold() { return held == null && dying == 0 && flat == 0 && (ball && Math.abs(vx) < .02f || lit || frozen > 0 && !big); }
@@ -100,7 +104,7 @@ public class Foe extends Ent {
                 vx = left ? -.035f : .035f;
                 if (p != null && Math.abs(p.x - x) < 5 && p.swim) homeY += Math.signum(p.y - homeY) * .012f;
                 x += vx; y = homeY + (float) Math.sin(age * .05f) * .25f;
-                boolean out = s.tile(layer, (int) Math.floor(x + (left ? -.6f : .6f)), (int) Math.floor(y + .3f)) != Tile.WATER;
+                boolean out = !s.wet(layer, (int) Math.floor(x + (left ? -.6f : .6f)), (int) Math.floor(y + .3f));
                 if (Math.abs(x - homeX) > r && (x < homeX) == left || out) left = !left;
             }
             case "tosser" -> {
@@ -164,7 +168,7 @@ public class Foe extends Ent {
     }
     public void harm(Sim s, Player p) {
         if (flash > 0 && boss()) return;
-        hp--; flash = 90; stunned = false; wait = 0; phase = 0; age = 1000;
+        hp--; flash = 90; stunned = away = false; wait = 0; phase = 0; age = 1000;
         s.shake = 12; s.score += 1000;
         s.fx("bosshit", x, y + h, layer);
         if (hp <= 0) { dying = 1; vy = .24f; vx = 0; s.fx("bossdown", x, y + h / 2, layer); s.bossDone(this); }
@@ -172,12 +176,12 @@ public class Foe extends Ent {
     @Override protected void touch(Sim s, Player p) {
         if (dying > 0 || flat > 0 || held != null || type.equals("wheel") || type.equals("blaster")) return;
         if (frozen > 0) { if (p.pound && p.vy < -.2f || p.rolling()) { gone = true; s.score += 200; s.fx("chips", x, y + h / 2, layer); } else if (Math.abs(vx) > .1f && quiet == 0) p.hurt(s); return; }
-        if (type.equals("eel") && turn < .1f) return;
+        if (type.equals("eel") && turn < .1f || away) return;
         if (p.mighty() && !boss()) { if (type.equals("saw")) return; s.score += 200; die(s, p.x < x ? 1 : -1); return; }
         if (quiet > 0) return;
         boolean above = p.vy < -.005f && p.py >= y + h * .45f && !p.grounded || p.vy < -.005f && p.py >= y + h - .15f;
         if (boss()) {
-            if (above && stunned) { harm(s, p); p.vy = .36f; p.pound = false; p.safe = Math.max(p.safe, 60); p.vx = p.x < x ? -.16f : .16f; }
+            if (stunned && (above || p.spin > 6 || p.rolling())) { harm(s, p); p.vy = .36f; p.pound = false; p.safe = Math.max(p.safe, 60); p.vx = p.x < x ? -.16f : .16f; }
             else if (flash == 0) { if (above && type.equals("surge") && !awake) { p.vy = .33f; p.pound = false; s.fx("boing", x, y + h, layer); } else p.hurt(s); }
             return;
         }

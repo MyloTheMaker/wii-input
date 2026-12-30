@@ -9,7 +9,7 @@ public enum Tile {
     NOTE("s"), DONUT("s"), BELT_L("s"), BELT_R("s"), SLIME("s"), SPIKES("x"), LAVA("lx"), WATER("w"), SAND(""), VINE("c"), COIN(""), HIDDEN("p"),
     RED("s"), BLUE(""), SWITCH("s"), DASH_R(""), DASH_L(""), LOCK("s"), GLASS("s"), PIPE("s"),
     SLOPE_R("/"), SLOPE_L("/"), GENTLE_R1("/"), GENTLE_R2("/"), GENTLE_L1("/"), GENTLE_L2("/"),
-    GRASS("d"), FLOWER("d"), BUSH("d"), FENCE("d"), TORCH("d"), CRYSTAL("d"), CABLE("d"), SCREEN("d");
+    GRASS("d"), FLOWER("d"), BUSH("d"), FENCE("d"), TORCH("d"), CRYSTAL("d"), CABLE("d"), SCREEN("d"), BEAT_A(""), BEAT_B("");
 
     public static final int BLOCKS = 1000;
     private static final Tile[] ALL = values();

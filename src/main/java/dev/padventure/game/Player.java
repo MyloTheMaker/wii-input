@@ -111,7 +111,7 @@ public final class Player extends Body {
         boolean jump = in.hit(Ctl.JUMP), run = in.has(Ctl.RUN);
         int col = (int) Math.floor(x);
         Tile here = s.tile(layer, col, (int) Math.floor(y + h * .45f)), feet = s.tile(layer, col, (int) Math.floor(y + .08f));
-        boolean wet = here == Tile.WATER;
+        boolean wet = s.wet(layer, col, (int) Math.floor(y + h * .45f));
         if (wet != swim) { swim = wet; s.fx("splash", x, y + .4f, layer); pound = false; if (!wet && vy > 0 && in.has(Ctl.JUMP)) vy = Math.max(vy, .27f); }
         boolean sunk = feet == Tile.SAND;
         float low = s.effect("moon") || s.moonAt(this) ? .45f : 1;
@@ -168,7 +168,7 @@ public final class Player extends Body {
         if (wallT != 0) wallT -= Integer.signum(wallT);
         if (wet) {
             if (jump) { vy = in.has(Ctl.UP) ? .15f : .115f; s.fx("swim", x, y + .5f, layer); landT = 0; }
-            boolean top = s.tile(layer, col, (int) Math.floor(y + h * .45f + .6f)) != Tile.WATER;
+            boolean top = !s.wet(layer, col, (int) Math.floor(y + h * .45f + .6f));
             if (jump && top) vy = .3f;
             vy = Math.max(in.has(Ctl.DOWN) ? -.12f : -.055f, vy - .0035f);
         } else if (sunk) { vy = Math.max(-.012f, vy - .004f); if (jump) { vy = .16f; s.fx("jump", x, y, layer); } }
@@ -229,7 +229,7 @@ public final class Player extends Body {
         boolean mini = power == Power.MINI || rolling() && Math.abs(vx) > .3f;
         if (push != 0) { float v = vx; vx += push; step(s); if (vx != 0 || wall == 0) vx = v; } else step(s);
         // light or fast enough to stay on top of the water
-        if (mini && !wet && !grounded && vy <= 0 && Math.abs(vx) > .07f) { int r = (int) Math.floor(y); if (s.tile(layer, (int) Math.floor(x), r) == Tile.WATER && before >= r + .98f) { y = r + 1; vy = 0; grounded = true; if (age++ % 5 == 0) s.fx("skim", x, y, layer); } }
+        if (mini && !wet && !grounded && vy <= 0 && Math.abs(vx) > .07f) { int r = (int) Math.floor(y); if (s.wet(layer, (int) Math.floor(x), r) && before >= r + .98f) { y = r + 1; vy = 0; grounded = true; if (age++ % 5 == 0) s.fx("skim", x, y, layer); } }
         if (!was && grounded) {
             if (pound) { land(s); }
             else { if (fell < -.12f) s.fx("land", x, y, layer); if (floor == Tile.SLIME.ordinal()) { vy = Math.min(.44f, Math.max(.16f, -fell * (in.has(Ctl.JUMP) ? 1.12f : .85f))); grounded = false; s.fx("boing", x, y, layer); } landT = 6; }
@@ -268,8 +268,8 @@ public final class Player extends Body {
         for (Ent e : s.ents()) if (e instanceof Foe f && f.canHold() && f.layer == layer && Math.abs(f.x - x) < hw + f.hw + .28f && f.y < y + h && f.y + f.h > y - .1f) { holds = f; f.held = this; f.quiet = 0; s.fx("grab", x, y + .5f, layer); return; }
         int d = left ? -1 : 1;
         switch (power) {
-            case FIRE, ICE -> { if (shot == 0 && s.shots(slot) < 2) { Shot b = new Shot(power == Power.FIRE ? "ember" : "frost", this); b.at(x + d * .4f, y + h * .55f, layer); b.vx = d * (.2f + Math.abs(vx) * .3f); b.vy = -.05f; s.add(b); shot = 14; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
-            case BOMB -> { if (shot == 0 && s.shots(slot) < 1) { Shot b = new Shot("bomb", this); b.at(x + d * .4f, y + h * .6f, layer); b.vx = d * .12f + vx * .6f; b.vy = .2f; s.add(b); shot = 40; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
+            case FIRE, ICE -> { if (shot == 0 && s.shots(slot) < (badge == Badge.TWIN ? 4 : 2)) { Shot b = new Shot(power == Power.FIRE ? "ember" : "frost", this); b.at(x + d * .4f, y + h * .55f, layer); b.vx = d * (.2f + Math.abs(vx) * .3f); b.vy = -.05f; s.add(b); shot = badge == Badge.TWIN ? 7 : 14; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
+            case BOMB -> { if (shot == 0 && s.shots(slot) < (badge == Badge.TWIN ? 2 : 1)) { Shot b = new Shot("bomb", this); b.at(x + d * .4f, y + h * .6f, layer); b.vx = d * .12f + vx * .6f; b.vy = .2f; s.add(b); shot = 40; throwT = 14; s.fx("throw", b.x, b.y, layer); } }
             case MIMIC -> { if (shot == 0) { shot = 34; throwT = 24; s.fx("gulp", x + d, y + .6f, layer); for (Ent e : s.ents()) if (e instanceof Foe f && !f.boss() && f.layer == layer && (f.x - x) * d > -.2f && (f.x - x) * d < 3.6f && Math.abs(f.y + f.h / 2 - y - h / 2) < 1.5f) { f.gone = true; String g = f.gift(); s.fx("swallow", x, y + .6f, layer); s.score += 200; if (g != null) { reserve = "mimic"; power = Power.by(g); size(s); safe = 30; s.fx("grow", x, y + .8f, layer); } break; } } }
             default -> { }
         }

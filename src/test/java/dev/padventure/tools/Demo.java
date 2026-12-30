@@ -44,7 +44,7 @@ final class Demo {
         p.pipe("a", "", 5, 24, "down", 4, "copper").box(0, 3, 14, 4, GROUND).row(9, 10, "bpb").in(10, 10, "heart").foes("stump", 3, 18, 21).foes("roly", 3, 25);
         p.box(28, 3, 2, 3, HARD).box(32, 3, 2, 5, HARD).pipe("e1", "", 31, 5, "up", 2, "copper").thing("eel", 31, 5);
         // crushed walls and a fizzler
-        p.box(34, 3, 1, 5, HARD).thing("sign", 38.5, 3, "text", "Cracked blocks break when you pound them ({DOWN} in the air) while big, or with something that goes boom.").foes("fizz", 3, 43).box(47, 3, 2, 9, CRACKED).box(47, 12, 2, 12, GROUND).row(41, 6, "bpb").in(42, 6, "bomb");
+        p.box(34, 3, 1, 5, HARD).thing("sign", 38.5, 3, "text", "Cracked blocks break when you pound them ({DOWN} in the air) while big, or with something that goes boom.").foes("fizz", 3, 43).refill(37, 8, 3).box(47, 3, 2, 9, CRACKED).box(47, 12, 2, 12, GROUND).row(41, 6, "bpb").in(42, 6, "bomb");
         p.box(37, 8, 5, 1, CRACKED).row(37, 11, "ccccc").medal(1, 39.5, 9.2);
         // donuts over a hole
         p.box(56, 0, 14, 3, AIR).row(57, 5, "ddd").row(62, 7, "dd").row(66, 5, "ddd").row(57, 8, "ccc").foes("bat", 23, 60, 66);
@@ -108,7 +108,7 @@ final class Demo {
         lava(p, 52, 68).thing("platform", 54.5, 4.4, "w", 3, "points", "0,0;11,0", "speed", ".05").thing("wheel", 60.5, 9, "arms", 2, "size", 3, "speed", 1.6).put(60, 9, HARD).row(57, 7, "c.c.c.c");
         p.thing("check", 72.5, 4).thing("saw", 78, 4, "points", "0,0;8,0", "speed", ".07").row(77, 8, "=========").row(80, 9, "ccc").medal(1, 82, 14).row(80, 12, "ooo");
         p.box(90, 4, 3, 2, GROUND).box(93, 4, 3, 4, GROUND).box(96, 4, 8, 6, GROUND).foes("tosser", 10, 101).foes("bat", 17, 97).box(104, 4, 4, 1, GROUND);
-        p.row(108, 7, "h").box(108, 8, 1, 10, GROUND).box(108, 4, 1, 3, CRACKED).thing("fizz", 106.5, 5).medal(2, 110.5, 5).hint(2, 0, 0, 104.6, 5, 9).hint(2, 0, 0, 108, 5, 2).box(112, 4, 1, 14, GROUND).box(108, 4, 4, 1, AIR).box(108, 4, 4, 1, GROUND);
+        p.row(108, 7, "h").box(108, 8, 1, 10, GROUND).box(108, 4, 1, 3, CRACKED).thing("fizz", 106.5, 5).refill(104, 3, 5).medal(2, 110.5, 5).hint(2, 0, 0, 104.6, 5, 9).hint(2, 0, 0, 108, 5, 2).box(112, 4, 1, 14, GROUND).box(108, 4, 4, 1, AIR).box(108, 4, 4, 1, GROUND);
         p.row(104, 9, "ooo").box(108, 11, 4, 3, AIR).box(112, 11, 1, 3, AIR).box(109, 10, 3, 1, GROUND);
         lava(p, 113, 125).row(114, 9, "ddd").row(119, 8, "ddd").thing("wheel", 122.5, 12, "arms", 1, "size", 3, "speed", -2).put(122, 12, HARD).medal(3, 117.5, 15);
         p.box(126, 4, 24, 3, GROUND).row(129, 10, "bpb").in(130, 10, "fire").thing("door", 141.5, 7, "id", "b", "to", "1:b").thing("torch", 0, 0).thing("sign", 137.5, 7, "text", "DANGER: HIGH VOLTAGE. (He's proud of that sign.)");
@@ -154,8 +154,8 @@ final class Demo {
         p.thing("zone", 100, 3, "kind", "wind", "w", 5, "h", 15, "push", ".0").row(101, 6, "c").row(101, 9, "c").row(101, 12, "c").box(106, 3, 3, 11, GROUND).foes("nibbler", 5, 115, 124).foes("nibbler", 11, 119);
         p.a.things.removeIf(s -> s.type.equals("zone"));
         p.box(112, 7, 10, 1, BRICK).row(112, 8, "xxxxxxxxxx").medal(2, 117, 4).hint(2, 0, 0, 110.5, 5).box(130, 3, 4, 12, GROUND).medal(3, 136.5, 4).foes("nibbler", 8, 141).pipe("a", "1:a", 151, 21, "up", 2, "blue").box(146, 3, 4, 17, GROUND).box(142, 18, 4, 1, PLANK);
-        p.layer(1).box(0, 0, 160, 6, GROUND); for (int x = 6; x < 156; x += 15) { p.box(x, 6, 3, 2 + x % 7, GROUND); p.thing("bigcrystal", x + 8, 6); }
-        p.layer(0).to(16, 16).to(28, 12).to(36, 9).to(47, 11).to(62, 13).to(75, 9).to(82, 14.5).to(95, 4.5).to(108, 15).to(120, 13).to(132, 16).to(143, 16).to(144, 19).to(148, 20).enter(0, 151, 21);
+        p.box(30, 11, 4, 19, HARD).box(80, 16, 3, 14, HARD).box(94, 6, 3, 24, HARD).box(116, 16, 4, 14, HARD).box(130, 17, 4, 13, HARD); p.layer(1).box(0, 0, 160, 6, GROUND); for (int x = 6; x < 156; x += 15) { p.box(x, 6, 3, 2 + x % 7, GROUND); p.thing("bigcrystal", x + 8, 6); }
+        p.layer(0).to(16, 16).to(28, 13).to(32, 9.5).to(36, 9).to(47, 11).to(62, 13).to(75, 9).to(82, 14.5).to(95, 4.5).to(108, 15).to(120, 13).to(132, 15.6).to(143, 16).to(144, 19).to(148, 20).enter(0, 151, 21);
         p.area("Beach", "desert", 40, 20, 1).ground(0, 40, 4).pipe("a", "", 5, 6, "up", 2, "blue").thing("tree", 14, 4).thing("goal", 28.5, 4).deco(8, 40, 3, GRASS, BUSH).to(28.5, 5);
         return p;
     }
@@ -198,7 +198,7 @@ final class Demo {
         p.box(0, 0, 120, 4, GROUND).box(0, 22, 120, 6, GROUND).box(0, 4, 1, 18, GROUND).thing("start", 4.5, 4).row(9, 7, "bpb").in(10, 7, "heart").box(16, 4, 1, 5, BLUE).row(12, 7, "s").thing("wheel", 22.5, 8, "arms", 2, "size", 4, "speed", 1.5).put(22, 8, HARD);
         lava(p, 28, 46).row(29, 5, "RRRR").row(35, 6, "LLLL").row(41, 5, "RRRR").thing("blaster", 47.5, 6, "face", "left", "every", 130).box(47, 4, 2, 2, HARD).foes("bat", 21, 38);
         p.thing("check", 52.5, 4).box(58, 4, 2, 7, HARD).thing("hop", 55, 4, "to", 1).layer(1).box(0, 0, 120, 7, GROUND).box(0, 20, 120, 8, GROUND).foes("pounder", 13, 62.5, 69.5).foes("spiker", 7, 66).medal(1, 48, 8).box(76, 7, 2, 13, HARD).thing("hop", 73, 7, "to", 0); for (int x = 82; x < 118; x += 12) p.thing("gear", x, 9);
-        p.layer(0).box(64, 4, 14, 1, GROUND).foes("fizz", 5, 78).box(80, 4, 2, 6, CRACKED).box(80, 10, 2, 12, GROUND).medal(2, 62, 5).hint(2, 0, 0, 67, 5, 9).row(85, 8, "bppb").in(86, 8, "fire").in(87, 8, "heart").thing("saw", 90, 4, "points", "0,0;9,0", "speed", ".08").row(91, 8, "====").medal(3, 92.5, 14).row(91, 12, "oo").row(96, 10, "oo");
+        p.layer(0).box(64, 4, 14, 1, GROUND).foes("fizz", 5, 78).refill(66, 12, 5).box(80, 4, 2, 6, CRACKED).box(80, 10, 2, 12, GROUND).medal(2, 62, 5).hint(2, 0, 0, 67, 5, 9).row(85, 8, "bppb").in(86, 8, "fire").in(87, 8, "heart").thing("saw", 90, 4, "points", "0,0;9,0", "speed", ".08").row(91, 8, "====").medal(3, 92.5, 14).row(91, 12, "oo").row(96, 10, "oo");
         p.thing("door", 110.5, 4, "id", "b", "to", "1:b").thing("sign", 105.5, 4, "text", "Last door. He heard you coming.");
         for (int x = 7; x < 116; x += 13) if (a(p, x, 10)) p.put(x, 10, TORCH);
         p.to(12.5, 4).to(18, 4).to(27, 4).to(31, 6).to(37, 7).to(43, 6).to(51, 4).to(55, 4).to(0, 1, 60, 7).to(0, 1, 73, 7).to(0, 0, 77, 5).boom(0, 80, 4).boom(0, 81, 4).to(0, 0, 84, 4).to(0, 0, 102, 4).enter(0, 110.5, 4);
@@ -212,7 +212,8 @@ final class Demo {
         Adventure a = new Adventure();
         a.id = "unplugged"; a.name = "Unplugged"; a.author = "Padventure";
         LEVELS.clear();
-        for (Pen p : List.of(press(), copper(), hills(), scenes(), fuse(), bonus(), frost(), deep(), odd(), cloud(), outlet())) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
+        for (Pen p : List.of(press(), copper(), hills(), scenes(), fuse(), bonus(), frost(), deep(), odd(), cloud(), outlet(), Lands.treetop(), Lands.quarry(), Lands.dunes(), Lands.tomb(), Lands.dustfort(), Lands.reef(), Lands.docks(), Lands.wreck(), Lands.drain(), Lands.avalanche(), Lands.icicles(), Lands.lifts(), Lands.icefort(), Lands.crystal(), Lands.carts(), Lands.boom(), Lands.dark(), Lands.gearfort(), Lands.lanterns(), Lands.clock(), Lands.mirror(), Lands.manor(), Lands.updraft(), Lands.storm(), Lands.cannons(), Lands.windfort(), Lands.melt(), Lands.circuit(), Lands.memory(), Lands.gauntlet(), Lands.attic1(), Lands.attic2(), Lands.attic3())) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
+        for (Pen p : Lands.trials()) { LEVELS.add(p); a.levels.put(p.level.id, p.level); }
         a.intro = "intro"; a.ending = "ending";
         a.scenes.put("intro", List.of("@meadow", "dot: Psst! You, holding the controller! Finally somebody picked up.", "dot: I'm Dot. I used to be the light that says this machine is on.", "unplug: HA HA! Not any more!", "unplug: I am LORD UNPLUG! All day long I sit behind the shelf in the dust. Everybody plays, and nobody EVER asks the plug!", "unplug: So I'm pulling out every cord on these islands. Good night!", "dot: ...He took the power with him. Half the islands are frozen on the pause screen already.", "dot: You've got buttons. I've got no hands. Shall we?"));
         a.scenes.put("copper", List.of("@cave", "gizmo: Mind your head! And your feet. The floor comes and goes since the power went.", "gizmo: Name's Gizmo. I keep the pipes running. If you find a key down there, it's for my shortcut."));

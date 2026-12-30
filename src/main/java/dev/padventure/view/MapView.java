@@ -98,7 +98,7 @@ public final class MapView extends View {
     // ---------------------------------------------------------------- what a world looks like, for the editor too
     static void ground(Mesh m, Gfx g, World w, float t, float cx, float cz) {
         m.tex(0); float[] q = Sheet.at("water" + (int) (t / 14) % 4), wh = Sheet.at("white"); boolean snow = w.theme.equals("snow");
-        int sea = switch (w.theme) { case "castle" -> 0xFFE0521E; case "night" -> 0xFF27307A; case "desert" -> 0xFF38B8D8; default -> 0xFF3F9FE8; };
+        int sea = switch (w.theme) { case "castle", "volcano" -> 0xFFE0521E; case "neon" -> 0xFF16245E; case "cave" -> 0xFF2A4A6A; case "sky" -> 0xFFD8ECFF; case "deep" -> 0xFF1F8FC8; case "night" -> 0xFF27307A; case "desert" -> 0xFF38B8D8; default -> 0xFF3F9FE8; };
         for (int z = (int) cz - 26; z < cz + 14; z++) for (int x = (int) cx - 24; x < cx + 24; x++) {
             char c = w.at(x, z);
             if (c == '~') { m.quad(x - .5f, -.35f, z + .5f, x + .5f, -.35f, z + .5f, x + .5f, -.35f, z - .5f, x - .5f, -.35f, z - .5f, wh[0], wh[1], wh[2], wh[3], Mesh.shade(sea, .94f + .05f * (float) Math.sin(t * .04f + x * .7f + z * .9f))); if ((x * 7 + z * 13 + (int) (t / 40)) % 11 == 0) m.quad(x - .5f, -.33f, z + .5f, x + .5f, -.33f, z + .5f, x + .5f, -.33f, z - .5f, x - .5f, -.33f, z - .5f, q[0], q[1], q[2], q[3], 0xF0FFFFFF); continue; }

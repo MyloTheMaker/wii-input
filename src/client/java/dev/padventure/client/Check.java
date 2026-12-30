@@ -49,9 +49,9 @@ final class Check {
             case 22 -> { g.app.pop(); String id = g.app.mine().stream().filter(q -> java.nio.file.Files.exists(g.app.pack(q))).findFirst().orElseThrow(() -> new IllegalStateException("No pictures were kept")); var v = g.app.load(id); Session s = Session.own(g.app, v); g.app.open(new PlayView(v.levels.values().iterator().next(), "1-1", s, 0, null, (x, y) -> { })); wait = 150; }
             case 23 -> { shot(mc, "23-imported"); g.app.pop(); g.app.open(new Stills()); wait = 20; }
             case 24 -> { shot(mc, "24-models"); g.app.pop(); g.app.art(g.app.demo()); wait = 20; }
-            case 25 -> { shot(mc, "25-end"); g.app.cfg.dress = true; g.app.open(new dev.padventure.view.LooksView()); wait = 30; }
+            case 25 -> { shot(mc, "25-end"); g.app.cfg.dress = true; g.app.cfg.cast = g.app.cfg.first = 1; g.app.open(new dev.padventure.view.LooksView()); wait = 30; }
             case 26 -> { shot(mc, "26-looks"); g.app.pop(); play("press", 0, 30, 5); wait = 120; }
-            case 27 -> { shot(mc, "27-borrowed"); if (dev.padventure.view.Stage.wears == null) throw new IllegalStateException("The story isn't wearing anything"); g.app.pop(); g.app.cfg.dress = false; g.app.redress(); wait = 10; }
+            case 27 -> { shot(mc, "27-borrowed"); if (dev.padventure.view.Stage.wears == null) throw new IllegalStateException("The story isn't wearing anything"); g.app.pop(); g.app.cfg.dress = false; g.app.cfg.cast = 0; g.app.redress(); wait = 10; }
             case 28 -> { if (dev.padventure.view.Art.now != null) throw new IllegalStateException("The borrowed things weren't given back"); Padventure.LOG.info("CHECK finished"); mc.stop(); }
             default -> wait = 1000;
         }

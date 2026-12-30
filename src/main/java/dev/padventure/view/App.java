@@ -107,7 +107,7 @@ public final class App {
     /** the pictures an imported adventure brought with it */
     public Path pack(String id) { return folder().resolve(id + ".pack"); }
     public void art(Adventure a) {
-        shown = a; boolean story = a.id.equals("unplugged"); String k = story && (cfg.dress || cfg.cast > 0) ? look() : null; Art.use(story ? k == null ? null : pack(k) : pack(a.id)); Skins.cast = k == null ? 0 : cfg.cast; wanted = k != null && cfg.dress ? k : ""; Stage.wears = null;
+        shown = a; boolean story = a.id.equals("unplugged"); String k = story && (cfg.dress || cfg.cast > 0) ? look() : null; Art.use(story ? k == null ? null : pack(k) : pack(a.id)); Skins.cast = story ? k == null || cfg.cast == 0 ? 0 : cfg.first : cfg.guests ? cfg.first : 0; wanted = k != null && cfg.dress ? k : ""; Stage.wears = null;
         if (!wanted.isEmpty()) dress(k);
     }
     private Adventure shown; private volatile String wanted = ""; private String known = ""; private dev.padventure.wii.Dress dress; public volatile Thread learning;

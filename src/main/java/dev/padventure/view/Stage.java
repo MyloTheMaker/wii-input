@@ -29,6 +29,14 @@ public final class Stage {
     public Stage(Mesh m, Gfx g, Area a, Grid grid, float time, java.util.function.IntFunction<String> blocks) { this.m = m; this.g = g; this.a = a; this.grid = grid; t = time; theme = a.theme; this.blocks = blocks; cut = worn == null || a.skin != null || Art.now == null ? null : worn.cuts.get(theme); }
     private static final dev.padventure.wii.Cast.Look COIN = new dev.padventure.wii.Cast.Look("obj_coin", "obj_coin", "wait2", "c", -1);
     private int laid(int l, int x, int y) { if (y < 0) return dev.padventure.wii.Dress.fill(cut, x, y); Object[] o = LAID.get(a); if (o == null || o[0] != cut || ((int[][]) o[1]).length != a.layers || ((int[][]) o[1])[0].length != a.w * a.h) { int[][] p = new int[a.layers][]; for (int i = 0; i < p.length; i++) p[i] = dev.padventure.wii.Dress.wear(cut, a, i); LAID.put(a, o = new Object[]{cut, p}); } return ((int[][]) o[1])[l][y * a.w + Math.max(0, Math.min(a.w - 1, x))]; }
+    /** do our own people and things show as theirs too? */
+    boolean borrows() { return cut != null; }
+    /** a pipe out of their squares: they're at the same place in every set */
+    private boolean pipe(Spawn s, float x, float y, float z, int c) {
+        if (cut == null) return false; String d = s.get("dir"); int col = switch (s.get("color")) { case "gold" -> 5; case "red" -> 10; default -> 0; }, n = Math.max(1, s.whole("len")); boolean up = d.equals("up"), dn = d.equals("down"), left = d.equals("left"); if (Art.now.square(worn.skin(cut), 0x60 + col, t) == 0) return false;
+        for (int i = 0; i < n; i++) for (int k = 0; k < 2; k++) { int q = up ? (i == 0 ? 0x60 : 0x70) + k : dn ? (i == 0 ? 0x80 : 0x70) + k : left ? (i == 0 ? 0x62 : 0x63) + k * 16 : (i == 0 ? 0x64 : 0x63) + k * 16; int p = Art.now.square(worn.skin(cut), q + col, t); float[] f = Art.now.uv(); float px = up || dn ? x - 1 + k : left ? x + i : x - 1 - i, py = up ? y - 1 - i : dn ? y + i : y + 1 - k; m.tex(p); for (int e = 0; e < 17; e++) { float b = z + 1.02f - e * .125f; m.quad(px, py, b, px + 1, py, b, px + 1, py + 1, b, px, py + 1, b, f[0], f[1], f[2], f[3], e == 0 ? c : Mesh.shade(c, .88f - e * .02f)); } }
+        m.tex(0); return true;
+    }
     private boolean open(int l, int x, int y) { Tile k = tile(l, x, y); return k != Tile.GROUND; }
     /** One of our own squares in borrowed blocks. False when there's nothing like it, or it isn't there yet. */
     private boolean dressed(int l, int x, int y, Tile k) {
@@ -249,7 +257,7 @@ public final class Stage {
             for (Ent e : s.ents()) if (e.layer == l && e.type.equals("hill")) st.hill((Gadget) e, c.x - hw, c.x + hw, color);
             for (Spawn d : ar.things) if (d.layer == l && dev.padventure.game.Thing.of(d.type).tab.equals("Scenery") && Math.abs(d.x - c.x) < hw + 3) { m.push().tex(0).move(d.x, d.y + s.wave(d.x), z(l)); Models.scenery(m, d, t, color); m.pop(); }
             // people in a pipe have to disappear behind it
-            for (Ent e : s.ents()) if (e.layer == l && !e.type.equals("hill") && !e.type.equals("zone") && Math.abs(e.x - c.x) < hw + 6 && (Math.abs(e.y - my) < hh + 9)) Models.ent(m, e, a, z(l) + (e.type.equals("eel") ? -.05f : 0), t, color);
+            for (Ent e : s.ents()) if (e.layer == l && !e.type.equals("hill") && !e.type.equals("zone") && Math.abs(e.x - c.x) < hw + 6 && (Math.abs(e.y - my) < hh + 9) && !(st.cut != null && (e.type.equals("pipe") ? st.pipe(e.from, e.x, e.y, z(l), color) : Skins.ent(m, e, a, z(l), t, color, st)))) Models.ent(m, e, a, z(l) + (e.type.equals("eel") ? -.05f : 0), t, color);
             for (Player p : s.players) if (Math.round(p.layer) == l && !(Skins.cast > 0 && Skins.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + .3f, t, shadow ? 0xFF15101F : color))) Models.player(m, p, a, z(p.pz + (p.z - p.pz) * a) + p.slot * .08f + (p.mode == Player.Mode.LOOP ? .1f : 0), t, slim, shadow ? 0xFF15101F : color);
             st.layer(l, (int) Math.floor(c.x - hw), (int) Math.ceil(c.x + hw), Math.max(-3, (int) Math.floor(my - hh)), Math.min(ar.h - 1, (int) Math.ceil(my + hh)), color);
             m.see = false; m.tint = -1;

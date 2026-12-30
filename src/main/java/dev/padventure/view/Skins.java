@@ -19,9 +19,14 @@ final class Skins {
     private static final float PI = (float) Math.PI;
     private static final Cast.Look SHELL = new Cast.Look("nokonokoA", "nokonoko_shell", "", "c", -1), BUZZY = new Cast.Look("met", "met_shell", "", "c", -1), RED = new Cast.Look("nokonokoB", "nokonokoB", "walkA", "s", -1), PLANT = new Cast.Look("pakkun", "pakkun", "wait", "f", -1), BILL = new Cast.Look("killer", "killer", "", "s", -1), HAMMER = new Cast.Look("bros", "bros_hammer", "", "c", -1), BOOMERANG = new Cast.Look("bros", "bros_boomerang", "", "c", -1), HEAD = new Cast.Look("sanbo", "sanbo_head", "", "s", -1), HEAD2 = new Cast.Look("sanbo", "sanbo_head_orange", "", "s", -1), BODY2 = new Cast.Look("sanbo", "sanbo_orange", "", "s", -1), FORT = new Cast.Look("goal_set", "toride_std", "", "f", -1), BASE = new Cast.Look("goal_set", "baseA", "", "f", -1), FIRE = new Cast.Look("fire_cannon", "fire_effect1x3_right", "", "f", -1), MOON = new Cast.Look("mrsun", "Moon", "", "c", -1), RIDE = new Cast.Look("yoshi", "yoshi", "wait", "s", -1);
 
+    /** who stands in for one of our own */
+    private static Cast.Look story(Ent e) {
+        String kind = e.from == null ? "" : e.from.get("kind"); if (e instanceof Foe o) kind = o.boss() ? "none" : o.big ? "big" : o.wings ? "wings" : kind; if (e instanceof Foe o && o.boss() || e.type.equals("platform") && e.from != null && e.from.num("w") <= 0) return null;
+        return Cast.story(e instanceof dev.padventure.game.Shot ? "shot " + e.type : e.type, kind, s -> Art.now.pack.has(dev.padventure.wii.Find.Kind.OBJECT, s));
+    }
     /** true when it has been drawn, or shouldn't be */
     static boolean ent(Mesh m, Ent e, float a, float z, float t, int c, Stage st) {
-        Art art = Art.now; Spawn f = e.from; int wii = f == null ? 0 : f.whole("wii"); String type = e.type; float x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
+        Art art = Art.now; Spawn f = e.from; boolean ours = st.borrows(); Cast.Look other = ours ? story(e) : null; if (ours && other == null) return false; int wii = f == null || ours ? 0 : f.whole("wii"); String type = e.type; float x = e.px + (e.x - e.px) * a, y = e.py + (e.y - e.py) * a;
         if (f != null && f.p.containsKey("around")) z = -1;
         if (type.equals("chunk")) { chunk(m, (Gadget) e, x, y, z, t, c, st); return true; }
         if (f != null && f.is("bare")) return true;
@@ -29,11 +34,11 @@ final class Skins {
         if (type.matches("logic|blocks|scroller|leave|hub")) return true;
         if (type.equals("box") && f != null) { int s = switch (f.get("kind")) { case "prize", "wings", "roulette", "signal", "talk" -> ((Gadget) e).used ? 0x32 : 0x31; case "brick" -> ((Gadget) e).used ? 0x32 : 0x30; case "wood" -> 0x33; default -> f.num("w") * f.num("h") > 1 ? 0 : 0x34; }; if (f.is("hidden") && !((Gadget) e).used) return true; if (s == 0) return false; Gadget g = (Gadget) e; float up = g.wait > 0 && g.wait <= 14 ? (float) Math.sin((14 - g.wait) / 14f * PI) * .4f : 0, w = f.num("w"), h = f.num("h"); for (int r = 0; r < h; r++) for (int q = 0; q < w; q++) if (!st.square(s, x - w / 2 + q, y + r + up, z, c)) return false; if (f.get("kind").equals("wings") && !g.used) { m.stage(3).flat("wing", x - .9f, y + .2f, z, .8f, .8f + (float) Math.sin(t * .4f) * .3f, c); m.push().move(x + .9f, y + .2f, z).scale(-1, 1, 1).flat("wing", 0, 0, 0, .8f, .8f + (float) Math.sin(t * .4f) * .3f, c); m.pop(); m.stage(0); } return true; }
         if (type.equals("platform") && f != null && f.p.get("wii") != null && (wii == 441 || wii == 382 || wii == 172 || wii == 228)) return mushroom(m, art, x, y, z, f.num("w"), c, t);
-        Cast.Look l = Art.now.look(wii, type); if (l == null || !art.has(l)) return false;
+        Cast.Look l = ours ? other : e instanceof dev.padventure.game.Shot ? Cast.story("shot " + type, "", s -> art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, s)) : Art.now.look(wii, type); if (l == null || !art.has(l)) return false;
         if (type.equals("hill") && !f.get("look").isEmpty()) { String[] q = f.get("look").split(":"); Cast.Look n = new Cast.Look(q[0], q[1], "", "h", Integer.parseInt(q[2])); if (art.has(n)) l = n; else if (f.num("holes") > 0 && art.has(new Cast.Look("circle_ground", "circle_ground_L", "", "h", 0))) l = new Cast.Look("circle_ground", "circle_ground_L", "", "h", 0); else return false; }
         if (type.equals("stack")) return stack(m, art, (Foe) e, x, y, z, t, c);
         if (e instanceof Foe q && q.type.equals("roly") && q.ball) l = wii == 24 || wii == 296 ? BUZZY : SHELL; else if (f != null && f.get("color").equals("red") && l.file().equals("nokonokoA") && art.has(RED)) l = RED;
-        if (type.equals("eel") && f != null) return plant(m, art, l, (Foe) e, x, y, z, t, c);
+        if (type.equals("eel") && f != null) return plant(m, art, l, (Foe) e, x, y, ours ? z + 3 : z, t, c);
         if (type.equals("snapper") && !art.has(l)) l = PLANT;
         Art.Got g = art.model(l); if (g == null) return art.has(l) && art.busy();
         Brres.Model q = g.model(); m.push().move(x, y, z).stage(3); float frame = t; int tint = c;
@@ -89,19 +94,19 @@ final class Skins {
 
     /** the player on a map with its own pictures */
     static boolean walker(Mesh m, float x, float y, float t, boolean go, float yaw) {
-        Art art = Art.now; if (!art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "Mario") || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "P_rcha")) return false; Art.Got b = art.model(new Cast.Look("Mario", "MB_model", "", "s", -1)), h = art.model(new Cast.Look("Mario", "MH_model", "", "s", -1)); if (b == null || h == null) return art.busy(); Brres.Move w = art.move("P_rcha", go ? "run" : "wait"); float f = w == null ? 0 : t * (go ? 1.4f : 1) % Math.max(1, w.length);
-        m.push().move(x, y, 5).scale(.95f).rx(.3f).ry(go ? yaw : 0); Art.draw(m, b.model(), w, f, -1, ".0"); int j = b.model().joint("face_1"); if (j >= 0) { m.push().under(b.model().world(w, f)[j]); Art.draw(m, h.model(), null, 0, -1, ".0"); m.pop(); } m.pop(); return true;
+        Art art = Art.now; if (cast == 0 || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "Mario") || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "P_rcha")) return false; Art.Got b = art.model(new Cast.Look(four(0), four(0).charAt(0) + "B_model", "", "s", -1)), h = art.model(new Cast.Look(four(0), four(0).charAt(0) + "H_model", "", "s", -1)); if (b == null || h == null) return art.busy(); Brres.Move w = art.move("P_rcha", go ? "run" : "wait"); float f = w == null ? 0 : t * (go ? 1.4f : 1) % Math.max(1, w.length);
+        m.push().move(x, y, 5).scale(.95f).rx(.3f).ry(go ? yaw : 0); Art.draw(m, b.model(), w, f, -1, "." + coat(0, 0)); int j = b.model().joint("face_1"); if (j >= 0) { m.push().under(b.model().world(w, f)[j]); Art.draw(m, h.model(), null, 0, -1, "." + coat(0, 0)); m.pop(); } m.pop(); return true;
     }
 
     // ---------------------------------------------------------------- the one who's playing
-    /** who the story is played as, see Config; 0 for our own people */
+    /** who the first player is, 1 to 4, and the others after that; 0 for our own people */
     static volatile int cast; private static final String[] FOUR = {"Mario", "Luigi", "Kinopio", "Kinopio"};
     /** the one in that place, as far as they came along */
     private static String four(int slot) { String w = FOUR[Math.floorMod((cast > 0 ? cast - 1 : 0) + slot, 4)]; return Art.now.pack.has(dev.padventure.wii.Find.Kind.OBJECT, w) ? w : "Mario"; }
     private static int coat(int slot, int suit) { int k = Math.floorMod((cast > 0 ? cast - 1 : 0) + slot, 4); return suit + (k == 3 && four(slot).equals("Kinopio") ? 3 : 0); }
     /** just the head, for the corner of the screen, in a square of that size around where the mesh stands */
-    static boolean head(Mesh m, Player p, boolean theirs, float size, int c) {
-        Art art = Art.now; if (art == null || cast == 0 && (!theirs || p.who != 0) || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "Mario")) return false; String who = four(p.slot), b = who.substring(0, 1), suit = p.power == Power.ROTOR ? "PL" : p.power == Power.SEAL ? "P" : ""; Art.Got q = art.model(new Cast.Look(who, suit + b + "B_model", "", "s", -1)), h = art.model(new Cast.Look(who, suit + b + "H_model", "", "s", -1)); if (q == null || h == null) return art.busy(); int j = q.model().joint("face_1"); if (j < 0) return false;
+    static boolean head(Mesh m, Player p, float size, int c) {
+        Art art = Art.now; if (art == null || cast == 0 || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "Mario")) return false; String who = four(p.slot), b = who.substring(0, 1), suit = p.power == Power.ROTOR ? "PL" : p.power == Power.SEAL ? "P" : ""; Art.Got q = art.model(new Cast.Look(who, suit + b + "B_model", "", "s", -1)), h = art.model(new Cast.Look(who, suit + b + "H_model", "", "s", -1)); if (q == null || h == null) return art.busy(); int j = q.model().joint("face_1"); if (j < 0) return false;
         float[] w = q.model().world(null, 0)[j].clone(); w[3] = w[7] = w[11] = 0; String look = suit.isEmpty() ? "." + coat(p.slot, p.power == Power.FIRE ? 1 : p.power == Power.ICE ? 2 : 0) : who.equals("Kinopio") ? "." + coat(p.slot, 0) / 3 : ""; float wide = Math.max(h.model().high[1] - h.model().low[1], Math.max(h.model().high[0] - h.model().low[0], h.model().high[2] - h.model().low[2])) / 16; m.push().scale(size / wide).ry(.35f).under(w); m.move(-(h.model().low[0] + h.model().high[0]) / 32, -(h.model().low[1] + h.model().high[1]) / 32, -(h.model().low[2] + h.model().high[2]) / 32); Art.draw(m, h.model(), null, 0, c, look); m.pop(); return true;
     }
     /** standing or walking on the story's map, where the mesh stands */
@@ -110,7 +115,7 @@ final class Skins {
         Art.draw(m, q.model(), w, f, -1, look); int j = q.model().joint("face_1"); if (j >= 0) { m.push().under(q.model().world(w, f)[j]); Art.draw(m, h.model(), null, 0, -1, look); m.pop(); } return true;
     }
     static boolean player(Mesh m, Player p, float a, float z, float t, int c) {
-        Art art = Art.now; if (art == null) return false; String who = four(p.slot), b = who.substring(0, 1); if (cast > 0 && p.mode == Player.Mode.CANNON) return true; if (cast == 0 && p.who != 0 || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, who) || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "P_rcha")) return false; if (p.mode == Player.Mode.BUBBLE) return false; if (p.safe > 0 && p.mode == Player.Mode.PLAY && p.safe / 3 % 2 == 0) return true;
+        Art art = Art.now; if (art == null || cast == 0) return false; String who = four(p.slot), b = who.substring(0, 1); if (p.mode == Player.Mode.CANNON) return true; if ( !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, who) || !art.pack.has(dev.padventure.wii.Find.Kind.OBJECT, "P_rcha")) return false; if (p.mode == Player.Mode.BUBBLE) { float bx = p.px + (p.x - p.px) * a, by = p.py + (p.y - p.py) * a; m.push().move(bx, by + .15f, z).scale(.8f); boolean ok = figure(m, p.slot, t, false); m.pop().tex(0); if (ok) Models.bubble(m, bx, by + .8f, z, 1.15f, t); return ok; } if (p.safe > 0 && p.mode == Player.Mode.PLAY && p.safe / 3 % 2 == 0) return true;
         String suit = p.power == Power.ROTOR ? "PL" : p.power == Power.SEAL ? "P" : p.small() ? "S" : ""; Art.Got body = art.model(new Cast.Look(who, suit + b + "B_model", "", "s", -1)), head = art.model(new Cast.Look(who, suit + b + "H_model", "", "s", -1)); if (body == null || head == null) return art.busy();
         String mv; float f = t, v = Math.abs(p.vx); boolean once = false;
         switch (p.mode) { case CLIMB -> { mv = p.vy == 0 && p.y == p.py && p.x == p.px ? "net_wait" : "net_walk1"; f = p.step * .12f; } case ROPE -> mv = "rope_swing"; case WIN -> mv = p.grounded ? v > .02f ? "walk" : "goal_glad" : "goal_pose"; case DEAD -> { mv = "dead"; f = p.modeT; once = true; } case WARP -> mv = "wait"; default -> {

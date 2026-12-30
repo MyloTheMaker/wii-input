@@ -51,20 +51,27 @@ Keyboard: WASD or arrows, Space jumps, left Shift runs, C spins, V is the spare 
 - Badge houses, coin rushes and medal shops can go on your own maps too.
 - With a controller: the stick moves, and the buttons are listed along the bottom.
 
-## Levels from New Super Mario Bros. Wii
+## Levels and mods from New Super Mario Bros. Wii
 
-*My adventures > Import Wii levels*, or drop files on the window. It reads `.arc` levels (also `.arc.LZ`) from your own copy of the game, taken out with Dolphin, and ones made with level editors. Bring the `Texture` folder that sits next to the levels: it holds the shape of the ground. Without it the ground is a guess.
+*My adventures > Import Wii levels and mods*, or drop files on the window: a whole mod as a folder or `.zip` (Riivolution layout, the kind with `Stage`, `Object` and `Sound` folders or an XML file), or single `.arc` levels.
 
-What comes across: ground, slopes, blocks and what's in them, coins, water and lava, most enemies, moving platforms, red rings, star coins (as medals), rooms, pipes, doors, checkpoints and both kinds of flag. What doesn't: anything run by events or rotation, tilting platforms, and the front layer that hides secret rooms. Pictures, music and sounds aren't read. Bosses become the ones from here.
+**Bring your own copy's files once.** A mod only holds what it changes. For everything else (many enemies, backgrounds and tilesets), take the files out of your own copy with Dolphin (*Properties > Filesystem > Extract Entire Disc*) and drop that folder too. Padventure remembers where it is for the next mod. Without it, whatever is missing looks like Padventure's own. No files from the game are in this mod, and none are ever uploaded.
+
+What comes across: the tilesets' pictures (moving ones too), backgrounds, models and their movements, music with its loop points, level names, and world maps made with Koopatlas. Levels keep their rooms, pipes, doors, zones, events and switches, rotating and moving pieces, platforms, enemies, items, red rings, star coins (as medals) and both kinds of flag.
+
+What doesn't: a mod's own program code. New enemies, bosses and menus that a mod programmed itself turn into what's most like them here. Bosses are always Padventure's. The original game's own world maps aren't read, so its levels get a simple map.
+
+An imported adventure can be opened in the editor, with its own pictures in 2D. Its maps can be played, not changed. The pictures and sounds are kept in a `.pack` file next to the adventure, which can be a few hundred MB.
 
 ## For working on it
 
-The game (`game`), what it looks like (`view`) and the controllers (`pad`) don't know about Minecraft, so they can be run without it:
+The game (`game`), what it looks like (`view`), the Wii's file formats (`wii`) and the controllers (`pad`) don't know about Minecraft, so they can be run without it:
 
 - `./gradlew levelTests` finishes every level of the story with an automatic player. `Make medals` does the same for every medal.
 - `./gradlew padTests` checks the controller readers against made-up controllers.
 - `Look <folder>` walks through the menus and saves pictures.
-- `./gradlew wiiTests` builds a small level in the Wii format from nothing and reads it back.
+- `./gradlew wiiTests` builds a small mod in the Wii's formats from nothing and reads it back.
+- `./gradlew toyTests` puts every enemy, item and gadget, in every kind, into a level and runs around in it.
 - The story's levels are written in `Demo.java` and `Lands.java` in `src/test/java/dev/padventure/tools`, its maps and scenes in `Story.java`; `Make write` turns them into `unplugged.json`, and `Make attract` records the runs behind the main menu.
 - `tools/make_art.py` and `tools/make_sounds.py` draw and synthesize everything you see and hear. Nothing is taken from other games.
 

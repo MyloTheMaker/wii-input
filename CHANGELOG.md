@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.0.0]
+Whole Wii mods, and bosses with a place of their own.
+
+- **Import whole mods for New Super Mario Bros. Wii.** Drop the mod's folder or `.zip` on the window. Its tile pictures, backgrounds, models and their movements, music, level names and world maps come along, and its levels are shown flat, the way the original does it. Drop your own copy's extracted files once too: mods only hold what they change, and Padventure remembers where the rest is.
+- **What a level does comes along too:** events and switches, zones, moving and rotating pieces, scrolling, zoom, weather, and a counterpart for every enemy, item and gadget that Padventure knows.
+- **All of that is in the editor as well.** More than 40 new things: chained biters, flower snappers, spike throwers, bone walkers, moles, crabs, icicles, jumping lava blobs, ball cannons, boomerang, fire and ice throwers, a creature to ride, fences to climb, swinging ropes, seesaws, scales, flame jets, stompers, floating water, crates and barrels, boxes that hold things, signals and logic, and a hub that turns or sways whatever is linked to it.
+- **Bosses are levels of their own**, after their castle on the map. Losing to one no longer means the whole castle again. Castles beaten before this update count for their boss too.
+- **Ice has its texture back.** Its blocks were showing the picture of a power-up, stretched over them.
+- Adventures that aren't the story now keep their own save.
+
 ## [2.0.0]
 Padventure is its own game now.
 

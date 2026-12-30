@@ -40,7 +40,7 @@ final class Check {
             case 14 -> { shot(mc, "14-encore"); press(mc, "Weeks"); tries = 0; wait = 200; }
             case 15 -> { if (mc.level == null || mc.screen == null || mc.getOverlay() != null) { step = 15; wait = 20; if (++tries > 150) throw new IllegalStateException("Encore's stage never came: " + mc.screen); return; } Padventure.LOG.info("CHECK on Encore's stage with {}", mc.screen.getClass().getSimpleName()); wait = 100; }
             case 16 -> { shot(mc, "16-weeks"); if (mc.level == null) throw new IllegalStateException("Thrown off Encore's stage"); mc.screen.onClose(); wait = 100; }
-            case 17 -> { shot(mc, "17-encore-again"); must(mc, "EncoreTitle"); press(mc, "Padventure"); wait = 60; }
+            case 17 -> { if (mc.level != null && mc.screen != null && ++tries < 170) { Padventure.LOG.info("CHECK closing {}", mc.screen.getClass().getSimpleName()); mc.screen.onClose(); step = 17; wait = 80; return; } shot(mc, "17-encore-again"); must(mc, "EncoreTitle"); press(mc, "Padventure"); wait = 60; }
             case 18 -> { must(mc, "GameScreen"); shot(mc, "18-back"); Shell.encore = false; mc.createWorldOpenFlows().openWorld("encore_stage", () -> { }); tries = 0; wait = 300; }
             case 19 -> { if (Shell.hasEncore()) { if (mc.level != null || !(mc.screen instanceof GameScreen)) { step = 19; wait = 20; if (++tries > 60) throw new IllegalStateException("A world stayed open: " + mc.screen); return; } Padventure.LOG.info("CHECK other worlds close by themselves"); } wait = 10; }
             case 20 -> { Padventure.LOG.info("CHECK finished"); mc.stop(); }

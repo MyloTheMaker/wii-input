@@ -1,8 +1,8 @@
 # Padventure
 
-A whole 2.5D platformer inside Minecraft, for one to four players, with nearly any controller you own. Minecraft 1.21.1, Fabric, needs Fabric API.
+A 2.5D platformer for one to four players, with nearly any controller you own. It runs on Minecraft 1.21.1 with Fabric and Fabric API, and takes Minecraft's own game out of the way: it starts by itself, and there are no worlds or servers to open. Use it in an instance of its own.
 
-Open it with **F9**, the **Padventure** button in the main or pause menu, or an **Arcade Machine** (planks around a glass pane and redstone). It runs on your own computer, so it works on any server. The server only needs the mod for the Arcade Machine block.
+The only other thing that's playable next to it is [Encore Edition](https://github.com/MyloTheMaker/Rhythm-Mod). With both installed there's a button for it in the main menu; its servers and the "Realms" button are closed off here.
 
 ## Controllers
 
@@ -47,8 +47,15 @@ Keyboard: WASD or arrows, Space jumps, left Shift runs, C spins, V is the spare 
 - **[** and **]** switch layers, **1** to **6** the tools, **P** plays from the start and **H** from the mouse.
 - Pipes and doors: pick one, press *Link to*, click the other one. It can be on another layer or in another area.
 - Rolling hills, rails, platforms and saws follow points: drag them.
-- The *Minecraft* tab has every full block in the game, other mods' included.
+- The *Minecraft* tab has every full block Minecraft has.
+- Badge houses, coin rushes and medal shops can go on your own maps too.
 - With a controller: the stick moves, and the buttons are listed along the bottom.
+
+## Levels from New Super Mario Bros. Wii
+
+*My adventures > Import Wii levels*, or drop files on the window. It reads `.arc` levels (also `.arc.LZ`) from your own copy of the game, taken out with Dolphin, and ones made with level editors. Bring the `Texture` folder that sits next to the levels: it holds the shape of the ground. Without it the ground is a guess.
+
+What comes across: ground, slopes, blocks and what's in them, coins, water and lava, most enemies, moving platforms, red rings, star coins (as medals), rooms, pipes, doors, checkpoints and both kinds of flag. What doesn't: anything run by events or rotation, tilting platforms, and the front layer that hides secret rooms. Pictures, music and sounds aren't read. Bosses become the ones from here.
 
 ## For working on it
 
@@ -57,7 +64,8 @@ The game (`game`), what it looks like (`view`) and the controllers (`pad`) don't
 - `./gradlew levelTests` finishes every level of the story with an automatic player. `Make medals` does the same for every medal.
 - `./gradlew padTests` checks the controller readers against made-up controllers.
 - `Look <folder>` walks through the menus and saves pictures.
-- The story's levels are written in `src/test/java/dev/padventure/tools/Demo.java`; `Make write` turns them into `unplugged.json`, and `Make attract` records the runs behind the main menu.
+- `./gradlew wiiTests` builds a small level in the Wii format from nothing and reads it back.
+- The story's levels are written in `Demo.java` and `Lands.java` in `src/test/java/dev/padventure/tools`, its maps and scenes in `Story.java`; `Make write` turns them into `unplugged.json`, and `Make attract` records the runs behind the main menu.
 - `tools/make_art.py` and `tools/make_sounds.py` draw and synthesize everything you see and hear. Nothing is taken from other games.
 
 Not an official Minecraft product. Not approved by or associated with Mojang, Microsoft, Nintendo, Sony or Valve.

@@ -90,7 +90,7 @@ final class Demo {
         // both at once: hop to the far one, come back with the key
         p.box(90, 4, 1, 4, LOCK).box(90, 8, 1, 20, HARD).ground(76, 104, 4).thing("sign", 78.5, 4, "text", "Locked. Somebody left the key two layers back.").thing("hop", 83, 4, "to", 2).foes("roly", 4, 87);
         p.layer(2).ground(70, 108, 9).foes("spiker", 9, 90).foes("peeker", 11, 97).row(88, 12, "ooo").thing("key", 101.5, 9.3).row(99, 14, "ccccc").medal(2, 73, 10).thing("hop", 104.5, 9, "to", 1);
-        p.layer(1).ground(96, 112, 6).foes("stump", 6, 101).thing("hop", 98, 6, "to", 0, "land", "-14,-2").row(108, 10, "ooo").row(111, 13, "ooo").medal(3, 112.5, 15).hint(3, 0, 1, 109.5, 11).hint(3, 0, 1, 112, 14);
+        p.layer(1).ground(96, 112, 6).foes("stump", 6, 101).thing("hop", 98, 6, "to", 0, "land", "-14,-2").row(108, 9, "ooo").row(111, 12, "ooo").medal(3, 112.5, 13.6).hint(3, 0, 1, 109.5, 10).hint(3, 0, 1, 112, 13);
         p.layer(0).thing("check", 96.5, 4).ground(104, 110, 4);
         // moving between layers over a pit
         p.thing("platform", 112, 4, "w", 3, "points", "0,0;8,0", "speed", ".05").ground(123, 128, 4).thing("hop", 125.5, 4, "to", 1);

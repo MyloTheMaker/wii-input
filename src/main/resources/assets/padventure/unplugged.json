@@ -273,7 +273,7 @@
       { "type": "check", "x": 73.5, "y": 12 },
       { "type": "rail", "x": 78, "y": 12, "points": "0,0;7,-5;14,-5;18,0" },
       { "type": "rail", "x": 101, "y": 12, "points": "0,0;6,-4;12,-2" },
-      { "type": "medal", "x": 99, "y": 16, "n": "3" },
+      { "type": "medal", "x": 99, "y": 14, "n": "3" },
       { "type": "goal", "x": 123.5, "y": 9 }
      ]
     }
@@ -290,7 +290,7 @@
      "w": 40,
      "h": 90,
      "layers": [
-      [ "ground*40", "ground*40", "ground*40", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*7 ground*4 plank*5 ground*15 air*7 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*14 plank*2 air*4 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 beat_a*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*19 plank*7 air*12 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*7 ground*10 plank*4 ground*10 air*7 ground", "ground air*38 ground", "ground air*38 ground", "ground air*12 cloud*4 air*22 ground", "ground air*38 ground", "ground air*38 ground", "ground air*17 plank*4 air*17 ground", "ground air*38 ground", "ground air*38 ground", "ground air*13 plank*4 air*21 ground", "ground air*38 ground", "ground air*38 ground", "ground air*18 beat_a*4 air*16 ground", "ground air*38 ground", "ground air*38 ground", "ground air*4 plank*2 air*5 cloud*4 air*23 ground", "ground air*38 ground", "ground air*38 ground", "ground air*19 plank*4 air*15 ground", "ground air*38 ground", "ground air*38 ground", "ground air*12 plank*4 air*22 ground", "ground air*38 ground", "ground air*31 plank*2 air*5 ground", "ground air*17 beat_a*4 air*17 ground", "ground air*38 ground", "ground air*38 ground", "ground air*13 cloud*4 air*21 ground", "ground air*38 ground", "ground air*38 ground", "ground air*18 plank*4 air*16 ground", "ground air*38 ground", "ground air*38 ground", "ground air*11 plank*4 air*23 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground*40", "ground*40", "ground*40" ]
+      [ "ground*40", "ground*40", "ground*40", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*7 ground*9 plank*5 ground*10 air*7 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*14 plank*2 air*4 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 beat_a*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*20 plank*4 air*14 ground", "ground air*38 ground", "ground air*38 ground", "ground air*14 cloud*4 air*20 ground", "ground air*38 ground", "ground air*38 ground", "ground air*19 plank*7 air*12 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground air*7 ground*10 plank*4 ground*10 air*7 ground", "ground air*38 ground", "ground air*38 ground", "ground air*12 cloud*4 air*22 ground", "ground air*38 ground", "ground air*38 ground", "ground air*17 plank*4 air*17 ground", "ground air*38 ground", "ground air*38 ground", "ground air*13 plank*4 air*21 ground", "ground air*38 ground", "ground air*38 ground", "ground air*18 beat_a*4 air*16 ground", "ground air*38 ground", "ground air*38 ground", "ground air*4 plank*2 air*5 cloud*4 air*23 ground", "ground air*38 ground", "ground air*38 ground", "ground air*19 plank*4 air*15 ground", "ground air*38 ground", "ground air*38 ground", "ground air*12 plank*4 air*22 ground", "ground air*38 ground", "ground air*31 plank*2 air*5 ground", "ground air*17 beat_a*4 air*17 ground", "ground air*38 ground", "ground air*38 ground", "ground air*13 cloud*4 air*21 ground", "ground air*38 ground", "ground air*38 ground", "ground air*18 plank*4 air*16 ground", "ground air*38 ground", "ground air*38 ground", "ground air*11 plank*4 air*23 ground", "ground air*38 ground", "ground air*38 ground", "ground air*38 ground", "ground*40", "ground*40", "ground*40" ]
      ],
      "inside": [],
      "things": [
@@ -327,7 +327,7 @@
       { "type": "rail", "x": 21, "y": 9, "points": "0,0;8,-3;16,-3;22,2" },
       { "type": "spiker", "x": 53, "y": 8 },
       { "type": "cannon", "x": 56.5, "y": 8, "aim": "55", "power": ".55", "turn": "0" },
-      { "type": "medal", "x": 63, "y": 21, "n": "1" },
+      { "type": "medal", "x": 63, "y": 14.5, "n": "1" },
       { "type": "tosser", "x": 75, "y": 12 },
       { "type": "bat", "x": 88, "y": 26 },
       { "type": "check", "x": 96.5, "y": 14 },
@@ -547,7 +547,7 @@
       { "type": "cannon", "x": 12.5, "y": 8, "aim": "45", "power": ".5", "turn": "0" },
       { "type": "stump", "x": 35, "y": 9 },
       { "type": "cannon", "x": 39.5, "y": 9, "aim": "60", "power": ".56", "turn": "0" },
-      { "type": "medal", "x": 45, "y": 21, "n": "1" },
+      { "type": "medal", "x": 45, "y": 17.4, "n": "1" },
       { "type": "spiker", "x": 55, "y": 13 },
       { "type": "check", "x": 58.5, "y": 13 },
       { "type": "cannon", "x": 71.5, "y": 12, "aim": "35", "power": ".55", "turn": "0" },
@@ -593,14 +593,14 @@
       { "type": "rail", "x": 75, "y": 12, "points": "0,0;12,-3;22,-1" },
       { "type": "rail", "x": 101, "y": 13, "points": "0,0;12,-4;24,2" },
       { "type": "bat", "x": 92, "y": 24 },
-      { "type": "medal", "x": 99, "y": 19, "n": "2" },
+      { "type": "medal", "x": 99, "y": 15.6, "n": "2" },
       { "type": "check", "x": 132.5, "y": 14 },
       { "type": "tosser", "x": 142, "y": 14 },
       { "type": "rail", "x": 147, "y": 15, "points": "0,0;10,-6;20,-6;30,0" },
       { "type": "rail", "x": 181, "y": 16, "points": "0,0;8,-4;15,-8" },
       { "type": "bat", "x": 166, "y": 26 },
       { "type": "bat", "x": 186, "y": 26 },
-      { "type": "medal", "x": 178, "y": 22, "n": "3" },
+      { "type": "medal", "x": 189, "y": 13.2, "n": "3" },
       { "type": "goal", "x": 208.5, "y": 5 },
       { "type": "gear", "x": 6, "y": 6, "layer": 1 },
       { "type": "bigcrystal", "x": 18, "y": 6, "layer": 1 },
@@ -649,7 +649,7 @@
       { "type": "medal", "x": 68, "y": 6.4, "n": "1" },
       { "type": "roly", "x": 78, "y": 3 },
       { "type": "rail", "x": 96, "y": 8, "points": "0,0;8,-3;18,-3;26,2" },
-      { "type": "medal", "x": 112, "y": 14, "n": "2" },
+      { "type": "medal", "x": 112, "y": 9, "n": "2" },
       { "type": "check", "x": 126.5, "y": 7 },
       { "type": "spiker", "x": 136, "y": 7 },
       { "type": "spiker", "x": 139, "y": 7 },
@@ -694,7 +694,7 @@
      "w": 60,
      "h": 80,
      "layers": [
-      [ "ground*60", "ground*60", "ground*60", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*25 ground*20 air*13 ground", "ground air*12 hard air*12 ground*20 air*13 ground", "ground air*12 hard air*45 ground", "ground air*12 hard air plank*4 air*40 ground", "ground air*8 hard air*3 hard air*8 plank*4 air*33 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*49 ground", "ground air*8 hard air*49 ground", "ground air*8 hard air*49 ground", "ground air*11 ground*16 air*31 ground", "ground air*11 ground*16 air*31 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*41 ground*14 air*3 ground", "ground air*41 ground*14 air*3 ground", "ground air*36 cloud*4 air*18 ground", "ground air*58 ground", "ground air*30 cloud*4 air*24 ground", "ground air*58 ground", "ground air*24 cloud*4 air*30 ground", "ground air*58 ground", "ground air*18 plank*5 air*35 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*4 plank*2 air*20 brick prize brick air*29 ground", "ground air*7 plank*3 air*48 ground", "ground air*58 ground", "ground air*58 ground", "ground air*19 ground*17 air*22 ground", "ground air*19 ground*17 air*22 ground", "ground air*58 ground", "ground air*58 ground", "ground air*37 plank*4 air*17 ground", "ground air*58 ground", "ground air*58 ground", "ground air*43 plank*4 air*4 plank*2 air*5 ground", "ground air*47 hard air*10 ground", "ground air*58 ground", "ground air*37 plank*5 air*16 ground", "ground air*58 ground", "ground air*58 ground", "ground air*29 plank*6 air*23 ground", "ground air*58 ground", "ground air*58 ground", "ground air*26 plank*2 air*30 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground*60", "ground*60", "ground*60" ],
+      [ "ground*60", "ground*60", "ground*60", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*25 ground*20 air*13 ground", "ground air*12 hard air*12 ground*20 air*13 ground", "ground air*12 hard air*45 ground", "ground air*12 hard air plank*4 air*40 ground", "ground air*8 hard air*3 hard air*8 plank*4 air*33 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*3 hard air*45 ground", "ground air*8 hard air*49 ground", "ground air*8 hard air*49 ground", "ground air*8 hard air*49 ground", "ground air*11 ground*16 air*31 ground", "ground air*11 ground*16 air*31 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*41 ground*14 air*3 ground", "ground air*41 ground*14 air*3 ground", "ground air*36 cloud*4 air*18 ground", "ground air*58 ground", "ground air*30 cloud*4 air*24 ground", "ground air*58 ground", "ground air*24 cloud*4 air*30 ground", "ground air*58 ground", "ground air*17 plank*7 air*34 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground air*4 plank*2 air*20 brick prize brick air*29 ground", "ground air*7 plank*3 air*48 ground", "ground air*58 ground", "ground air*58 ground", "ground air*19 ground*17 air*22 ground", "ground air*19 ground*17 air*22 ground", "ground air*58 ground", "ground air*58 ground", "ground air*37 plank*4 air*17 ground", "ground air*58 ground", "ground air*58 ground", "ground air*43 plank*4 air*4 plank*2 air*5 ground", "ground air*47 hard air*10 ground", "ground air*58 ground", "ground air*37 plank*5 air*16 ground", "ground air*58 ground", "ground air*58 ground", "ground air*29 plank*6 air*23 ground", "ground air*58 ground", "ground air*58 ground", "ground air*26 plank*2 air*30 ground", "ground air*58 ground", "ground air*58 ground", "ground air*58 ground", "ground*60", "ground*60", "ground*60" ],
       [ "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "air*60", "ground*60", "ground*60", "ground*60", "ground*60", "ground*60" ]
      ],
      "inside": [
@@ -925,7 +925,7 @@
       { "type": "start", "x": 4.5, "y": 4 },
       { "type": "sign", "x": 8.5, "y": 4, "text": "Hit it. Something will change." },
       { "type": "roly", "x": 22, "y": 4 },
-      { "type": "medal", "x": 41, "y": 12, "n": "1" },
+      { "type": "medal", "x": 41, "y": 10.5, "n": "1" },
       { "type": "stump", "x": 58, "y": 4 },
       { "type": "stump", "x": 62, "y": 4 },
       { "type": "wheel", "x": 82.5, "y": 15, "arms": "1", "size": "3" },
@@ -1237,7 +1237,7 @@
       { "type": "stump", "x": 50, "y": 13 },
       { "type": "spiker", "x": 60, "y": 7 },
       { "type": "spiker", "x": 72, "y": 7 },
-      { "type": "medal", "x": 127, "y": 17, "n": "1" },
+      { "type": "medal", "x": 126, "y": 12.5, "n": "1" },
       { "type": "rail", "x": 124, "y": 7, "points": "0,0;8,-2;20,-2;30,4" },
       { "type": "bat", "x": 140, "y": 14 },
       { "type": "check", "x": 158.5, "y": 8 },
@@ -1658,7 +1658,7 @@
      "w": 130,
      "h": 30,
      "layers": [
-      [ "ground*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground air*128 ground", "ground air*128 ground", "ground air*128 ground", "ground air*128 ground", "ground air*48 cloud*2 air*78 ground", "ground air*128 ground", "ground air*99 hard air*28 ground", "ground air*128 ground", "ground air*39 brick prize brick air*11 hard*3 ground*20 ice*12 air*40 ground", "ground air*53 hard*3 ground*20 ice*12 air*3 ice*3 air*34 ground", "ground air*53 hard*3 air*72 ground", "ground air*53 hard*3 air*41 ice*2 air*7 cloud*2 air*20 ground", "ground air*38 ground*10 air*5 hard*3 air*72 ground", "ground air*38 ground*10 air*5 hard*3 air*46 ice*3 air*23 ground", "ground air*38 ground*10 air*5 hard*3 air*24 plank*2 air*6 hard*2 air*21 brick prize*2 brick air*13 ground", "ground air*15 hard air*22 ground*10 air*5 hard*3 air*32 hard*2 air*38 ground", "ground air*35 ice*3 ground*10 air*5 hard*3 air*32 hard*2 air*38 ground", "ground air*35 ice*3 ground*10 air*5 hard*3 air*19 plank*2 air*11 hard*2 air*38 ground", "ground air*31 ice*2 air*2 ice*3 ground*10 air*5 hard*3 air*32 hard*2 air*17 ground*22", "ground air*25 ice*3 air*7 ice*3 ground*14 air*36 hard*2 air*17 ground*22", "ground*8 ice*16 air*12 ground*56 air*14 ground*24", "ground*24 spikes*12 ground*56 lava*14 ground*24", "ground*24 spikes*12 ground*56 lava*14 ground*24", "ground*130" ],
+      [ "ground*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground air*128 ground", "ground air*128 ground", "ground air*128 ground", "ground air*128 ground", "ground air*48 cloud*2 air*78 ground", "ground air*128 ground", "ground air*99 hard air*28 ground", "ground air*128 ground", "ground air*39 brick prize brick air*11 hard*3 ground*20 ice*12 air*40 ground", "ground air*53 hard*3 ground*20 ice*12 air*3 ice*3 air*34 ground", "ground air*53 hard*3 air*72 ground", "ground air*53 hard*3 air*41 ice*2 air*7 cloud*2 air*20 ground", "ground air*38 ground*10 air*5 hard*3 air*72 ground", "ground air*38 ground*10 air*5 hard*3 air*46 ice*3 air*23 ground", "ground air*38 ground*10 air*5 hard*3 air*24 plank*2 air*6 hard*2 air*21 brick prize*2 brick air*13 ground", "ground air*15 hard air*22 ground*10 air*5 hard*3 air*32 hard*2 air*38 ground", "ground air*35 ice*3 ground*10 air*5 hard*3 air*32 hard*2 air*38 ground", "ground air*35 ice*3 ground*10 air*5 hard*3 air*19 plank*2 air*11 hard*2 air*38 ground", "ground air*31 ice*2 air*2 ice*3 ground*10 air*40 hard*2 air*17 ground*22", "ground air*25 ice*3 air*7 ice*3 ground*14 air*36 hard*2 air*17 ground*22", "ground*8 ice*16 air*12 ground*56 air*14 ground*24", "ground*24 spikes*12 ground*56 lava*14 ground*24", "ground*24 spikes*12 ground*56 lava*14 ground*24", "ground*130" ],
       [ "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "air*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground*130", "ground*130" ]
      ],
      "inside": [
@@ -1966,7 +1966,7 @@
       { "type": "spiker", "x": 39, "y": 7 },
       { "type": "platform", "x": 47, "y": 7, "points": "0,0;8,0", "speed": "0.06", "w": "3" },
       { "type": "wheel", "x": 51.5, "y": 12, "arms": "1", "size": "3" },
-      { "type": "medal", "x": 51.5, "y": 14.5, "n": "1" },
+      { "type": "medal", "x": 53, "y": 10, "n": "1" },
       { "type": "tosser", "x": 79, "y": 7 },
       { "type": "check", "x": 72.5, "y": 7 },
       { "type": "medal", "x": 66.5, "y": 16, "n": "2" },
@@ -2029,7 +2029,7 @@
       { "type": "check", "x": 90.5, "y": 8, "layer": 1 },
       { "type": "peeker", "x": 98, "y": 10, "layer": 1 },
       { "type": "hop", "x": 101, "y": 8, "layer": 1, "to": "0" },
-      { "type": "medal", "x": 119, "y": 12, "n": "3" },
+      { "type": "medal", "x": 119, "y": 10.6, "n": "3" },
       { "type": "roly", "x": 128, "y": 5 },
       { "type": "goal", "x": 140.5, "y": 5 },
       { "type": "tv", "x": 20, "y": 6, "layer": 1 },
@@ -2557,7 +2557,7 @@
      "h": 28,
      "layers": [
       [ "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*90 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*61 hard air*79", "air*27 hard*2 air*27 brick prize brick air*31 lock air*79", "air*27 hard*2 air*41 hard*2 air*18 lock air*79", "air*27 hard*2 air*41 hard*2 air*18 lock air*79", "air*4 bush air*3 bush grass bush air grass air grass air bush air*3 grass air*6 hard*2 air*18 bush air bush air grass air*2 grass air*2 grass air*2 grass air*3 bush air*4 grass hard*2 grass air grass*2 air*2 grass air*4 grass air*6 lock grass*2 air*9 bush grass air grass*2 air*2 bush air*16 grass air*15 grass air*6 bush air*2 grass air grass air*2 bush air*2 grass air*5 grass air grass air", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28", "ground*28 air*16 ground*66 air*13 ground*5 air*14 ground*28" ],
-      [ "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*56 hard*3 air*52 cloud*3 air*56", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*36 coin*5 air*15 hard*3 air*49 cloud*3 air*24 plank*5 air*30", "air*28 brick prize brick air*25 hard*3 air*111", "air*18 cracked air*37 hard*3 air*69 plank*5 air*37", "air*15 coin*2 air cracked air*37 hard*3 air*83 ground*8 air*20", "air*18 cracked air*37 hard*3 air*61 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20" ],
+      [ "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*56 hard*3 air*111", "air*56 hard*3 air*52 cloud*3 air*56", "air*56 hard*3 air*111", "air*36 coin*5 air*15 hard*3 air*76 plank*5 air*30", "air*28 brick prize brick air*25 hard*3 air*49 cloud*3 air*59", "air*18 cracked air*37 hard*3 air*69 plank*5 air*37", "air*15 coin*2 air cracked air*37 hard*3 air*83 ground*8 air*20", "air*18 cracked air*37 hard*3 air*61 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20", "air*14 ground*46 air*36 ground*16 air*8 ground*6 air*16 ground*8 air*20" ],
       [ "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*170", "air*99 coin*5 air*66", "air*170", "air*88 cloud*3 air*79", "air*170", "air*170", "air*72 bush air*10 grass air*2 grass air grass air*2 bush grass air bush air*3 grass air*7 bush air*63", "air*70 ground*38 air*12 grass air*2 grass air*3 bush air*4 grass air*2 grass*3 air*2 grass*2 air*3 bush*2 air*2 bush*2 air bush*2 air*3 grass air*5 bush air*6", "air*5 grass*2 air*10 bush air*4 bush air grass*2 bush air*3 bush air*3 bush air*8 grass*2 air*4 bush air*3 bush air bush grass*2 air grass air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52", "ground*60 air*10 ground*38 air*10 ground*52" ]
      ],
      "inside": [
@@ -2587,7 +2587,7 @@
       { "type": "hop", "x": 104.5, "y": 9, "layer": 2, "to": "1" },
       { "type": "stump", "x": 101, "y": 6, "layer": 1 },
       { "type": "hop", "x": 98, "y": 6, "layer": 1, "land": "-14,-2", "to": "0" },
-      { "type": "medal", "x": 112.5, "y": 15, "layer": 1, "n": "3" },
+      { "type": "medal", "x": 112.5, "y": 13.6, "layer": 1, "n": "3" },
       { "type": "check", "x": 96.5, "y": 4 },
       { "type": "platform", "x": 112, "y": 4, "points": "0,0;8,0", "speed": ".05", "w": "3" },
       { "type": "hop", "x": 125.5, "y": 4, "to": "1" },

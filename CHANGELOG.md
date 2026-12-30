@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.1.0]
+Imported levels play much more like the original. **Import your game or mod again** to get the hills.
+
+- **Mario moves by the original's rules** in imported levels: running, jumping, slopes, wall jumps, the propeller, sliding and swimming. The numbers are read out of your own game's `sys/main.dol`. Without it, close estimates are used. There's a switch for it in the options.
+- **Walking enemies and shells follow the original's rules** for speed, falling, bouncing off them, being kicked and being knocked out. The speeds of koopas, spinies and shells are read from your game's files when they're there. Bosses and the more complicated enemies still think like Padventure's own.
+- **Turning hills are fixed.** They stood far too high, never turned, and always had the small grass look. Now they sit in the ground where they belong, turn at their own speed and carry along whoever stands on them. Their coins go round with them, and the pipes in them can be entered.
+- **The whole game is recognised as the whole game:** its own name, worlds in their right order with towers and castles, and a list of what came along besides the levels. Other files on the disc are no longer taken for levels.
+- **The penguin and propeller suits** no longer wear each other's model.
+
 ## [3.0.1]
 Imported Wii levels look the way they should. **Import your mod or game again** to get all of it.
 
